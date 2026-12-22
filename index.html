@@ -17,7 +17,7 @@
   <body style="background:#070614;">
     <div id="app">
       <main id="stage">
-        <!-- App Loading / Boot Splash Screen (v1.9.0) -->
+        <!-- App Loading / Boot Splash Screen (v2.0.1) -->
         <div id="load-screen" class="load-screen" role="status" aria-live="polite" aria-label="Loading Star Vanguard">
           <div class="load-card">
             <img src="/icon-192.png" alt="Star Vanguard icon" class="load-icon" width="64" height="64" />
@@ -124,6 +124,12 @@
                   <span id="orb-4" class="orb"></span>
                 </div>
                 <div id="tier-chip" class="tier-chip">T1 PULSE</div>
+                <div class="exp-row">
+                  <span id="evo-badge" class="evo-badge evo-1">LV1 MK-I</span>
+                  <div id="exp-wrap" class="exp-track" role="progressbar" aria-label="Ship evolution EXP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div id="exp-fill" class="exp-fill"></div>
+                  </div>
+                </div>
               </div>
             </div>
             <button type="button" id="btn-bomb" class="bomb-btn">
@@ -142,7 +148,7 @@
         <div id="overlay-menu" class="overlay show" role="dialog" aria-modal="true" aria-label="Main menu">
           <div class="panel">
             <canvas id="title-menu" class="px-title-canvas" aria-label="STAR VANGUARD"></canvas>
-            <div class="title-sub">16-BIT VERTICAL SHMUP<br /><span class="ver-badge">v1.9.0</span></div>
+            <div class="title-sub">16-BIT VERTICAL SHMUP<br /><span class="ver-badge">v2.0.1</span></div>
             <div class="stat-grid">
               <div class="stat-cell">
                 <div class="stat-k">HIGH SCORE</div>

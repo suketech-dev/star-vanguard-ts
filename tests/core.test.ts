@@ -11,6 +11,12 @@ import {
 } from '../src/data/modules';
 import { getBossConfig } from '../src/data/bosses';
 import {
+  getEnemyExpReward,
+  getEvoFormForLevel,
+  getExpRequiredForNextLevel,
+} from '../src/data/evolution';
+import { buildEvolvedRows, SHIP_SPRITES } from '../src/systems/ShipSprites';
+import {
   createDefaultGearState,
   getGearEffectBonus,
   getGearRankLabel,
@@ -579,5 +585,73 @@ describe('v1.6.0: NOVA Endgame Ship, Pilot Gear & Loop 3+ Scaling', () => {
     const w11 = getWaveScript(11); // loopTier = 2
     expect(w6.hpScale).toBeCloseTo(1.55);
     expect(w11.hpScale).toBeCloseTo(2.25);
+  });
+});
+
+
+describe('v2.0.0: In-Run Ship EXP & 3-Form Evolution (MK-I -> MK-II -> APEX)', () => {
+  it('computes enemy EXP rewards and evolution form thresholds accurately', () => {
+    expect(getEnemyExpReward('spider', false)).toBe(8);
+    expect(getEnemyExpReward('spider', true)).toBe(12);
+    expect(getEnemyExpReward('miniboss', false)).toBe(65);
+    expect(getEnemyExpReward('boss', false)).toBe(160);
+    expect(getEvoFormForLevel(1)).toBe(1);
+    expect(getEvoFormForLevel(3)).toBe(1);
+    expect(getEvoFormForLevel(4)).toBe(2);
+    expect(getEvoFormForLevel(7)).toBe(2);
+    expect(getEvoFormForLevel(8)).toBe(3);
+    expect(getExpRequiredForNextLevel(10)).toBe(0);
+  });
+
+  it('levels up and evolves Player from MK-I to MK-II STRIKER and MK-III APEX with bonus APEX shots', () => {
+    const p = new Player();
+    const pool = new ObjectPool(24, createPlayerBullet);
+    p.reset({ hull: 0, weapon: 0, magnet: 0, emp: 0, greed: 0 }, 'vanguard');
+    expect(p.level).toBe(1);
+    expect(p.evoForm).toBe(1);
+
+    // 140 EXP -> Lv.4 MK-II STRIKER (auto-upgrades weapon T1 -> T2 + adds 2 wingtip cannons)
+    const mk2 = p.addExp(140);
+    expect(mk2.leveledUp).toBe(true);
+    expect(mk2.evolved).toBe(true);
+    expect(mk2.weaponUpgraded).toBe(true);
+    expect(mk2.newLevel).toBe(4);
+    expect(mk2.newForm).toBe(2);
+    expect(p.weaponLevel).toBe(2);
+
+    expect(p.tryFire(pool)).toBe(true);
+    expect(pool.activeCount()).toBe(4); // 2 base T2 + 2 MK-II wingtip cannons
+    pool.clear();
+    p.fireCooldown = 0;
+
+    // +560 EXP (total 700) -> Lv.8 MK-III APEX (auto-upgrades weapon T2 -> T3 + free +1 Pierce + 2 APEX lances)
+    const apex = p.addExp(560);
+    expect(apex.evolved).toBe(true);
+    expect(apex.weaponUpgraded).toBe(true);
+    expect(apex.newLevel).toBe(8);
+    expect(apex.newForm).toBe(3);
+    expect(p.weaponLevel).toBe(3);
+
+    expect(p.tryFire(pool)).toBe(true);
+    expect(pool.activeCount()).toBe(5); // 3 base T3 + 2 APEX wing-crest lances
+    expect(pool.items[0].pierceLeft).toBe(1);
+    expect(pool.items[0].dmg).toBeCloseTo(1.4 * 1.22);
+
+    // Evolving to APEX while already at T4 triggers free 8s T5 Overclock
+    const pT4 = new Player();
+    pT4.reset({ hull: 0, weapon: 3, magnet: 0, emp: 0, greed: 0 }, 'phantom');
+    const apexT4 = pT4.addExp(700);
+    expect(apexT4.overclockTriggered).toBe(true);
+    expect(pT4.overclockTimer).toBe(8.0);
+  });
+
+  it('expands 16-bit ship sprite dimensions cleanly across MK-I, MK-II, and MK-III APEX', () => {
+    const base = SHIP_SPRITES.vanguard.rows;
+    const f1 = buildEvolvedRows(base, 1);
+    const f2 = buildEvolvedRows(base, 2);
+    const f3 = buildEvolvedRows(base, 3);
+    expect(f2[0].length).toBeGreaterThan(f1[0].length);
+    expect(f3[0].length).toBeGreaterThan(f2[0].length);
+    expect(f3.length).toBeGreaterThan(f2.length);
   });
 });

@@ -1,4 +1,5 @@
 import './style.css';
+import { getEvoFormConfig } from './data/evolution';
 import {
   GEAR_CONFIGS,
   getGearRankColor,
@@ -221,6 +222,9 @@ function bootstrap(): void {
   const odFillEl = document.getElementById('od-fill') as HTMLElement;
   const modChipsEl = document.getElementById('mod-chips') as HTMLElement;
   const tierEl = document.getElementById('tier-chip') as HTMLElement;
+  const evoBadgeEl = document.getElementById('evo-badge') as HTMLElement;
+  const expWrapEl = document.getElementById('exp-wrap') as HTMLElement;
+  const expFillEl = document.getElementById('exp-fill') as HTMLElement;
   const bombCountEl = document.getElementById('bomb-count') as HTMLElement;
   const bombBtn = document.getElementById('btn-bomb') as HTMLButtonElement;
   const appEl = document.getElementById('app') as HTMLElement;
@@ -656,6 +660,18 @@ function bootstrap(): void {
     orbEls.forEach((orb, idx) => {
       orb.className = idx < s.weaponLevel ? `orb on-${idx + 1}` : 'orb';
     });
+
+    const evoCfg = getEvoFormConfig(s.evoForm);
+    evoBadgeEl.textContent =
+      s.shipExpNext <= 0 ? `MAX ${evoCfg.shortTag}` : `LV${s.shipLevel} ${evoCfg.shortTag}`;
+    evoBadgeEl.className = `evo-badge evo-${s.evoForm}`;
+    const expPct =
+      s.shipExpNext <= 0
+        ? 100
+        : Math.max(0, Math.min(100, Math.round((s.shipExp / s.shipExpNext) * 100)));
+    expFillEl.style.width = `${expPct}%`;
+    expFillEl.className = `exp-fill evo-${s.evoForm}`;
+    expWrapEl.setAttribute('aria-valuenow', String(expPct));
 
     renderModChips(s);
     const pKey = `${s.selectedShip}|${s.shipMastery[s.selectedShip] ?? 0}`;

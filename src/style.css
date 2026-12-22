@@ -1706,3 +1706,59 @@ button:focus-visible {
 .go-panel .stat-cell {
   padding: 6px 4px;
 }
+
+
+/* v2.0.0: In-Run Ship Level & 3-Form Evolution EXP Bar */
+.exp-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  margin-top: 1px;
+}
+
+.evo-badge {
+  font-size: 7px;
+  line-height: 1;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  color: #cbd5e1;
+}
+
+.evo-badge.evo-1 {
+  color: #cbd5e1;
+}
+
+.evo-badge.evo-2 {
+  color: #67e8f9;
+  text-shadow: 1px 1px 0 #000000;
+}
+
+.evo-badge.evo-3 {
+  color: #fde047;
+  text-shadow: 1px 1px 0 #000000;
+}
+
+.exp-track {
+  flex: 1;
+  min-width: 58px;
+  height: 5px;
+  background: #0a0816;
+  border: 1px solid #3f3a6e;
+  overflow: hidden;
+}
+
+.exp-fill {
+  height: 100%;
+  width: 0%;
+  background: #4ade80;
+  transition: width 120ms steps(6, end);
+}
+
+.exp-fill.evo-2 {
+  background: #38bdf8;
+}
+
+.exp-fill.evo-3 {
+  background: #fde047;
+}

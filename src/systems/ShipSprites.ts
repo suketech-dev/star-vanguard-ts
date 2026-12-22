@@ -1,9 +1,10 @@
 /**
  * Hand-crafted 16-Bit SNES/Arcade Pixel Art Player Starfighter Sprite Atlas
- * Covers all 4 ships (Vanguard, Phantom, Titan, Nova) + Lv5 Ace Skins + Wingman Drones.
- * Uses mirrored half-width pixel matrices with OffscreenCanvas pre-baking for crisp 60 FPS.
+ * Covers all 4 ships (Vanguard, Phantom, Titan, Nova) x Lv5 Ace Skins x 3 Evolution Forms (MK-I, MK-II, MK-III APEX)
+ * + Wingman Drones. Uses mirrored half-width pixel matrices with OffscreenCanvas pre-baking for crisp 60 FPS.
  */
 
+import type { EvoForm } from '../data/evolution';
 import type { ShipId } from '../data/ships';
 
 type Palette = Record<string, string>;
@@ -12,6 +13,9 @@ interface ShipSpriteDef {
   rows: readonly string[];
   palette: Palette;
   skinPalette: Palette;
+  evoAccent2: string; // MK-II STRIKER energy trim
+  evoAccent3: string; // MK-III APEX radiant crest
+  evoCore3: string;   // MK-III APEX bright core
 }
 
 function expandMirrored(rows: readonly string[]): string[] {
@@ -21,6 +25,9 @@ function expandMirrored(rows: readonly string[]): string[] {
 export const SHIP_SPRITES: Record<ShipId, ShipSpriteDef> = {
   // 1. VANGUARD (26x24) — Classic 16-bit delta-wing starfighter (Standard White/Red -> Lv5 Crimson Ace Gold)
   vanguard: {
+    evoAccent2: '#38bdf8',
+    evoAccent3: '#67e8f9',
+    evoCore3: '#fde047',
     palette: {
       k: '#0a0816', // ink outline
       d: '#475569', // slate shadow
@@ -79,6 +86,9 @@ export const SHIP_SPRITES: Record<ShipId, ShipSpriteDef> = {
 
   // 2. PHANTOM (26x24) — Swept-forward stealth scythe interceptor (Standard Indigo/Cyan -> Lv5 Ghost Ice)
   phantom: {
+    evoAccent2: '#67e8f9',
+    evoAccent3: '#a855f7',
+    evoCore3: '#67e8f9',
     palette: {
       k: '#0a0816',
       d: '#1e1b4b', // abyss shadow
@@ -133,6 +143,9 @@ export const SHIP_SPRITES: Record<ShipId, ShipSpriteDef> = {
 
   // 3. TITAN (28x24) — Heavy twin-hull armored gunship (Standard Steel/Amber -> Lv5 Obsidian Gold)
   titan: {
+    evoAccent2: '#f59e0b',
+    evoAccent3: '#fde047',
+    evoCore3: '#4ade80',
     palette: {
       k: '#0a0816',
       d: '#1e293b', // dark steel
@@ -191,6 +204,9 @@ export const SHIP_SPRITES: Record<ShipId, ShipSpriteDef> = {
 
   // 4. NOVA (28x24) — Ethereal crystalline starlight fighter (Standard Violet/Pink -> Lv5 Starlight Gold)
   nova: {
+    evoAccent2: '#f472b6',
+    evoAccent3: '#fde047',
+    evoCore3: '#67e8f9',
     palette: {
       k: '#0a0816',
       d: '#3b0764', // deep void violet
@@ -242,6 +258,106 @@ export const SHIP_SPRITES: Record<ShipId, ShipSpriteDef> = {
   },
 };
 
+/**
+ * Builds an upgraded 16-bit pixel matrix for MK-II (STRIKER) and MK-III (APEX) evolution forms.
+ * Uses mirrored left-half augmentation with crisp #0a0816 ink outlines so every ship visibly
+ * grows wingtip cannons (MK-II) and floating radiant APEX wing-crests & tail fins (MK-III).
+ */
+export function buildEvolvedRows(rows: readonly string[], evoForm: EvoForm): string[] {
+  if (evoForm <= 1) return expandMirrored(rows);
+
+  const padX = evoForm === 3 ? 4 : 2;
+  const padTop = evoForm === 3 ? 2 : 1;
+  const padBot = evoForm === 3 ? 2 : 1;
+  const halfW = (rows[0]?.length ?? 13) + padX;
+  const h = rows.length + padTop + padBot;
+
+  const grid: string[][] = Array.from({ length: h }, () => Array.from({ length: halfW }, () => '.'));
+
+  // Copy base half-sprite into padded grid
+  for (let y = 0; y < rows.length; y++) {
+    const r = rows[y];
+    for (let x = 0; x < r.length; x++) {
+      grid[y + padTop][x + padX] = r[x];
+    }
+  }
+
+  const put = (x: number, y: number, ch: string) => {
+    if (y >= 0 && y < h && x >= 0 && x < halfW) {
+      grid[y][x] = ch;
+    }
+  };
+
+  // MK-II STRIKER: Wingtip laser pods + reinforced shoulder struts
+  const podX = padX - 2;
+  const podY = padTop + 9;
+  // Crisp 1px ink border around wingtip cannon barrel & pod
+  for (let dy = -2; dy <= 7; dy++) {
+    put(podX, podY + dy, 'k');
+    put(podX + 3, podY + dy, 'k');
+  }
+  put(podX + 1, podY - 3, 'k');
+  put(podX + 2, podY - 3, 'k');
+  put(podX + 1, podY + 8, 'k');
+  put(podX + 2, podY + 8, 'k');
+  // Cannon tip + glowing striker barrel
+  put(podX + 1, podY - 2, 'X');
+  put(podX + 2, podY - 2, 'w');
+  put(podX + 1, podY - 1, 'X');
+  put(podX + 2, podY - 1, 'X');
+  // Armored pod body
+  for (let dy = 0; dy <= 5; dy++) {
+    put(podX + 1, podY + dy, dy < 2 ? 'l' : 'm');
+    put(podX + 2, podY + dy, dy === 2 || dy === 3 ? 'X' : 'b');
+  }
+  put(podX + 1, podY + 6, 'd');
+  put(podX + 2, podY + 6, 'd');
+  put(podX + 1, podY + 7, 'X');
+  put(podX + 2, podY + 7, 'd');
+  // Wing strut bridge connecting pod to main hull
+  put(podX + 3, podY + 3, 'm');
+  put(podX + 3, podY + 4, 'X');
+  put(podX + 3, podY + 5, 'b');
+
+  // MK-III APEX: Floating outer energy wing-crest blades + nose crown + twin tail stabilizers
+  if (evoForm >= 3) {
+    // Swept floating APEX energy blade on far wingtip (x = 0..2)
+    const bladeY = padTop + 5;
+    put(1, bladeY - 1, 'k');
+    put(2, bladeY - 1, 'k');
+    for (let dy = 0; dy <= 10; dy++) {
+      const bx = dy < 4 ? 1 : 0;
+      put(bx, bladeY + dy, 'k');
+      put(bx + 1, bladeY + dy, dy <= 2 ? 'w' : dy <= 6 ? 'Y' : 'Z');
+      put(bx + 2, bladeY + dy, dy <= 5 ? 'Z' : 'k');
+      if (bx + 3 < podX + 1) put(bx + 3, bladeY + dy, 'k');
+    }
+    put(0, bladeY + 11, 'k');
+    put(1, bladeY + 11, 'k');
+
+    // Nose APEX crown spike (extends 2px above nose)
+    put(halfW - 1, 0, 'w');
+    put(halfW - 2, 0, 'k');
+    put(halfW - 1, 1, 'Y');
+    put(halfW - 2, 1, 'Z');
+    put(halfW - 3, 1, 'k');
+
+    // Rear tail stabilizer fins with radiant core
+    const tailY = h - 5;
+    put(halfW - 5, tailY, 'k');
+    put(halfW - 4, tailY, 'Z');
+    put(halfW - 5, tailY + 1, 'k');
+    put(halfW - 4, tailY + 1, 'Y');
+    put(halfW - 3, tailY + 1, 'k');
+    put(halfW - 5, tailY + 2, 'k');
+    put(halfW - 4, tailY + 2, 'w');
+    put(halfW - 3, tailY + 2, 'k');
+    put(halfW - 4, tailY + 3, 'k');
+  }
+
+  return expandMirrored(grid.map((row) => row.join('')));
+}
+
 const DRONE_ROWS: readonly string[] = [
   '..kk.',
   '.kmml',
@@ -284,14 +400,21 @@ export function drawPlayerShipSprite(
   cx: number,
   cy: number,
   skin = false,
-  tint?: string
+  tint?: string,
+  evoForm: EvoForm = 1
 ): void {
   const def = SHIP_SPRITES[shipId] ?? SHIP_SPRITES.vanguard;
-  const key = `ship:${shipId}:${skin ? 1 : 0}:${tint ?? ''}`;
+  const key = `ship:${shipId}:${skin ? 1 : 0}:e${evoForm}:${tint ?? ''}`;
   let cached = shipCache.get(key);
   if (!cached) {
-    const expanded = expandMirrored(def.rows);
-    const pal = skin ? def.skinPalette : def.palette;
+    const expanded = buildEvolvedRows(def.rows, evoForm);
+    const basePal = skin ? def.skinPalette : def.palette;
+    const pal: Palette = {
+      ...basePal,
+      X: def.evoAccent2,
+      Y: def.evoCore3,
+      Z: def.evoAccent3,
+    };
     const baked = bakeMatrix(expanded, pal, tint);
     if (baked) {
       shipCache.set(key, baked);

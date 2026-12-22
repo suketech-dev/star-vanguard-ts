@@ -23,6 +23,7 @@ import {
   isValidCoreGearId,
   type GearId,
 } from '../data/gear';
+import { getEnemyExpReward, getExpRequiredForNextLevel } from '../data/evolution';
 import { getMasteryCost, getShipConfig, getShipMasteryBonus, type ShipId } from '../data/ships';
 import { getScrapMultiplier, getUpgradeCost, type UpgradeKey } from '../data/upgrades';
 import { Boss } from '../entities/Boss';
@@ -806,6 +807,9 @@ export class GameEngine {
       isMiniBoss ? '#4ade80' : '#fde047'
     );
 
+    // In-run Ship EXP & Evolution reward
+    this.grantExp(getEnemyExpReward(e.kind, Boolean(e.elite)), e.x, e.y);
+
     // NANITE HULL module repair trigger (accelerated by REPAIR POD EX)
     if (this.modules.nanite > 0) {
       this.naniteKills += 1;
@@ -852,7 +856,57 @@ export class GameEngine {
     this.bg.addShake(8, 0.65);
     this.vibrate([45, 35, 85]);
     this.spawnFloatingText(bx, by, this.boss.archetype === 'omega_core' ? 'OVERLORD SLAIN!' : this.boss.archetype === 'hydra' ? 'HYDRA SLAIN!' : this.boss.archetype === 'seraph' ? 'PHOENIX SLAIN!' : 'KRAKEN SLAIN!', '#4ade80');
+    this.grantExp(getEnemyExpReward('boss', false), bx, by);
     this.waveClearDelay = 2.2;
+  }
+
+  private grantExp(amount: number, x: number, y: number): void {
+    const res = this.player.addExp(amount);
+    if (!res.leveledUp) return;
+
+    if (res.evolved) {
+      const isApex = res.newForm >= 3;
+      this.player.invulnTimer = Math.max(this.player.invulnTimer, isApex ? 1.5 : 1.2);
+      if (isApex && !this.player.shield) {
+        this.player.shield = true;
+      }
+      // Evolution shockwave clears enemy bullets
+      const clearR = isApex ? 999 : 95;
+      for (const b of this.enemyBullets.items) {
+        if (!b.active) continue;
+        if (isApex || Math.hypot(b.x - this.player.x, b.y - this.player.y) <= clearR) {
+          b.active = false;
+        }
+      }
+      this.audio.powerUp();
+      this.bg.addShake(isApex ? 6.5 : 4.5, isApex ? 0.35 : 0.24);
+      this.vibrate(isApex ? [35, 25, 65] : [25, 20, 40]);
+      this.spawnRingParticle(this.player.x, this.player.y, isApex ? '#fde047' : '#67e8f9', isApex ? 34 : 26);
+      if (!isApex && !res.weaponUpgraded) {
+        this.addScore(250);
+      }
+      const evoMsg = isApex
+        ? res.overclockTriggered
+          ? 'APEX MK-III + OVERCLOCK!'
+          : res.weaponUpgraded
+            ? 'APEX MK-III + T3 GUN!'
+            : 'APEX FORM MK-III!'
+        : res.weaponUpgraded
+          ? 'EVOLVED MK-II + T2 GUN!'
+          : 'EVOLVED: MK-II!';
+      this.spawnFloatingText(
+        this.player.x,
+        this.player.y - 22,
+        evoMsg,
+        isApex ? '#fde047' : '#67e8f9'
+      );
+      this.callbacks.onPilotMood('power');
+      this.pilotMoodTimer = 1.1;
+    } else {
+      this.spawnRingParticle(this.player.x, this.player.y, '#4ade80', 18);
+      this.spawnFloatingText(x, Math.max(36, y - 14), `LV.${res.newLevel} UP!`, '#4ade80');
+    }
+    this.emitHud();
   }
 
   private damagePlayer(): void {
@@ -1287,6 +1341,7 @@ export class GameEngine {
             this.addScore(500);
             this.spawnFloatingText(pu.x, pu.y, 'T5 OVERCLOCK!', '#fde047');
           }
+          this.grantExp(35, pu.x, pu.y);
         } else if (pu.kind === 'S') {
           this.player.shield = true;
           this.spawnFloatingText(pu.x, pu.y, 'SHIELD ON', '#67e8f9');
@@ -1608,6 +1663,10 @@ export class GameEngine {
       hp: this.player.hp,
       maxHp: this.player.maxHp,
       weaponLevel: this.player.weaponLevel,
+      shipLevel: this.player.level,
+      shipExp: this.player.exp,
+      shipExpNext: getExpRequiredForNextLevel(this.player.level),
+      evoForm: this.player.evoForm,
       shield: this.player.shield,
       bombs: this.player.bombs,
       muted: this.audio.isMuted(),

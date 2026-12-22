@@ -1,3 +1,4 @@
+import type { EvoForm } from './data/evolution';
 import type { GearState } from './data/gear';
 import type { MissionEvaluation, RunRankResult } from './data/missions';
 import type { ModuleId, RunModulesState } from './data/modules';
@@ -88,6 +89,10 @@ export interface HudSnapshot {
   hp: number;
   maxHp: number;
   weaponLevel: number;
+  shipLevel: number;
+  shipExp: number;
+  shipExpNext: number;
+  evoForm: EvoForm;
   shield: boolean;
   bombs: number;
   muted: boolean;
