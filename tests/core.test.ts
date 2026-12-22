@@ -1,0 +1,368 @@
+import { evaluateRunMissions, evaluateRunRank, rollRunMissions } from '../src/data/missions';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  calcEmpBossDamage,
+  calcEmpEnemyDamage,
+  createDefaultModules,
+  getNaniteKillThreshold,
+  rollDraftChoices,
+} from '../src/data/modules';
+import { getShipConfig } from '../src/data/ships';
+import { getUpgradeCost } from '../src/data/upgrades';
+import { getWaveScript } from '../src/data/waves';
+import { ObjectPool } from '../src/engine/ObjectPool';
+import { Boss } from '../src/entities/Boss';
+import { createEnemyFromSpawn, rollEliteModifier } from '../src/entities/Enemy';
+import { Player } from '../src/entities/Player';
+import { createEnemyBullet, createPlayerBullet } from '../src/entities/Projectile';
+import { SaveManager } from '../src/storage/SaveManager';
+import { CollisionSystem } from '../src/systems/CollisionSystem';
+import { PixelFont } from '../src/systems/PixelFont';
+import { WaveDirector } from '../src/systems/WaveDirector';
+
+const originalLocalStorage = globalThis.localStorage;
+
+afterEach(() => {
+  Object.defineProperty(globalThis, 'localStorage', {
+    value: originalLocalStorage,
+    configurable: true,
+  });
+});
+
+describe('CollisionSystem', () => {
+  it('detects circle-circle hit and miss accurately', () => {
+    expect(CollisionSystem.circleHit(0, 0, 5, 8, 0, 5)).toBe(true);
+    expect(CollisionSystem.circleHit(0, 0, 5, 11, 0, 5)).toBe(false);
+  });
+
+  it('detects circle-AABB hit and miss accurately', () => {
+    expect(CollisionSystem.circleRectHit(10, 10, 4, 20, 10, 20, 10)).toBe(true);
+    expect(CollisionSystem.circleRectHit(0, 0, 2, 20, 20, 10, 10)).toBe(false);
+  });
+});
+
+describe('ObjectPool', () => {
+  it('reuses inactive slots up to capacity and returns null when full', () => {
+    const pool = new ObjectPool(2, () => ({ active: false, id: 0 }));
+    const a = pool.acquire();
+    const b = pool.acquire();
+    const c = pool.acquire();
+    expect(a).not.toBeNull();
+    expect(b).not.toBeNull();
+    expect(c).toBeNull();
+    expect(pool.activeCount()).toBe(2);
+
+    if (a) a.active = false;
+    expect(pool.activeCount()).toBe(1);
+    const d = pool.acquire();
+    expect(d).toBe(a);
+    pool.clear();
+    expect(pool.activeCount()).toBe(0);
+  });
+});
+
+describe('getWaveScript & WaveDirector', () => {
+  it('scales endless loop HP and speed past wave 5 and switches boss subtitle at W10+', () => {
+    const w1 = getWaveScript(1);
+    const w3 = getWaveScript(3);
+    const w5 = getWaveScript(5);
+    const w6 = getWaveScript(6);
+    const w10 = getWaveScript(10);
+
+    expect(w1.loopTier).toBe(0);
+    expect(w1.hpScale).toBe(1);
+    expect(w3.events.some((e) => e.type === 'miniboss')).toBe(true);
+    expect(w5.isBoss).toBe(true);
+    expect(w5.subtitle).toBe('DREADNOUGHT BOSS');
+    expect(w6.cycleWave).toBe(1);
+    expect(w6.loopTier).toBe(1);
+    expect(w6.subtitle).toBe('ELITE SPIDER DRONES');
+    expect(w6.hpScale).toBeCloseTo(1.45);
+    expect(w6.speedScale).toBeCloseTo(1.14);
+    expect(w10.subtitle).toBe('OMEGA DREADNOUGHT');
+  });
+
+  it('schedules and emits spawns chronologically', () => {
+    const dir = new WaveDirector();
+    dir.loadWave(1);
+    expect(dir.pendingCount).toBeGreaterThan(0);
+
+    const early = dir.update(0.4);
+    expect(early.length).toBe(0);
+
+    const first = dir.update(0.2);
+    expect(first.length).toBe(1);
+    expect(first[0].type).toBe('spider');
+  });
+});
+
+describe('Enemies, Mini-Boss & Loop 2+ Elites', () => {
+  it('spawns chaser, turret, and miniboss with expected initial state and armor HP', () => {
+    const chaser = createEnemyFromSpawn(
+      { t: 0, type: 'chaser', pattern: 'aimed', idx: 0, count: 1, hpScale: 1, speedScale: 1 },
+      112
+    );
+    const turret = createEnemyFromSpawn(
+      { t: 0, type: 'turret', pattern: 'flanks', idx: 0, count: 2, hpScale: 1, speedScale: 1 },
+      112
+    );
+    const miniboss = createEnemyFromSpawn(
+      { t: 0, type: 'miniboss', pattern: 'center', idx: 0, count: 1, hpScale: 1, speedScale: 1 },
+      112
+    );
+    expect(chaser?.kind).toBe('chaser');
+    expect(chaser?.state).toBe(0);
+    expect(turret?.kind).toBe('turret');
+    expect(turret?.hp).toBe(14);
+    expect(miniboss?.kind).toBe('miniboss');
+    expect(miniboss?.hp).toBe(34);
+  });
+
+  it('rolls elite modifiers only on Loop 2+ (loopTier >= 1)', () => {
+    expect(rollEliteModifier(0, () => 0.01)).toBeUndefined();
+    expect(rollEliteModifier(1, () => 0.01)).toBe('armored');
+    expect(rollEliteModifier(1, () => 0.99)).toBeUndefined();
+  });
+});
+
+describe('SaveManager', () => {
+  it('returns safe defaults when storage is empty or unavailable', () => {
+    const mgr = new SaveManager('test_nonexistent_key');
+    expect(mgr.load()).toEqual({
+      highScore: 0,
+      bestWave: 1,
+      muted: false,
+      crtScanlines: true,
+      touchSensitivity: 1.15,
+      totalScrap: 0,
+      upgrades: { hull: 0, weapon: 0, magnet: 0, emp: 0 },
+      selectedShip: 'vanguard',
+      unlockedShips: ['vanguard'],
+    });
+  });
+
+  it('persists and reloads valid save data including unlocked ships via localStorage', () => {
+    const store = new Map<string, string>();
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => {
+          store.set(k, v);
+        },
+      },
+      configurable: true,
+    });
+
+    const mgr = new SaveManager('star_vanguard_test');
+    mgr.save({
+      highScore: 12345.9,
+      bestWave: 6,
+      muted: true,
+      crtScanlines: false,
+      touchSensitivity: 5,
+      totalScrap: 42.8,
+      upgrades: { hull: 2, weapon: 9, magnet: -1, emp: 1 },
+      selectedShip: 'phantom',
+      unlockedShips: ['vanguard', 'phantom'],
+    });
+    expect(mgr.load()).toEqual({
+      highScore: 12345,
+      bestWave: 6,
+      muted: true,
+      crtScanlines: false,
+      touchSensitivity: 1.8,
+      totalScrap: 42,
+      upgrades: { hull: 2, weapon: 3, magnet: 0, emp: 1 },
+      selectedShip: 'phantom',
+      unlockedShips: ['vanguard', 'phantom'],
+    });
+  });
+});
+
+describe('Player ships, weapon tiers, T5 Overclock & Wing Drones', () => {
+  it('fires expected projectile counts for Vanguard T1 through T4', () => {
+    const counts: Record<number, number> = { 1: 1, 2: 2, 3: 3, 4: 6 };
+    for (const lvl of [1, 2, 3, 4]) {
+      const player = new Player();
+      const pool = new ObjectPool(16, createPlayerBullet);
+      player.weaponLevel = lvl;
+      expect(player.tryFire(pool)).toBe(true);
+      expect(pool.activeCount()).toBe(counts[lvl]);
+      expect(player.tryFire(pool)).toBe(false);
+    }
+  });
+
+  it('applies distinct stats and weapon loadouts for Phantom and Titan ships', () => {
+    const phantom = new Player();
+    phantom.reset({ hull: 0, weapon: 0, magnet: 0, emp: 0 }, 'phantom');
+    expect(phantom.hitboxR).toBe(2.5);
+    expect(getShipConfig('phantom').grazeBonus).toBe(7);
+
+    const titan = new Player();
+    const pool = new ObjectPool(16, createPlayerBullet);
+    titan.reset({ hull: 0, weapon: 1, magnet: 0, emp: 0 }, 'titan');
+    expect(titan.maxHp).toBe(5);
+    expect(titan.bombs).toBe(3);
+    expect(titan.tryFire(pool)).toBe(true);
+    expect(pool.activeCount()).toBe(3); // T2 Titan fires twin cannons + 1 homing missile
+  });
+
+  it('fires 8 projectiles with pierce during T5 Overclock and 2 shots from Wing Drones', () => {
+    const player = new Player();
+    const pool = new ObjectPool(24, createPlayerBullet);
+    player.weaponLevel = 4;
+    player.overclockTimer = 8.0;
+
+    expect(player.tryFire(pool, { overdrive: true, pierce: 2 })).toBe(true);
+    expect(pool.activeCount()).toBe(8);
+    expect(pool.items[0].pierceLeft).toBe(2);
+    expect(pool.items[0].color).toBe('#fde047');
+
+    expect(player.tryFireDrones(pool, 1, { pierce: 1 })).toBe(true);
+    expect(pool.activeCount()).toBe(10);
+  });
+});
+
+describe('Post-Boss Module Draft & EMP Scaling', () => {
+  it('rolls up to 3 unique non-maxed modules and returns empty when all maxed', () => {
+    const mods = createDefaultModules();
+    const firstRoll = rollDraftChoices(mods, 3, () => 0.42);
+    expect(firstRoll.length).toBe(3);
+    expect(new Set(firstRoll.map((m) => m.id)).size).toBe(3);
+
+    const allMaxed = { pierce: 2, drones: 2, chain: 2, nanite: 2, emp_charge: 2 };
+    expect(rollDraftChoices(allMaxed, 3)).toEqual([]);
+  });
+
+  it('scales EMP damage with hpScale, bossMaxHp, and EMP Surge level', () => {
+    expect(calcEmpEnemyDamage(1, 0)).toBe(12);
+    expect(calcEmpEnemyDamage(2, 1)).toBe(38);
+    expect(calcEmpBossDamage(1, 100, 0)).toBe(40);
+    expect(calcEmpBossDamage(2, 200, 1)).toBe(128);
+    expect(getNaniteKillThreshold(1)).toBe(18);
+    expect(getNaniteKillThreshold(2)).toBe(12);
+  });
+});
+
+describe('Boss state machine', () => {
+  it('transitions to Phase 2 below 50% HP and cancels locked laser on EMP', () => {
+    const boss = new Boss();
+    const bullets = new ObjectPool(32, createEnemyBullet);
+    boss.spawn(1, 5);
+    boss.y = boss.targetY;
+    expect(boss.variant).toBe(1);
+    expect(boss.phase).toBe(1);
+
+    boss.hp = Math.floor(boss.maxHp * 0.4);
+    boss.update(0.016, bullets);
+    expect(boss.phase).toBe(2);
+
+    boss.laser.timer = 0.8;
+    boss.update(0.016, bullets);
+    expect(boss.laser.locked).toBe(true);
+
+    const lockedX = boss.laser.x;
+    boss.update(0.2, bullets);
+    expect(boss.laser.x).toBe(lockedX);
+
+    boss.cancelLaser();
+    expect(boss.laser.locked).toBe(false);
+    expect(boss.laser.firing).toBe(false);
+  });
+
+  it('spawns Omega Variant 2 on W10+ with twin laser beams', () => {
+    const boss = new Boss();
+    const bullets = new ObjectPool(48, createEnemyBullet);
+    boss.spawn(1.45, 10);
+    boss.y = boss.targetY;
+    expect(boss.variant).toBe(2);
+    expect(boss.name).toBe('OMEGA MK-2');
+
+    boss.hp = Math.floor(boss.maxHp * 0.4);
+    boss.update(0.016, bullets);
+    boss.laser.firing = true;
+    boss.laser.locked = true;
+    const beams = boss.getLaserBeams();
+    expect(beams.length).toBe(2);
+    expect(beams[0]).toBeLessThan(boss.laser.x);
+    expect(beams[1]).toBeGreaterThan(boss.laser.x);
+  });
+});
+
+describe('Hangar upgrades', () => {
+  it('returns upgrade costs and null at max level', () => {
+    expect(getUpgradeCost('hull', 0)).toBe(12);
+    expect(getUpgradeCost('hull', 2)).toBe(48);
+    expect(getUpgradeCost('hull', 3)).toBeNull();
+  });
+
+  it('applies permanent upgrades to Player on reset', () => {
+    const player = new Player();
+    player.reset({ hull: 2, weapon: 2, magnet: 1, emp: 3 });
+    expect(player.maxHp).toBe(5);
+    expect(player.hp).toBe(5);
+    expect(player.weaponLevel).toBe(3);
+    expect(player.bombs).toBe(5);
+  });
+});
+
+describe('PixelFont', () => {
+  it('measures 3x5 glyph widths cleanly with 1px spacing', () => {
+    expect(PixelFont.measureWidth('')).toBe(0);
+    expect(PixelFont.measureWidth('A', 1)).toBe(3);
+    expect(PixelFont.measureWidth('EMP', 1)).toBe(11);
+    expect(PixelFont.measureWidth('EMP', 2)).toBe(22);
+    expect(PixelFont.measureWidth('+12/!', 1)).toBe(19);
+  });
+});
+
+
+describe('Run Rank & Micro-Missions', () => {
+  it('assigns S/A/B/C ranks and bonus scrap according to run performance', () => {
+    const rankC = evaluateRunRank({
+      wave: 1,
+      kills: 5,
+      grazeCount: 1,
+      maxCombo: 2,
+      damageTaken: 3,
+      bossKills: 0,
+      noEmpBossKill: false,
+      overdriveTriggers: 0,
+      score: 900,
+    });
+    const rankS = evaluateRunRank({
+      wave: 8,
+      kills: 75,
+      grazeCount: 22,
+      maxCombo: 8,
+      damageTaken: 1,
+      bossKills: 1,
+      noEmpBossKill: true,
+      overdriveTriggers: 2,
+      score: 45000,
+    });
+    expect(rankC.grade).toBe('C');
+    expect(rankC.scrapBonus).toBe(3);
+    expect(rankS.grade).toBe('S');
+    expect(rankS.scrapBonus).toBe(25);
+  });
+
+  it('rolls 3 unique micro-missions and evaluates completion accurately', () => {
+    const missions = rollRunMissions(3, () => 0.35);
+    expect(missions.length).toBe(3);
+    expect(new Set(missions.map((m) => m.id)).size).toBe(3);
+
+    const evals = evaluateRunMissions(missions, {
+      wave: 5,
+      kills: 50,
+      grazeCount: 20,
+      maxCombo: 7,
+      damageTaken: 0,
+      bossKills: 1,
+      noEmpBossKill: true,
+      overdriveTriggers: 2,
+      score: 25000,
+    });
+    expect(evals.every((m) => m.completed)).toBe(true);
+  });
+});
