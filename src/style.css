@@ -129,7 +129,7 @@ body {
 
 .hud-top {
   display: grid;
-  grid-template-columns: 84px 1fr 84px;
+  grid-template-columns: 92px 1fr 92px;
   align-items: center;
   gap: 4px;
 }
@@ -267,8 +267,8 @@ body {
 }
 
 .px-btn {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   background: var(--panel);
   border: 2px solid var(--edge-hi);
   box-shadow:
@@ -534,7 +534,7 @@ body {
 }
 
 .setting-btn {
-  height: 40px;
+  min-height: 44px;
   background: var(--ink);
   color: var(--cyan);
   border: 2px solid var(--edge);
@@ -624,7 +624,7 @@ body {
 
 .upg-buy {
   min-width: 68px;
-  height: 40px;
+  min-height: 44px;
   background: var(--panel-hi);
   color: var(--gold);
   border: 2px solid var(--gold);
@@ -931,7 +931,7 @@ body {
 }
 
 .hangar-tab {
-  min-height: 36px;
+  min-height: 44px;
   background: var(--ink);
   color: var(--muted);
   border: 2px solid var(--edge);
@@ -1183,4 +1183,24 @@ body {
   font-size: 7px;
   color: var(--muted);
   letter-spacing: 0.5px;
+}
+
+/* v1.3.2 WCAG 2.1 AA Focus-Visible & Reduced Motion */
+button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.cta-btn:focus-visible {
+  outline-color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .load-screen,
+  .load-bar-fill,
+  .hp-bar,
+  .od-fill,
+  #banner {
+    transition: none !important;
+  }
 }

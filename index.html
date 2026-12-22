@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <meta name="theme-color" content="#070614" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -17,7 +17,7 @@
   <body style="background:#070614;">
     <div id="app">
       <main id="stage">
-        <!-- App Loading / Boot Splash Screen (v1.3.1) -->
+        <!-- App Loading / Boot Splash Screen (v1.3.2) -->
         <div id="load-screen" class="load-screen" role="status" aria-live="polite" aria-label="Loading Star Vanguard">
           <div class="load-card">
             <img src="/icon-192.png" alt="Star Vanguard icon" class="load-icon" width="64" height="64" />
@@ -31,7 +31,7 @@
         </div>
 
         <!-- Top HUD Bar (Dedicated row - never overlaps canvas) -->
-        <header id="hud-header" class="hud-top-bar">
+        <header id="hud-header" class="hud-top-bar" aria-label="Game status and controls">
           <div class="hud-top">
             <div class="pilot-box">
               <div class="portrait-frame">
@@ -47,7 +47,7 @@
               <div class="mini-stats">
                 <span id="stat-wave" class="wave-tag">W1</span>
                 <span>
-                  <svg width="8" height="8" viewBox="0 0 8 8" shape-rendering="crispEdges">
+                  <svg aria-hidden="true" focusable="false" width="8" height="8" viewBox="0 0 8 8" shape-rendering="crispEdges">
                     <rect x="2" y="1" width="4" height="4" fill="#e2e8f0" />
                     <rect x="1" y="2" width="6" height="3" fill="#cbd5e1" />
                     <rect x="2" y="3" width="1" height="1" fill="#0a0816" />
@@ -57,7 +57,7 @@
                   <b id="stat-kills">0</b>
                 </span>
                 <span>
-                  <svg width="8" height="8" viewBox="0 0 8 8" shape-rendering="crispEdges">
+                  <svg aria-hidden="true" focusable="false" width="8" height="8" viewBox="0 0 8 8" shape-rendering="crispEdges">
                     <rect x="1" y="1" width="6" height="6" fill="#fde047" />
                     <rect x="3" y="3" width="2" height="2" fill="#78350f" />
                   </svg>
@@ -79,8 +79,8 @@
             </div>
 
             <div class="hud-actions">
-              <button id="btn-mute" class="px-btn" aria-label="Mute">
-                <svg width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges">
+              <button id="btn-mute" type="button" class="px-btn" aria-label="Toggle sound" aria-pressed="false">
+                <svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges">
                   <rect x="1" y="4" width="3" height="4" fill="#fde047" />
                   <rect x="4" y="3" width="2" height="6" fill="#fde047" />
                   <rect x="6" y="2" width="1" height="8" fill="#fde047" />
@@ -88,8 +88,8 @@
                   <rect x="11" y="2" width="1" height="8" fill="#67e8f9" />
                 </svg>
               </button>
-              <button id="btn-pause" class="px-btn" aria-label="Pause">
-                <svg width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges">
+              <button id="btn-pause" type="button" class="px-btn" aria-label="Pause game" aria-pressed="false">
+                <svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges">
                   <rect x="2" y="2" width="3" height="8" fill="#f8fafc" />
                   <rect x="7" y="2" width="3" height="8" fill="#f8fafc" />
                 </svg>
@@ -100,16 +100,16 @@
 
         <!-- Dedicated Canvas Slot (100% unobstructed playfield, locked 9:16 pixel ratio) -->
         <div class="canvas-slot">
-          <canvas id="game" aria-label="Star Vanguard 16-bit arcade shooter"></canvas>
+          <canvas id="game" role="img" aria-label="Star Vanguard 16-bit vertical shooter playfield"></canvas>
           <!-- Wave Banner centered over playfield -->
-          <div id="banner">
+          <div id="banner" role="status" aria-live="polite">
             <canvas id="banner-title" class="px-title-canvas" aria-label="Wave banner"></canvas>
             <div id="banner-sub">SPIDER DRONES</div>
           </div>
         </div>
 
         <!-- Bottom HUD Footer (Dedicated row - never overlaps player ship) -->
-        <footer id="hud-footer" class="hud-footer">
+        <footer id="hud-footer" class="hud-footer" aria-label="Weapon tier and EMP controls">
           <div id="mod-chips" class="mod-chips"></div>
           <div class="hud-bottom">
             <div class="weapon-dock">
@@ -121,8 +121,8 @@
               </div>
               <div id="tier-chip" class="tier-chip">T1 PULSE</div>
             </div>
-            <button id="btn-bomb" class="bomb-btn">
-              <svg width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges">
+            <button type="button" id="btn-bomb" class="bomb-btn">
+              <svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges">
                 <rect x="4" y="1" width="4" height="2" fill="#f59e0b" />
                 <rect x="2" y="3" width="8" height="7" fill="#fde047" />
                 <rect x="4" y="5" width="4" height="3" fill="#0a0816" />
@@ -134,10 +134,10 @@
 
         <!-- Main Menu Overlay -->
         <button id="ota-toast" class="ota-toast hidden" type="button">NEW VER READY - TAP</button>
-        <div id="overlay-menu" class="overlay show">
+        <div id="overlay-menu" class="overlay show" role="dialog" aria-modal="true" aria-label="Main menu">
           <div class="panel">
             <canvas id="title-menu" class="px-title-canvas" aria-label="STAR VANGUARD"></canvas>
-            <div class="title-sub">16-BIT VERTICAL SHMUP<br /><span class="ver-badge">v1.3.1</span></div>
+            <div class="title-sub">16-BIT VERTICAL SHMUP<br /><span class="ver-badge">v1.3.2</span></div>
             <div class="stat-grid">
               <div class="stat-cell">
                 <div class="stat-k">HIGH SCORE</div>
@@ -148,8 +148,8 @@
                 <div id="menu-best-wave" class="stat-v">W1</div>
               </div>
             </div>
-            <button id="btn-start" class="cta-btn">PLAY</button>
-            <button id="btn-hangar-menu" class="cta-btn secondary">HANGAR SHOP</button>
+            <button type="button" id="btn-start" class="cta-btn">PLAY</button>
+            <button type="button" id="btn-hangar-menu" class="cta-btn secondary">HANGAR SHOP</button>
             <div class="hint">
               DRAG ANYWHERE TO MOVE<br />
               GRAZE BULLETS -> OVERDRIVE<br />
@@ -159,25 +159,25 @@
         </div>
 
         <!-- Pause Overlay -->
-        <div id="overlay-pause" class="overlay">
+        <div id="overlay-pause" class="overlay" role="dialog" aria-modal="true" aria-label="Game paused">
           <div class="panel">
             <canvas id="title-pause" class="px-title-canvas" aria-label="PAUSED"></canvas>
             <div class="title-sub">GAME PAUSED</div>
             <div class="settings-box">
-              <button id="btn-crt" class="setting-btn">CRT: ON</button>
-              <button id="btn-sens" class="setting-btn">TOUCH: MED</button>
+              <button type="button" id="btn-crt" class="setting-btn">CRT: ON</button>
+              <button type="button" id="btn-sens" class="setting-btn">TOUCH: MED</button>
             </div>
             <div class="mission-box">
               <div class="mission-title">RUN MISSIONS</div>
               <div id="pause-missions" class="mission-list"></div>
             </div>
-            <button id="btn-resume" class="cta-btn">RESUME</button>
-            <button id="btn-restart" class="cta-btn secondary">RESTART</button>
+            <button type="button" id="btn-resume" class="cta-btn">RESUME</button>
+            <button type="button" id="btn-restart" class="cta-btn secondary">RESTART</button>
           </div>
         </div>
 
         <!-- Post-Boss 1-of-3 Pixel Module Draft Overlay -->
-        <div id="overlay-draft" class="overlay">
+        <div id="overlay-draft" class="overlay" role="dialog" aria-modal="true" aria-label="Select boss clear upgrade">
           <div class="panel draft-panel">
             <canvas id="title-draft" class="px-title-canvas" aria-label="SELECT MODULE"></canvas>
             <div class="title-sub">BOSS CLEAR — PICK 1 UPGRADE</div>
@@ -186,7 +186,7 @@
         </div>
 
         <!-- Game Over Overlay -->
-        <div id="overlay-gameover" class="overlay">
+        <div id="overlay-gameover" class="overlay" role="dialog" aria-modal="true" aria-label="Game over summary">
           <div class="panel go-panel">
             <canvas id="title-gameover" class="px-title-canvas" aria-label="GAME OVER"></canvas>
             <div class="rank-banner">
@@ -226,29 +226,29 @@
               <div class="mission-title">RUN MISSIONS</div>
               <div id="go-missions" class="mission-list"></div>
             </div>
-            <button id="btn-retry" class="cta-btn">RETRY</button>
-            <button id="btn-hangar-go" class="cta-btn secondary">HANGAR SHOP</button>
+            <button type="button" id="btn-retry" class="cta-btn">RETRY</button>
+            <button type="button" id="btn-hangar-go" class="cta-btn secondary">HANGAR SHOP</button>
           </div>
         </div>
 
         <!-- Hangar / Scrap Shop Overlay -->
-        <div id="overlay-hangar" class="overlay">
+        <div id="overlay-hangar" class="overlay" role="dialog" aria-modal="true" aria-label="Hangar shop">
           <div class="panel hangar-panel">
             <canvas id="title-hangar" class="px-title-canvas" aria-label="HANGAR SHOP"></canvas>
             <div class="scrap-bank">
-              <svg width="10" height="10" viewBox="0 0 8 8" shape-rendering="crispEdges">
+              <svg aria-hidden="true" focusable="false" width="10" height="10" viewBox="0 0 8 8" shape-rendering="crispEdges">
                 <rect x="1" y="1" width="6" height="6" fill="#fde047" />
                 <rect x="3" y="3" width="2" height="2" fill="#78350f" />
               </svg>
               <span>SCRAP: <b id="hangar-scrap">0</b></span>
             </div>
             <div class="hangar-tabs" role="tablist">
-              <button id="tab-upgrades" class="hangar-tab active" role="tab" aria-selected="true">UPGRADES</button>
-              <button id="tab-ships" class="hangar-tab" role="tab" aria-selected="false">SHIPS</button>
+              <button type="button" id="tab-upgrades" class="hangar-tab active" role="tab" aria-selected="true">UPGRADES</button>
+              <button type="button" id="tab-ships" class="hangar-tab" role="tab" aria-selected="false">SHIPS</button>
             </div>
             <div id="hangar-list" class="hangar-list"></div>
             <div id="ship-list" class="hangar-list hidden"></div>
-            <button id="btn-hangar-close" class="cta-btn secondary">BACK</button>
+            <button type="button" id="btn-hangar-close" class="cta-btn secondary">BACK</button>
           </div>
         </div>
       </main>

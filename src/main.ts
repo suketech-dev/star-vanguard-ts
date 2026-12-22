@@ -542,6 +542,17 @@ function bootstrap(): void {
     if (document.hidden) engine.pauseIfPlaying();
   });
 
+  
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (hangarOverlay.classList.contains('show')) {
+        closeHangar();
+      } else if (lastHud && (lastHud.mode === 'PLAYING' || lastHud.mode === 'PAUSED')) {
+        engine.togglePause();
+      }
+    }
+  });
+
   engine.startLoop();
 }
 
