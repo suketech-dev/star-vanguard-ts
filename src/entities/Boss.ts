@@ -1,6 +1,7 @@
 import { getBossConfig, type BossArchetype, type BossBlueprint } from '../data/bosses';
 import type { ObjectPool } from '../engine/ObjectPool';
 import { BackgroundFX } from '../systems/BackgroundFX';
+import { drawMonsterSprite } from '../systems/MonsterSprites';
 import { PixelFont } from '../systems/PixelFont';
 import { LOGICAL_W } from '../types';
 import type { EnemyBullet } from './Projectile';
@@ -465,58 +466,33 @@ export class Boss {
     const y = Math.floor(this.y);
     const flash = this.hitFlash > 0;
     const pulse = Math.floor(this.age * 12) % 2 === 0;
+    const frame = Math.floor(this.age * 6) % 2;
     const wave = Math.floor(Math.sin(this.age * 5) * 3);
 
     this.renderLasers(ctx, y, pulse);
     BackgroundFX.drawPixelShadow(ctx, x + 4, y + 28, 34, 9);
 
-    const armorDark = flash ? '#cbd5e1' : this.config.armorDark;
-    const armorMid = flash ? '#f8fafc' : this.config.armorMid;
-    const armorLit = flash ? '#ffffff' : this.config.armorLit;
-    const trim = flash ? '#ffffff' : this.config.trim;
-
     if (this.archetype === 'seraph') {
-      // W10 BOSS: SOLAR PHOENIX — Flaming cosmic bird kaiju with destructible wings
-      // Blazing tail feathers above
-      BackgroundFX.pRect(ctx, x - 8, y - 30 - (pulse ? 3 : 0), 16, 10, '#ea580c');
-      BackgroundFX.pRect(ctx, x - 5, y - 28, 10, 6, '#fde047');
+      // W10 BOSS: SOLAR PHOENIX — Blazing cosmic bird kaiju with destructible feathered fire wings
+      // Animated tail ember sparks
+      BackgroundFX.pRect(ctx, x - 3 + (pulse ? 1 : -1), y - 24, 6, 4, '#ea580c');
+      BackgroundFX.pRect(ctx, x - 1, y - 27 - (pulse ? 2 : 0), 2, 4, '#fde047');
 
-      // Destructible blazing phoenix wings
       for (const wing of this.subParts) {
         if (!wing.alive) continue;
         const pos = this.getSubPartWorldPos(wing);
         const wx = Math.floor(pos.x);
         const wy = Math.floor(pos.y) + wave;
         const wFlash = wing.hitFlash > 0;
-        const sign = wing.id === 'left' ? -1 : 1;
-        BackgroundFX.pRect(ctx, wx - 15, wy - 12, 30, 22, '#0a0816');
-        BackgroundFX.pRect(ctx, wx - 13, wy - 10, 26, 18, wFlash ? '#ffffff' : '#ea580c');
-        BackgroundFX.pRect(ctx, wx - 11, wy - 8, 22, 12, wFlash ? '#ffffff' : '#f59e0b');
-        // Feathered tips
-        for (let f = 0; f < 3; f++) {
-          BackgroundFX.pRect(ctx, wx + (sign < 0 ? -15 + f * 5 : 5 + f * 3), wy + 6, 4, 8 - f * 2, wFlash ? '#ffffff' : '#fde047');
-        }
+        const isRight = wing.id === 'right';
+        drawMonsterSprite(ctx, 'boss_phoenix_wing', wx, wy, frame, wFlash, isRight);
+
         const wRatio = Math.max(0, wing.hp / wing.maxHp);
         BackgroundFX.pRect(ctx, wx - 10, wy - 16, 20, 3, '#0a0816');
         BackgroundFX.pRect(ctx, wx - 9, wy - 15, Math.max(1, Math.round(18 * wRatio)), 1, '#fde047');
       }
 
-      // Phoenix body, golden crest & fierce eyes
-      BackgroundFX.pRect(ctx, x - 15, y - 21, 30, 42, '#0a0816');
-      BackgroundFX.pRect(ctx, x - 13, y - 19, 26, 38, armorDark);
-      BackgroundFX.pRect(ctx, x - 11, y - 17, 22, 32, armorMid);
-      BackgroundFX.pRect(ctx, x - 7, y - 15, 14, 24, armorLit);
-      // Phoenix beak & eyes
-      BackgroundFX.pRect(ctx, x - 8, y + 6, 4, 3, '#ffffff');
-      BackgroundFX.pRect(ctx, x + 4, y + 6, 4, 3, '#ffffff');
-      BackgroundFX.pRect(ctx, x - 7, y + 7, 2, 2, '#f43f5e');
-      BackgroundFX.pRect(ctx, x + 5, y + 7, 2, 2, '#f43f5e');
-      BackgroundFX.pRect(ctx, x - 4, y + 16, 8, 9, '#fde047');
-      BackgroundFX.pRect(ctx, x - 2, y + 21, 4, 6, '#ffffff');
-      // Solar heart
-      BackgroundFX.drawPixelFilledCircle(ctx, x, y - 2, pulse ? 7 : 6, '#0a0816');
-      BackgroundFX.drawPixelFilledCircle(ctx, x, y - 2, pulse ? 5 : 4, '#fde047');
-      BackgroundFX.drawPixelFilledCircle(ctx, x, y - 2, 2, '#ffffff');
+      drawMonsterSprite(ctx, 'boss_phoenix_body', x, y, frame, flash);
     } else if (this.archetype === 'hydra') {
       // W15 BOSS: VOID HYDRA — 3-headed venomous space serpent kaiju
       for (const head of this.subParts) {
@@ -524,119 +500,75 @@ export class Boss {
         const pos = this.getSubPartWorldPos(head);
         const hx = Math.floor(pos.x);
         const hy = Math.floor(pos.y);
-        // Scaly serpent neck segments
-        for (let s = 1; s <= 3; s++) {
-          const t = s / 4;
+        // Overlapping scaly serpent neck rings
+        for (let s = 1; s <= 4; s++) {
+          const t = s / 5;
           const nx = Math.floor(x + (hx - x) * t);
           const ny = Math.floor(y + (hy - y) * t);
-          BackgroundFX.pRect(ctx, nx - 5, ny - 5, 10, 10, '#0a0816');
-          BackgroundFX.pRect(ctx, nx - 4, ny - 4, 8, 8, '#581c87');
-          BackgroundFX.pRect(ctx, nx - 2, ny - 2, 4, 4, '#9333ea');
+          BackgroundFX.drawPixelFilledCircle(ctx, nx, ny, 5, '#0a0816');
+          BackgroundFX.drawPixelFilledCircle(ctx, nx, ny, 4, '#581c87');
+          BackgroundFX.pRect(ctx, nx - 2, ny - 2, 3, 2, '#a855f7');
+          if (s % 2 === 0) BackgroundFX.pRect(ctx, nx, ny, 2, 2, '#4ade80');
         }
         const hFlash = head.hitFlash > 0;
-        // Serpent side head with horns, neon eyes & white fangs
-        BackgroundFX.pRect(ctx, hx - 11, hy - 10, 22, 19, '#0a0816');
-        BackgroundFX.pRect(ctx, hx - 9, hy - 8, 18, 15, hFlash ? '#ffffff' : '#7e22ce');
-        BackgroundFX.pRect(ctx, hx - 7, hy - 6, 14, 8, hFlash ? '#ffffff' : '#a855f7');
-        BackgroundFX.pRect(ctx, hx - 10, hy - 12, 3, 5, '#4ade80');
-        BackgroundFX.pRect(ctx, hx + 7, hy - 12, 3, 5, '#4ade80');
-        BackgroundFX.pRect(ctx, hx - 6, hy + 1, 3, 3, '#4ade80');
-        BackgroundFX.pRect(ctx, hx + 3, hy + 1, 3, 3, '#4ade80');
-        BackgroundFX.pRect(ctx, hx - 6, hy + 7, 2, 4, '#ffffff');
-        BackgroundFX.pRect(ctx, hx + 4, hy + 7, 2, 4, '#ffffff');
+        drawMonsterSprite(ctx, 'boss_hydra_head', hx, hy, 0, hFlash);
 
         const hRatio = Math.max(0, head.hp / head.maxHp);
-        BackgroundFX.pRect(ctx, hx - 9, hy - 15, 18, 3, '#0a0816');
-        BackgroundFX.pRect(ctx, hx - 8, hy - 14, Math.max(1, Math.round(16 * hRatio)), 1, '#4ade80');
+        BackgroundFX.pRect(ctx, hx - 9, hy - 14, 18, 3, '#0a0816');
+        BackgroundFX.pRect(ctx, hx - 8, hy - 13, Math.max(1, Math.round(16 * hRatio)), 1, '#4ade80');
       }
-      // Central alpha hydra head & scaly carapace
-      BackgroundFX.pRect(ctx, x - 19, y - 21, 38, 42, '#0a0816');
-      BackgroundFX.pRect(ctx, x - 17, y - 19, 34, 38, armorDark);
-      BackgroundFX.pRect(ctx, x - 14, y - 16, 28, 32, armorMid);
-      BackgroundFX.pRect(ctx, x - 10, y - 13, 20, 22, armorLit);
-      // Alpha horns
-      BackgroundFX.pRect(ctx, x - 16, y - 25, 4, 9, '#4ade80');
-      BackgroundFX.pRect(ctx, x + 12, y - 25, 4, 9, '#4ade80');
-      // Alpha eyes & venomous fanged maw
-      BackgroundFX.pRect(ctx, x - 10, y - 2, 5, 4, '#fde047');
-      BackgroundFX.pRect(ctx, x + 5, y - 2, 5, 4, '#fde047');
-      BackgroundFX.pRect(ctx, x - 8, y + 12, 3, 8, '#ffffff');
-      BackgroundFX.pRect(ctx, x + 5, y + 12, 3, 8, '#ffffff');
-      BackgroundFX.drawPixelFilledCircle(ctx, x, y + 8, 8, '#0a0816');
-      BackgroundFX.drawPixelFilledCircle(ctx, x, y + 8, pulse ? 6 : 5, '#4ade80');
-      BackgroundFX.drawPixelFilledCircle(ctx, x, y + 8, 2, '#ffffff');
+
+      drawMonsterSprite(ctx, 'boss_hydra_body', x, y, frame, flash);
     } else if (this.archetype === 'omega_core') {
-      // W20+ BOSS: ELDRITCH OVERLORD — Giant demon eyeball surrounded by orbiting watcher eyes
+      // W20+ BOSS: ELDRITCH OVERLORD — Giant cosmic demon eyeball + orbiting watcher eyes & crimson fangs
       const outerR = this.phase === 2 ? 34 : 30;
       BackgroundFX.drawPixelOutlineCircle(ctx, x, y, outerR, this.phase === 2 ? '#f43f5e' : '#581c87');
 
-      // 4 orbiting armored watcher-eye minions
+      // 4 orbiting armored watcher-eye sprites
       for (let i = 0; i < 4; i++) {
         const a = this.ringAngle + (i * Math.PI) / 2;
         const ax = Math.floor(x + Math.cos(a) * outerR);
         const ay = Math.floor(y + Math.sin(a) * outerR);
-        BackgroundFX.drawPixelFilledCircle(ctx, ax, ay, 6, '#0a0816');
-        BackgroundFX.drawPixelFilledCircle(ctx, ax, ay, 4, '#fef9c3');
-        BackgroundFX.pRect(ctx, ax - 1, ay - 2, 2, 4, this.phase === 2 ? '#f43f5e' : '#f59e0b');
+        drawMonsterSprite(ctx, 'boss_watcher_eye', ax, ay, 0, flash);
       }
       // 4 inner counter-rotating crimson fangs
       for (let i = 0; i < 4; i++) {
         const a = -this.ringAngle * 1.4 + (i * Math.PI) / 2;
-        const ix = Math.floor(x + Math.cos(a) * 20);
-        const iy = Math.floor(y + Math.sin(a) * 20);
-        BackgroundFX.pRect(ctx, ix - 3, iy - 3, 6, 6, '#f43f5e');
-        BackgroundFX.pRect(ctx, ix - 1, iy - 1, 2, 2, '#ffffff');
+        const ix = Math.floor(x + Math.cos(a) * 23);
+        const iy = Math.floor(y + Math.sin(a) * 23);
+        BackgroundFX.pRect(ctx, ix - 3, iy - 3, 6, 6, '#0a0816');
+        BackgroundFX.pRect(ctx, ix - 2, iy - 2, 4, 4, '#f43f5e');
+        BackgroundFX.pRect(ctx, ix - 1, iy - 1, 2, 2, '#fde047');
       }
 
-      // Giant Eldritch Eyeball body
-      BackgroundFX.drawPixelFilledCircle(ctx, x, y, 17, '#0a0816');
-      BackgroundFX.drawPixelFilledCircle(ctx, x, y, 15, armorDark);
-      BackgroundFX.drawPixelFilledCircle(ctx, x, y, 12, '#fef9c3');
-      BackgroundFX.drawPixelFilledCircle(ctx, x, y, pulse ? 8 : 7, '#dc2626');
-      BackgroundFX.drawPixelFilledCircle(ctx, x, y, 5, '#fde047');
-      // Vertical slit demon pupil
-      BackgroundFX.pRect(ctx, x - 1, y - 6, 2, 12, '#0a0816');
-      BackgroundFX.pRect(ctx, x - 4, y - 4, 2, 2, '#ffffff');
+      drawMonsterSprite(ctx, 'boss_eldritch_body', x, y, frame, flash);
     } else {
-      // W5 BOSS: ABYSSAL KRAKEN — Giant deep-space armored squid kaiju with waving tentacles
-      // 4 waving tentacles on flanks
-      for (const [side, tx, ty] of [
-        [-1, -34, 4],
-        [-1, -24, 14],
-        [1, 28, 4],
-        [1, 18, 14],
-      ] as const) {
-        const sway = side * wave;
-        BackgroundFX.pRect(ctx, x + tx, y + ty, 8, 16, '#0a0816');
-        BackgroundFX.pRect(ctx, x + tx + 1, y + ty + 1, 6, 14, armorDark);
-        BackgroundFX.pRect(ctx, x + tx + 2, y + ty + 2, 4, 10, armorMid);
-        BackgroundFX.pRect(ctx, x + tx + 1 + sway, y + ty + 14, 6, 8, '#0a0816');
-        BackgroundFX.pRect(ctx, x + tx + 2 + sway, y + ty + 15, 4, 6, trim);
+      // W5 BOSS: ABYSSAL KRAKEN — Deep-space squid kaiju with 6 articulated waving tentacles & suction cups
+      const tentacles: readonly [number, number, number][] = [
+        [-26, 6, 0.0],
+        [-17, 13, 1.1],
+        [-8, 16, 2.2],
+        [8, 16, 3.3],
+        [17, 13, 4.4],
+        [26, 6, 5.5],
+      ];
+      for (const [ox, oy, ph] of tentacles) {
+        const side = ox < 0 ? -1 : 1;
+        for (let seg = 0; seg < 4; seg++) {
+          const sway = Math.round(Math.sin(this.age * 5.2 + ph + seg * 0.85) * (2 + seg * 1.2));
+          const sx = x + ox + sway + side * seg;
+          const sy = y + oy + seg * 5;
+          const rad = Math.max(2, 4 - Math.floor(seg / 2));
+          BackgroundFX.drawPixelFilledCircle(ctx, sx, sy, rad + 1, '#0a0816');
+          BackgroundFX.drawPixelFilledCircle(ctx, sx, sy, rad, flash ? '#ffffff' : seg < 2 ? '#3730a3' : '#4f46e5');
+          // Glowing cyan/pink suction cup dot
+          if (seg >= 1) {
+            BackgroundFX.pRect(ctx, sx - (side > 0 ? 1 : 0), sy, 2, 1, this.phase === 2 ? '#fde047' : '#38bdf8');
+          }
+        }
       }
 
-      // Broad spiked kraken mantle fins
-      BackgroundFX.pRect(ctx, x - 34, y - 14, 68, 18, '#0a0816');
-      BackgroundFX.pRect(ctx, x - 32, y - 12, 64, 14, armorDark);
-      BackgroundFX.pRect(ctx, x - 30, y - 10, 60, 10, armorMid);
-      BackgroundFX.pRect(ctx, x - 26, y - 10, 52, 3, armorLit);
-
-      // Central bulbous kraken head & brow
-      BackgroundFX.pRect(ctx, x - 21, y - 25, 42, 46, '#0a0816');
-      BackgroundFX.pRect(ctx, x - 19, y - 23, 38, 42, armorDark);
-      BackgroundFX.pRect(ctx, x - 16, y - 20, 32, 36, armorMid);
-      BackgroundFX.pRect(ctx, x - 12, y - 18, 24, 24, armorLit);
-      // Glowing angry kraken eyes
-      BackgroundFX.pRect(ctx, x - 13, y - 4, 9, 6, '#0a0816');
-      BackgroundFX.pRect(ctx, x + 4, y - 4, 9, 6, '#0a0816');
-      BackgroundFX.pRect(ctx, x - 12, y - 3, 7, 4, this.phase === 2 ? '#fde047' : '#f43f5e');
-      BackgroundFX.pRect(ctx, x + 5, y - 3, 7, 4, this.phase === 2 ? '#fde047' : '#f43f5e');
-      BackgroundFX.pRect(ctx, x - 10, y - 2, 2, 2, '#ffffff');
-      BackgroundFX.pRect(ctx, x + 7, y - 2, 2, 2, '#ffffff');
-      // Glowing beak/maw core
-      BackgroundFX.drawPixelFilledCircle(ctx, x, y + 10, 8, '#0a0816');
-      BackgroundFX.drawPixelFilledCircle(ctx, x, y + 10, pulse ? 6 : 5, this.config.coreColor);
-      BackgroundFX.pRect(ctx, x - 4, y + 15, 2, 4, '#ffffff');
-      BackgroundFX.pRect(ctx, x + 2, y + 15, 2, 4, '#ffffff');
+      drawMonsterSprite(ctx, 'boss_kraken_body', x, y, frame, flash);
     }
 
     // Top boss HP bar
