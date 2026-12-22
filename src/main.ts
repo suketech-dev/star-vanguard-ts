@@ -11,6 +11,7 @@ import { getMasteryCost, MAX_MASTERY_LEVEL, SHIP_CONFIGS, type ShipId } from './
 import { getUpgradeCost, UPGRADE_CONFIGS } from './data/upgrades';
 import { GameEngine } from './engine/GameEngine';
 import { PixelFont } from './systems/PixelFont';
+import { drawPlayerShipSprite } from './systems/ShipSprites';
 import {
   LOGICAL_H,
   LOGICAL_W,
@@ -135,62 +136,24 @@ function drawPilotPortrait(
 }
 
 function drawShipPreview(canvas: HTMLCanvasElement, shipId: ShipId, skin = false): void {
+  canvas.width = 32;
+  canvas.height = 32;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.imageSmoothingEnabled = false;
-  const p = (x: number, y: number, w: number, h: number, c: string) => {
-    ctx.fillStyle = c;
-    ctx.fillRect(x, y, w, h);
-  };
-  p(0, 0, 28, 28, skin ? '#1f1638' : '#0a0816');
-  if (skin) p(22, 2, 4, 4, '#fde047');
-  const cx = 14;
-  const cy = 14;
-  if (shipId === 'nova') {
-    p(cx - 4, cy + 8, 2, 4, '#c084fc');
-    p(cx + 2, cy + 8, 2, 4, '#c084fc');
-    p(cx - 10, cy - 1, 20, 6, '#581c87');
-    p(cx - 9, cy, 18, 4, '#a855f7');
-    p(cx - 6, cy + 1, 12, 2, '#0a0816');
-    p(cx - 11, cy - 4, 2, 5, '#f472b6');
-    p(cx + 9, cy - 4, 2, 5, '#f472b6');
-    p(cx - 3, cy - 9, 6, 17, '#581c87');
-    p(cx - 2, cy - 8, 4, 14, skin ? '#f8fafc' : '#c084fc');
-    p(cx - 1, cy - 10, 2, 4, '#f472b6');
-    p(cx - 1, cy - 2, 2, 3, '#ffffff');
-  } else if (shipId === 'phantom') {
-    p(cx - 4, cy + 8, 2, 4, '#67e8f9');
-    p(cx + 2, cy + 8, 2, 4, '#67e8f9');
-    p(cx - 9, cy, 18, 4, '#312e81');
-    p(cx - 8, cy + 1, 16, 2, '#6366f1');
-    p(cx - 9, cy - 4, 2, 5, '#67e8f9');
-    p(cx + 7, cy - 4, 2, 5, '#67e8f9');
-    p(cx - 3, cy - 9, 6, 17, '#1e1b4b');
-    p(cx - 2, cy - 8, 4, 14, '#4338ca');
-    p(cx - 1, cy - 10, 2, 4, '#67e8f9');
-    p(cx - 1, cy - 2, 2, 4, '#67e8f9');
-  } else if (shipId === 'titan') {
-    p(cx - 5, cy + 8, 3, 4, '#f59e0b');
-    p(cx + 2, cy + 8, 3, 4, '#f59e0b');
-    p(cx - 11, cy, 22, 6, '#334155');
-    p(cx - 10, cy + 1, 20, 4, '#475569');
-    p(cx - 11, cy - 3, 3, 8, '#d97706');
-    p(cx + 8, cy - 3, 3, 8, '#d97706');
-    p(cx - 5, cy - 8, 10, 16, '#64748b');
-    p(cx - 4, cy - 7, 8, 13, '#94a3b8');
-    p(cx - 3, cy - 8, 6, 2, '#fde047');
-    p(cx - 2, cy - 3, 4, 3, '#4ade80');
-  } else {
-    p(cx - 1, cy + 8, 2, 4, '#fde047');
-    p(cx - 10, cy + 1, 20, 4, '#94a3b8');
-    p(cx - 9, cy + 2, 18, 2, '#e2e8f0');
-    p(cx - 6, cy + 1, 2, 4, '#dc2626');
-    p(cx + 4, cy + 1, 2, 4, '#dc2626');
-    p(cx - 3, cy - 9, 6, 17, '#e2e8f0');
-    p(cx - 2, cy - 8, 4, 14, '#f8fafc');
-    p(cx - 1, cy - 10, 2, 3, '#dc2626');
-    p(cx - 1, cy - 3, 2, 4, '#67e8f9');
+  ctx.fillStyle = skin ? '#1f1638' : '#0c091e';
+  ctx.fillRect(0, 0, 32, 32);
+  // Subtle 16-bit starfield dots inside ship icon
+  ctx.fillStyle = '#312e81';
+  ctx.fillRect(4, 5, 1, 1);
+  ctx.fillRect(26, 7, 1, 1);
+  ctx.fillRect(6, 25, 1, 1);
+  ctx.fillRect(24, 24, 1, 1);
+  if (skin) {
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(26, 2, 4, 4);
   }
+  drawPlayerShipSprite(ctx, shipId, 16, 16, skin);
 }
 
 function bootstrap(): void {

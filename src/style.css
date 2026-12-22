@@ -1543,3 +1543,35 @@ button:focus-visible {
   background: #121026;
   white-space: nowrap;
 }
+
+/* === v1.8.0 FULL-SYSTEM 16-BIT ARCADE POLISH === */
+.hud-top-bar {
+  background:
+    linear-gradient(180deg, rgba(22, 18, 52, 0.92) 0%, rgba(7, 6, 20, 0.88) 100%);
+  border-bottom: 2px solid #818cf8;
+  box-shadow: 0 2px 0 #0a0816, inset 0 -1px 0 #312e81;
+}
+
+.panel {
+  box-shadow:
+    inset 2px 2px 0 #433d73,
+    inset -2px -2px 0 #0a0816,
+    0 0 0 2px #0a0816,
+    0 6px 0 rgba(0, 0, 0, 0.72);
+}
+
+.ship-preview {
+  border: 2px solid #6366f1;
+  box-shadow: inset 1px 1px 0 #a5b4fc, 2px 2px 0 #0a0816;
+}
+
+.banner.boss {
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(153, 27, 27, 0.88) 0 8px,
+      rgba(69, 10, 10, 0.94) 8px 16px
+    );
+  border-top: 3px solid #fde047;
+  border-bottom: 3px solid #fde047;
+}

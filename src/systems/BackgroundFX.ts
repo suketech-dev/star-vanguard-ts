@@ -559,7 +559,7 @@ export class BackgroundFX {
     ctx.drawImage(this.terrainTile, 0, sy1 - this.tileH);
     ctx.drawImage(this.terrainTile, 0, sy1);
 
-    // Blinking outpost beacons synced to terrain scroll
+    // Blinking outpost beacons + shimmering terrain crystal sparkles
     for (const b of this.beacons) {
       if (Math.sin(this.time * 4.5 + b.phase) > 0.1) {
         const by1 = (b.y + sy1) % this.tileH;
@@ -570,6 +570,38 @@ export class BackgroundFX {
           ctx.fillRect(b.x, by1, 1, 1);
         }
       }
+    }
+    const crystalNodes: readonly [number, number, string, number][] = [
+      [26, 165, '#67e8f9', 0.4],
+      [196, 159, '#86efac', 2.1],
+      [132, 81, '#67e8f9', 3.7],
+      [66, 243, '#86efac', 5.0],
+    ];
+    for (const [cx, cy, cc, ph] of crystalNodes) {
+      if (Math.sin(this.time * 3.8 + ph) > 0.45) {
+        const ny = (cy + sy1) % this.tileH;
+        if (ny >= 2 && ny < LOGICAL_H - 2) {
+          ctx.fillStyle = cc;
+          ctx.fillRect(cx - 2, ny, 5, 1);
+          ctx.fillRect(cx, ny - 2, 1, 5);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(cx, ny, 1, 1);
+        }
+      }
+    }
+
+    // Subtle deep-space shooting star streak (1 periodic streak for alive arcade atmosphere)
+    const shootCycle = this.time % 5.5;
+    if (shootCycle < 0.65) {
+      const t = shootCycle / 0.65;
+      const sx = Math.floor(195 - t * 140);
+      const sy = Math.floor(36 + t * 185);
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(sx + 4, sy - 6, 2, 2);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(sx + 2, sy - 3, 2, 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(sx, sy, 2, 2);
     }
 
     // Layer 2: Multi-speed parallax stars & 4-point pixel sparkles

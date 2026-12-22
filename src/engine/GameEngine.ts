@@ -1419,36 +1419,48 @@ export class GameEngine {
 
     this.bg.render(ctx);
 
-    // Meteor warning markers
+    // Meteor warning markers (16-bit hazard beacon + dotted vertical danger line)
     for (const mw of this.meteorWarnings) {
       const mx = Math.floor(mw.x);
-      if (Math.floor(mw.timer * 14) % 2 === 0) {
+      const blink = Math.floor(mw.timer * 14) % 2 === 0;
+      for (let ly = 32; ly < 160; ly += 10) {
+        BackgroundFX.pRect(ctx, mx, ly, 1, 4, blink ? '#f43f5e' : '#7f1d1d');
+      }
+      if (blink) {
+        BackgroundFX.pRect(ctx, mx - 6, 17, 12, 12, '#0a0816');
         BackgroundFX.pRect(ctx, mx - 5, 18, 10, 10, '#f43f5e');
-        BackgroundFX.pRect(ctx, mx - 1, 20, 2, 4, '#ffffff');
+        BackgroundFX.pRect(ctx, mx - 4, 19, 8, 8, '#be123c');
+        BackgroundFX.pRect(ctx, mx - 1, 20, 2, 4, '#fde047');
         BackgroundFX.pRect(ctx, mx - 1, 25, 2, 2, '#ffffff');
       }
     }
 
-    // Scraps (golden nuts & bolts)
+    // Scraps (sparkling faceted 16-bit golden crystals & gears)
+    const glint = Math.floor(this.time * 10) % 2 === 0;
     for (const s of this.scraps.items) {
       if (!s.active) continue;
       const sx = Math.floor(s.x);
       const sy = Math.floor(s.y);
       if (s.kind === 'nut') {
         BackgroundFX.pRect(ctx, sx - 3, sy - 3, 6, 6, '#0a0816');
-        BackgroundFX.pRect(ctx, sx - 2, sy - 2, 4, 4, '#fde047');
-        BackgroundFX.pRect(ctx, sx - 1, sy - 1, 2, 2, '#78350f');
+        BackgroundFX.pRect(ctx, sx - 2, sy - 4, 4, 8, '#0a0816');
+        BackgroundFX.pRect(ctx, sx - 2, sy - 2, 4, 4, '#f59e0b');
+        BackgroundFX.pRect(ctx, sx - 1, sy - 3, 2, 6, '#fde047');
+        BackgroundFX.pRect(ctx, sx - 1, sy - 2, 1, 2, glint ? '#ffffff' : '#fef08a');
       } else {
-        BackgroundFX.pRect(ctx, sx - 2, sy - 3, 4, 6, '#0a0816');
-        BackgroundFX.pRect(ctx, sx - 1, sy - 2, 2, 4, '#f59e0b');
+        BackgroundFX.pRect(ctx, sx - 3, sy - 3, 6, 6, '#0a0816');
+        BackgroundFX.pRect(ctx, sx - 2, sy - 2, 4, 4, '#d97706');
         BackgroundFX.pRect(ctx, sx - 2, sy - 2, 4, 2, '#fde047');
+        BackgroundFX.pRect(ctx, sx - 1, sy - 1, 2, 2, '#78350f');
+        if (glint) BackgroundFX.pRect(ctx, sx - 2, sy - 2, 1, 1, '#ffffff');
       }
     }
 
-    // Power-ups
+    // Power-ups (floating beveled 16-bit arcade energy capsules with corner brackets)
+    const puPulse = Math.floor(this.time * 8) % 2 === 0;
     for (const pu of this.powerUps) {
       const px = Math.floor(pu.x);
-      const py = Math.floor(pu.y);
+      const py = Math.floor(pu.y + Math.sin(this.time * 6 + pu.x) * 1.5);
       const c =
         pu.kind === 'P'
           ? '#67e8f9'
@@ -1461,10 +1473,26 @@ export class GameEngine {
                 : pu.kind === 'X'
                   ? '#f472b6'
                   : '#4ade80';
-      BackgroundFX.pRect(ctx, px - 7, py - 7, 14, 14, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 6, py - 6, 12, 12, c);
-      BackgroundFX.pRect(ctx, px - 5, py - 5, 10, 10, '#1b1833');
-      PixelFont.drawCentered(ctx, pu.kind, px, py, c, 1, '#0a0816');
+      // Pulsing outer arcade brackets
+      if (puPulse) {
+        BackgroundFX.pRect(ctx, px - 9, py - 9, 3, 1, c);
+        BackgroundFX.pRect(ctx, px - 9, py - 9, 1, 3, c);
+        BackgroundFX.pRect(ctx, px + 6, py - 9, 3, 1, c);
+        BackgroundFX.pRect(ctx, px + 8, py - 9, 1, 3, c);
+        BackgroundFX.pRect(ctx, px - 9, py + 8, 3, 1, c);
+        BackgroundFX.pRect(ctx, px - 9, py + 6, 1, 3, c);
+        BackgroundFX.pRect(ctx, px + 6, py + 8, 3, 1, c);
+        BackgroundFX.pRect(ctx, px + 8, py + 6, 1, 3, c);
+      }
+      // Octagonal beveled capsule body
+      BackgroundFX.pRect(ctx, px - 6, py - 8, 12, 16, '#0a0816');
+      BackgroundFX.pRect(ctx, px - 8, py - 6, 16, 12, '#0a0816');
+      BackgroundFX.pRect(ctx, px - 6, py - 7, 12, 14, c);
+      BackgroundFX.pRect(ctx, px - 7, py - 6, 14, 12, c);
+      BackgroundFX.pRect(ctx, px - 5, py - 5, 10, 10, '#131029');
+      // Top glossy specular bar
+      BackgroundFX.pRect(ctx, px - 5, py - 7, 10, 1, '#ffffff');
+      PixelFont.drawCentered(ctx, pu.kind, px, py, '#ffffff', 1, '#0a0816');
     }
 
     // Enemies & Boss

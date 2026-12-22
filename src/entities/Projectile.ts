@@ -173,17 +173,29 @@ export function renderPlayerBullet(
   const x = Math.floor(b.x);
   const y = Math.floor(b.y);
   if (b.kind === 'laser') {
-    BackgroundFX.pRect(ctx, x - 2, y - 6, 4, 12, '#0284c7');
-    BackgroundFX.pRect(ctx, x - 1, y - 5, 2, 10, b.color);
-    BackgroundFX.pRect(ctx, x - 1, y - 4, 2, 4, b.core);
-  } else if (b.kind === 'missile') {
-    BackgroundFX.pRect(ctx, x - 2, y - 4, 4, 8, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 1, y - 3, 2, 6, b.color);
-    BackgroundFX.pRect(ctx, x - 1, y + 3, 2, 2, '#f97316');
-    BackgroundFX.pRect(ctx, x, y - 3, 1, 2, b.core);
-  } else {
+    // Sleek 16-bit tapered energy lance
+    BackgroundFX.pRect(ctx, x - 2, y - 6, 4, 13, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 1, y - 7, 2, 14, b.color);
     BackgroundFX.pRect(ctx, x - 2, y - 4, 4, 8, b.color);
-    BackgroundFX.pRect(ctx, x - 1, y - 3, 2, 6, b.core);
+    BackgroundFX.pRect(ctx, x - 1, y - 6, 2, 7, b.core);
+    BackgroundFX.pRect(ctx, x, y - 7, 1, 3, '#ffffff');
+  } else if (b.kind === 'missile') {
+    // Detailed 16-bit homing warhead with stabilizer fins & exhaust flame
+    BackgroundFX.pRect(ctx, x - 2, y - 5, 4, 9, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 3, y, 6, 3, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 1, y - 4, 2, 7, b.color);
+    BackgroundFX.pRect(ctx, x - 2, y + 1, 4, 2, b.color);
+    BackgroundFX.pRect(ctx, x - 1, y - 4, 2, 2, b.core);
+    // Exhaust plume
+    BackgroundFX.pRect(ctx, x - 1, y + 3, 2, 3, '#ea580c');
+    BackgroundFX.pRect(ctx, x, y + 3, 1, 2, '#fde047');
+  } else {
+    // Faceted 16-bit diamond plasma bolt
+    BackgroundFX.pRect(ctx, x - 2, y - 5, 4, 10, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 3, y - 3, 6, 6, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 2, y - 3, 4, 6, b.color);
+    BackgroundFX.pRect(ctx, x - 1, y - 4, 2, 8, b.color);
+    BackgroundFX.pRect(ctx, x - 1, y - 3, 2, 5, b.core);
   }
 }
 
@@ -193,7 +205,10 @@ export function renderEnemyBullet(
 ): void {
   const x = Math.floor(b.x);
   const y = Math.floor(b.y);
-  BackgroundFX.drawPixelFilledCircle(ctx, x, y, b.r + 1, '#0a0816');
-  BackgroundFX.drawPixelFilledCircle(ctx, x, y, b.r, b.color);
-  BackgroundFX.pRect(ctx, x - 1, y - 1, 2, 2, b.core);
+  const r = Math.max(2, Math.floor(b.r));
+  // High-contrast DoDonPachi-style bullet-hell orb with specular shine
+  BackgroundFX.drawPixelFilledCircle(ctx, x, y, r + 1, '#0a0816');
+  BackgroundFX.drawPixelFilledCircle(ctx, x, y, r, b.color);
+  BackgroundFX.drawPixelFilledCircle(ctx, x, y, Math.max(1, r - 1), b.core);
+  BackgroundFX.pRect(ctx, x - 1, y - 1, 1, 1, '#ffffff');
 }

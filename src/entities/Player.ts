@@ -2,6 +2,7 @@ import { getShipConfig, getShipMasteryBonus, type ShipId } from '../data/ships';
 import type { UpgradesState } from '../data/upgrades';
 import type { ObjectPool } from '../engine/ObjectPool';
 import { BackgroundFX } from '../systems/BackgroundFX';
+import { drawDroneSprite, drawPlayerShipSprite } from '../systems/ShipSprites';
 import { LOGICAL_H, LOGICAL_W, WEAPON_TIERS } from '../types';
 import type { PlayerBullet } from './Projectile';
 
@@ -306,183 +307,108 @@ export class Player {
     const tier = WEAPON_TIERS[Math.min(3, Math.max(0, this.weaponLevel - 1))];
     const overclock = this.weaponLevel >= 4 && this.overclockTimer > 0;
     const flicker = Math.floor(this.thrustTick * 24) % 2 === 0;
+    const sparkTick = Math.floor(time * 12);
 
-    // Phantom 2-frame neon pixel afterimage trail
+    // Phantom 2-frame neon pixel ghost ship afterimage trail
     if (this.shipId === 'phantom' && this.afterimages.length > 0) {
-      for (let i = 0; i < this.afterimages.length; i++) {
+      for (let i = this.afterimages.length - 1; i >= 0; i--) {
         const ai = this.afterimages[i];
-        const ax = Math.floor(ai.x);
-        const ay = Math.floor(ai.y);
-        const c = i === 0 ? (skin ? '#e0f2fe' : '#38bdf8') : '#1e3a8a';
-        BackgroundFX.pRect(ctx, ax - 8, ay, 16, 3, c);
-        BackgroundFX.pRect(ctx, ax - 2, ay - 9, 4, 15, c);
+        const c = i === 0 ? (skin ? '#a5f3fc' : '#38bdf8') : '#1e3a8a';
+        drawPlayerShipSprite(ctx, 'phantom', Math.floor(ai.x), Math.floor(ai.y), skin, c);
       }
     }
 
     // Dithered ground shadow
-    BackgroundFX.drawPixelShadow(ctx, px + 3, py + 12, this.shipId === 'titan' ? 12 : 10, 4);
+    BackgroundFX.drawPixelShadow(ctx, px + 3, py + 13, this.shipId === 'titan' ? 13 : 11, 4);
 
+    // Overdrive golden arcade aura + rising energy sparks
     if (overdriveActive) {
-      const odR = 16 + (Math.floor(time * 14) % 2);
+      const odR = 17 + (Math.floor(time * 14) % 2);
       BackgroundFX.drawPixelOutlineCircle(ctx, px, py, odR, '#fde047');
       BackgroundFX.drawPixelOutlineCircle(ctx, px, py, odR + 1, '#f59e0b');
+      for (let i = 0; i < 4; i++) {
+        const ang = time * 4 + (i * Math.PI) / 2;
+        const sx = Math.floor(px + Math.cos(ang) * (odR + 1));
+        const sy = Math.floor(py + Math.sin(ang) * (odR + 1));
+        BackgroundFX.pRect(ctx, sx - 1, sy - 1, 2, 2, '#ffffff');
+      }
     }
 
+    // Wingman Drones (16-bit sprite + thruster flame)
     if (droneLevel > 0) {
       const bob = Math.floor(Math.sin(time * 8) * 1.5);
       const droneAccent = droneLevel >= 2 ? '#fde047' : '#4ade80';
       for (const side of [-1, 1]) {
-        const dx = px + side * 17;
+        const dx = px + side * 18;
         const dy = py + 4 + (side < 0 ? bob : -bob);
-        BackgroundFX.pRect(ctx, dx - 3, dy - 3, 6, 6, '#0a0816');
-        BackgroundFX.pRect(ctx, dx - 2, dy - 2, 4, 4, '#cbd5e1');
-        BackgroundFX.pRect(ctx, dx - 1, dy - 1, 2, 2, droneAccent);
-        BackgroundFX.pRect(ctx, dx - 1, dy + 3, 2, 2, '#f97316');
+        BackgroundFX.pRect(ctx, dx - 1, dy + 4, 2, flicker ? 4 : 2, '#f97316');
+        BackgroundFX.pRect(ctx, dx, dy + 4, 1, flicker ? 2 : 1, '#fef08a');
+        drawDroneSprite(ctx, dx, dy, droneAccent);
       }
     }
 
+    // Ship-specific animated multi-layer plasma thrusters
     if (this.shipId === 'nova') {
-      const ringDark = skin ? '#7e22ce' : '#581c87';
-      const ringMid = skin ? '#e879f9' : '#a855f7';
-      const bodyMid = skin ? '#f8fafc' : '#c084fc';
-      const accent = skin ? '#fde047' : '#f472b6';
-
-      // Twin prismatic plasma thrusters
-      BackgroundFX.pRect(ctx, px - 5, py + 9, 3, flicker ? 7 : 4, '#c084fc');
-      BackgroundFX.pRect(ctx, px + 2, py + 9, 3, flicker ? 7 : 4, '#c084fc');
-      BackgroundFX.pRect(ctx, px - 4, py + 9, 1, flicker ? 4 : 2, '#ffffff');
-      BackgroundFX.pRect(ctx, px + 3, py + 9, 1, flicker ? 4 : 2, '#ffffff');
-
-      // Crystal ring wing halo
-      BackgroundFX.pRect(ctx, px - 13 + tilt, py - 2, 26, 8, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 12 + tilt, py - 1, 24, 6, ringDark);
-      BackgroundFX.pRect(ctx, px - 11 + tilt, py, 22, 4, ringMid);
-      BackgroundFX.pRect(ctx, px - 8 + tilt, py + 1, 16, 2, '#0a0816');
-
-      // Orbiting crystal tips
-      const bob = Math.floor(Math.sin(time * 10) * 1.5);
-      BackgroundFX.pRect(ctx, px - 14 + tilt, py - 5 + bob, 4, 6, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 13 + tilt, py - 4 + bob, 2, 4, overclock ? '#fde047' : accent);
-      BackgroundFX.pRect(ctx, px + 10 + tilt, py - 5 - bob, 4, 6, '#0a0816');
-      BackgroundFX.pRect(ctx, px + 11 + tilt, py - 4 - bob, 2, 4, overclock ? '#fde047' : accent);
-
-      // Sleek crystalline fuselage
-      BackgroundFX.pRect(ctx, px - 4, py - 12, 8, 22, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 3, py - 11, 6, 20, ringDark);
-      BackgroundFX.pRect(ctx, px - 2, py - 10, 4, 17, bodyMid);
-      BackgroundFX.pRect(ctx, px - 1, py - 13, 2, 4, accent);
-
-      // Starlight core visor
-      BackgroundFX.pRect(ctx, px - 2, py - 4, 4, 6, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 1, py - 3, 2, 4, accent);
-      BackgroundFX.pRect(ctx, px - 1, py - 2, 2, 2, '#ffffff');
+      const h = flicker ? (overdriveActive ? 9 : 7) : 4;
+      BackgroundFX.pRect(ctx, px - 5 + tilt, py + 10, 3, h, '#a855f7');
+      BackgroundFX.pRect(ctx, px + 2 + tilt, py + 10, 3, h, '#a855f7');
+      BackgroundFX.pRect(ctx, px - 4 + tilt, py + 10, 1, Math.max(2, h - 2), '#ffffff');
+      BackgroundFX.pRect(ctx, px + 3 + tilt, py + 10, 1, Math.max(2, h - 2), '#ffffff');
     } else if (this.shipId === 'phantom') {
-      const wingDark = skin ? '#0e7490' : '#312e81';
-      const wingMid = skin ? '#67e8f9' : '#6366f1';
-      const bodyDark = skin ? '#164e63' : '#1e1b4b';
-      const bodyMid = skin ? '#e0f2fe' : '#4338ca';
-      BackgroundFX.pRect(ctx, px - 4, py + 9, 2, flicker ? 7 : 4, '#0284c7');
-      BackgroundFX.pRect(ctx, px + 2, py + 9, 2, flicker ? 7 : 4, '#0284c7');
-      BackgroundFX.pRect(ctx, px - 4, py + 9, 2, flicker ? 4 : 2, '#67e8f9');
-      BackgroundFX.pRect(ctx, px + 2, py + 9, 2, flicker ? 4 : 2, '#67e8f9');
-
-      BackgroundFX.pRect(ctx, px - 11 + tilt, py - 1, 22, 6, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 10 + tilt, py, 20, 4, wingDark);
-      BackgroundFX.pRect(ctx, px - 9 + tilt, py + 1, 18, 2, wingMid);
-      BackgroundFX.pRect(ctx, px - 11 + tilt, py - 6, 3, 8, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 10 + tilt, py - 5, 2, 6, overclock ? '#fde047' : '#67e8f9');
-      BackgroundFX.pRect(ctx, px + 8 + tilt, py - 6, 3, 8, '#0a0816');
-      BackgroundFX.pRect(ctx, px + 8 + tilt, py - 5, 2, 6, overclock ? '#fde047' : '#67e8f9');
-
-      BackgroundFX.pRect(ctx, px - 4, py - 12, 8, 21, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 3, py - 11, 6, 19, bodyDark);
-      BackgroundFX.pRect(ctx, px - 2, py - 10, 4, 16, bodyMid);
-      BackgroundFX.pRect(ctx, px - 1, py - 13, 2, 5, '#67e8f9');
-
-      BackgroundFX.pRect(ctx, px - 2, py - 4, 4, 6, '#0284c7');
-      BackgroundFX.pRect(ctx, px - 1, py - 3, 2, 4, '#67e8f9');
-      BackgroundFX.pRect(ctx, px - 1, py - 1, 2, 2, '#fde047');
+      const h = flicker ? (overdriveActive ? 9 : 7) : 4;
+      BackgroundFX.pRect(ctx, px - 4 + tilt, py + 10, 2, h, '#0284c7');
+      BackgroundFX.pRect(ctx, px + 2 + tilt, py + 10, 2, h, '#0284c7');
+      BackgroundFX.pRect(ctx, px - 4 + tilt, py + 10, 2, Math.max(2, h - 3), '#67e8f9');
+      BackgroundFX.pRect(ctx, px + 2 + tilt, py + 10, 2, Math.max(2, h - 3), '#67e8f9');
     } else if (this.shipId === 'titan') {
-      const hullDark = skin ? '#18181b' : '#334155';
-      const hullMid = skin ? '#27272a' : '#475569';
-      const coreMid = skin ? '#3f3f46' : '#64748b';
-      const coreLit = skin ? '#fde047' : '#94a3b8';
-      BackgroundFX.pRect(ctx, px - 6, py + 10, 4, flicker ? 7 : 5, '#ea580c');
-      BackgroundFX.pRect(ctx, px + 2, py + 10, 4, flicker ? 7 : 5, '#ea580c');
-      BackgroundFX.pRect(ctx, px - 5, py + 10, 2, flicker ? 4 : 3, '#fde047');
-      BackgroundFX.pRect(ctx, px + 3, py + 10, 2, flicker ? 4 : 3, '#fde047');
-
-      BackgroundFX.pRect(ctx, px - 14 + tilt, py - 1, 28, 9, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 13 + tilt, py, 26, 7, hullDark);
-      BackgroundFX.pRect(ctx, px - 12 + tilt, py + 1, 24, 5, hullMid);
-      BackgroundFX.pRect(ctx, px - 13 + tilt, py - 4, 5, 11, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 12 + tilt, py - 3, 3, 9, overclock ? '#67e8f9' : '#d97706');
-      BackgroundFX.pRect(ctx, px + 8 + tilt, py - 4, 5, 11, '#0a0816');
-      BackgroundFX.pRect(ctx, px + 9 + tilt, py - 3, 3, 9, overclock ? '#67e8f9' : '#d97706');
-
-      BackgroundFX.pRect(ctx, px - 6, py - 10, 12, 20, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 5, py - 9, 10, 18, coreMid);
-      BackgroundFX.pRect(ctx, px - 4, py - 8, 8, 15, coreLit);
-      BackgroundFX.pRect(ctx, px - 3, py - 10, 6, 3, '#f59e0b');
-      BackgroundFX.pRect(ctx, px - 2, py - 9, 4, 2, '#fde047');
-
-      BackgroundFX.pRect(ctx, px - 3, py - 4, 6, 5, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 2, py - 3, 4, 3, '#4ade80');
-      BackgroundFX.pRect(ctx, px - 1, py - 1, 2, 2, '#f43f5e');
+      const h = flicker ? (overdriveActive ? 9 : 7) : 5;
+      BackgroundFX.pRect(ctx, px - 6 + tilt, py + 10, 4, h, '#ea580c');
+      BackgroundFX.pRect(ctx, px + 2 + tilt, py + 10, 4, h, '#ea580c');
+      BackgroundFX.pRect(ctx, px - 5 + tilt, py + 10, 2, Math.max(2, h - 2), '#fde047');
+      BackgroundFX.pRect(ctx, px + 3 + tilt, py + 10, 2, Math.max(2, h - 2), '#fde047');
     } else {
-      const wingDark = skin ? '#991b1b' : '#94a3b8';
-      const wingLit = skin ? '#ef4444' : '#e2e8f0';
-      const bodyMid = skin ? '#dc2626' : '#e2e8f0';
-      const bodyLit = skin ? '#fde047' : '#f8fafc';
-      const accent = skin ? '#fde047' : '#dc2626';
-      BackgroundFX.pRect(
-        ctx,
-        px - 2,
-        py + 10,
-        4,
-        flicker ? (overdriveActive ? 8 : 6) : 4,
-        overdriveActive ? '#f59e0b' : '#ea580c'
-      );
-      BackgroundFX.pRect(ctx, px - 1, py + 10, 2, flicker ? 5 : 3, '#fde047');
-
-      BackgroundFX.pRect(ctx, px - 12 + tilt, py + 1, 24, 6, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 11 + tilt, py + 2, 22, 4, wingDark);
-      BackgroundFX.pRect(ctx, px - 10 + tilt, py + 3, 20, 2, wingLit);
-
-      BackgroundFX.pRect(ctx, px - 12 + tilt, py - 2, 3, 8, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 11 + tilt, py - 1, 2, 6, overclock ? '#67e8f9' : wingLit);
-      BackgroundFX.pRect(ctx, px + 9 + tilt, py - 2, 3, 8, '#0a0816');
-      BackgroundFX.pRect(ctx, px + 9 + tilt, py - 1, 2, 6, overclock ? '#67e8f9' : wingLit);
-
-      BackgroundFX.pRect(ctx, px - 7 + tilt, py + 2, 3, 5, accent);
-      BackgroundFX.pRect(ctx, px + 4 + tilt, py + 2, 3, 5, accent);
-
-      BackgroundFX.pRect(ctx, px - 4, py - 11, 8, 21, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 3, py - 10, 6, 19, bodyMid);
-      BackgroundFX.pRect(ctx, px - 2, py - 9, 4, 16, bodyLit);
-      BackgroundFX.pRect(ctx, px - 1, py - 12, 2, 4, accent);
-
-      BackgroundFX.pRect(ctx, px - 2, py - 4, 4, 6, '#0284c7');
-      BackgroundFX.pRect(ctx, px - 1, py - 3, 2, 4, '#67e8f9');
-      BackgroundFX.pRect(ctx, px - 1, py - 3, 1, 2, '#ffffff');
-
-      BackgroundFX.pRect(ctx, px - 1, py - 1, 2, 2, '#f43f5e');
+      const h = flicker ? (overdriveActive ? 9 : 7) : 4;
+      BackgroundFX.pRect(ctx, px - 2 + tilt, py + 10, 4, h, overdriveActive ? '#f59e0b' : '#ea580c');
+      BackgroundFX.pRect(ctx, px - 1 + tilt, py + 10, 2, Math.max(2, h - 2), '#fde047');
+      if (flicker) BackgroundFX.pRect(ctx, px - 1 + tilt, py + 10, 2, 2, '#ffffff');
     }
 
+    // Hand-crafted 16-bit Starfighter Sprite
+    drawPlayerShipSprite(ctx, this.shipId, px + tilt, py, skin);
+
+    // Overclock weapon wingtip glow
+    if (overclock) {
+      const wc = sparkTick % 2 === 0 ? '#67e8f9' : '#fde047';
+      BackgroundFX.pRect(ctx, px - 12 + tilt, py - 2, 2, 3, wc);
+      BackgroundFX.pRect(ctx, px + 10 + tilt, py - 2, 2, 3, wc);
+    }
+
+    // Crisp fair arcade core hitbox indicator
+    BackgroundFX.pRect(ctx, px - 1, py - 1, 2, 2, '#f43f5e');
+    BackgroundFX.pRect(ctx, px, py - 1, 1, 1, '#ffffff');
+
+    // Shimmering 16-bit Energy Shield with rotating crystal nodes
     if (this.shield) {
-      const pulseR = 14 + (Math.floor(time * 8) % 2);
+      const pulseR = 15 + (Math.floor(time * 8) % 2);
       BackgroundFX.drawPixelOutlineCircle(ctx, px, py, pulseR, '#67e8f9');
       BackgroundFX.drawPixelOutlineCircle(ctx, px, py, pulseR + 1, '#0284c7');
+      for (let i = 0; i < 4; i++) {
+        const a = -time * 2.5 + (i * Math.PI) / 2;
+        const nx = Math.floor(px + Math.cos(a) * pulseR);
+        const ny = Math.floor(py + Math.sin(a) * pulseR);
+        BackgroundFX.pRect(ctx, nx - 1, ny - 1, 2, 2, '#ffffff');
+      }
     }
 
+    // Crisp Muzzle Flash
     if (this.muzzleTimer > 0) {
       const mOuter = overdriveActive ? '#f59e0b' : overclock ? '#0284c7' : tier.outer;
       const mMid = overdriveActive ? '#fde047' : overclock ? '#67e8f9' : tier.mid;
       if (this.weaponLevel === 1 && this.shipId !== 'titan') {
-        BackgroundFX.drawMuzzleFlash(ctx, px, py - 11, mOuter, mMid, tier.core, 1);
+        BackgroundFX.drawMuzzleFlash(ctx, px, py - 12, mOuter, mMid, tier.core, 1);
       } else {
-        BackgroundFX.drawMuzzleFlash(ctx, px - 6, py - 6, mOuter, mMid, tier.core, 1);
-        BackgroundFX.drawMuzzleFlash(ctx, px + 6, py - 6, mOuter, mMid, tier.core, 1);
+        BackgroundFX.drawMuzzleFlash(ctx, px - 6, py - 7, mOuter, mMid, tier.core, 1);
+        BackgroundFX.drawMuzzleFlash(ctx, px + 6, py - 7, mOuter, mMid, tier.core, 1);
       }
     }
   }
