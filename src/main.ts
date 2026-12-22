@@ -545,7 +545,50 @@ function bootstrap(): void {
   engine.startLoop();
 }
 
+
+function runLoadScreen(): void {
+  const screen = document.getElementById('load-screen');
+  const fill = document.getElementById('load-bar-fill');
+  const status = document.getElementById('load-status');
+  if (!screen) return;
+
+  let finished = false;
+  const setProgress = (pct: number, text: string) => {
+    if (fill) fill.style.width = `${pct}%`;
+    if (status) status.textContent = text;
+  };
+
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    setProgress(100, 'READY!');
+    window.setTimeout(() => {
+      screen.classList.add('is-leaving');
+      window.setTimeout(() => screen.classList.add('is-done'), 200);
+    }, 120);
+  };
+
+  setProgress(38, 'LOADING ASSETS...');
+  const minDelay = new Promise<void>((resolve) => window.setTimeout(resolve, 650));
+  const fontsReady =
+    'fonts' in document
+      ? document.fonts.ready.catch(() => undefined)
+      : Promise.resolve();
+  const nextFrame = new Promise<void>((resolve) =>
+    window.requestAnimationFrame(() => resolve())
+  );
+
+  Promise.all([minDelay, fontsReady, nextFrame]).then(() => {
+    setProgress(86, 'BOOTING ENGINE...');
+    window.setTimeout(finish, 140);
+  });
+
+  // Fail-safe so restricted WebViews never stall on splash
+  window.setTimeout(finish, 2200);
+}
+
 bootstrap();
+runLoadScreen();
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
