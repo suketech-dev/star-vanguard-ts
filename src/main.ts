@@ -7,7 +7,7 @@ import {
   MAX_GEAR_RANK,
 } from './data/gear';
 import { getActiveSynergies, getModuleConfig, MODULE_CONFIGS } from './data/modules';
-import { getMasteryCost, MAX_MASTERY_LEVEL, SHIP_CONFIGS, type ShipId } from './data/ships';
+import { getMasteryCost, getShipConfig, MAX_MASTERY_LEVEL, SHIP_CONFIGS, type ShipId } from './data/ships';
 import { getUpgradeCost, UPGRADE_CONFIGS } from './data/upgrades';
 import { GameEngine } from './engine/GameEngine';
 import { PixelFont } from './systems/PixelFont';
@@ -207,6 +207,7 @@ function bootstrap(): void {
     '#0a0816'
   );
 
+  const hpWrapEl = document.getElementById('hp-wrap') as HTMLElement;
   const hpBar = document.getElementById('hp-bar') as HTMLElement;
   const scoreEl = document.getElementById('score-val') as HTMLElement;
   const waveEl = document.getElementById('stat-wave') as HTMLElement;
@@ -258,6 +259,11 @@ function bootstrap(): void {
   let hangarOpen = false;
 
   const menuHigh = document.getElementById('menu-high') as HTMLElement;
+  const menuShipIcon = document.getElementById('menu-ship-icon') as HTMLCanvasElement;
+  const menuShipName = document.getElementById('menu-ship-name') as HTMLElement;
+  const menuScrapEl = document.getElementById('menu-scrap') as HTMLElement;
+  const hangarBadgeMenu = document.getElementById('hangar-badge-menu') as HTMLElement;
+  const hangarBadgeGo = document.getElementById('hangar-badge-go') as HTMLElement;
   const menuBestWave = document.getElementById('menu-best-wave') as HTMLElement;
   const goScore = document.getElementById('go-score') as HTMLElement;
   const goHigh = document.getElementById('go-high') as HTMLElement;
@@ -635,6 +641,8 @@ function bootstrap(): void {
 
     const hpPct = Math.max(0, Math.min(100, (s.hp / s.maxHp) * 100));
     hpBar.style.width = `${hpPct}%`;
+    hpWrapEl.setAttribute('aria-valuenow', String(Math.max(0, Math.round(s.hp))));
+    hpWrapEl.setAttribute('aria-valuemax', String(Math.max(1, Math.round(s.maxHp))));
 
     const tier = WEAPON_TIERS[Math.min(3, Math.max(0, s.weaponLevel - 1))];
     const overclockOn = s.weaponLevel >= 4 && s.overclockTimer > 0;
@@ -653,7 +661,12 @@ function bootstrap(): void {
     const pKey = `${s.selectedShip}|${s.shipMastery[s.selectedShip] ?? 0}`;
     if (pKey !== lastPilotKey) {
       lastPilotKey = pKey;
-      drawPilotPortrait(pilotCanvas, 'normal', s.selectedShip, s.shipMastery[s.selectedShip] ?? 0);
+      const mLv = s.shipMastery[s.selectedShip] ?? 0;
+      drawPilotPortrait(pilotCanvas, 'normal', s.selectedShip, mLv);
+      drawShipPreview(menuShipIcon, s.selectedShip, mLv >= 5);
+      const shipCfg = getShipConfig(s.selectedShip);
+      menuShipName.textContent = mLv >= 5 ? `${shipCfg.name} [ACE]` : shipCfg.name;
+      menuShipName.style.color = shipCfg.color;
     }
 
     bombCountEl.textContent = String(s.bombs);
@@ -687,6 +700,14 @@ function bootstrap(): void {
 
     menuHigh.textContent = String(s.highScore);
     menuBestWave.textContent = `W${s.bestWave}`;
+    menuScrapEl.textContent = String(s.totalScrap);
+    const canAffordUpg = UPGRADE_CONFIGS.some((u) => {
+      const lv = s.upgrades[u.key] ?? 0;
+      const cost = getUpgradeCost(u.key, lv);
+      return cost !== null && s.totalScrap >= cost;
+    });
+    hangarBadgeMenu.classList.toggle('hidden', !canAffordUpg);
+    hangarBadgeGo.classList.toggle('hidden', !canAffordUpg);
     goScore.textContent = String(s.score);
     goHigh.textContent = String(s.highScore);
     goWave.textContent = `W${s.wave}`;

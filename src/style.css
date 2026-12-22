@@ -1565,7 +1565,7 @@ button:focus-visible {
   box-shadow: inset 1px 1px 0 #a5b4fc, 2px 2px 0 #0a0816;
 }
 
-.banner.boss {
+#banner.boss {
   background:
     repeating-linear-gradient(
       -45deg,
@@ -1574,4 +1574,135 @@ button:focus-visible {
     );
   border-top: 3px solid #fde047;
   border-bottom: 3px solid #fde047;
+}
+
+/* === v1.8.1 UX/UI & WCAG 2.1 AA AUDIT REMEDIATION === */
+.cmb-wrap {
+  opacity: 0.72;
+}
+
+.cmb-wrap:not(.active) .cmb-label {
+  color: #94a3b8;
+}
+
+.cmb-label,
+.od-label,
+.gear-rank-badge {
+  font-size: 7px;
+}
+
+.hangar-tab {
+  font-size: 8px;
+  letter-spacing: 0;
+}
+
+.upg-desc {
+  font-size: 8px;
+  line-height: 1.55;
+}
+
+.mastery-btn {
+  min-height: 44px;
+  font-size: 8px;
+  padding: 4px 10px;
+}
+
+.gear-section-title {
+  font-size: 8px;
+}
+
+/* Main Menu Active Loadout Strip */
+.menu-loadout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--ink);
+  border: 2px solid var(--edge-hi);
+  box-shadow: inset 1px 1px 0 #2d2950, 2px 2px 0 #000000;
+  padding: 6px 8px;
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+.menu-ship-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 2px solid #6366f1;
+  background: #0c091e;
+}
+
+.menu-loadout-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.menu-ship-name {
+  font-size: 8px;
+  color: var(--cyan);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu-scrap-row {
+  font-size: 7px;
+  color: #cbd5e1;
+}
+
+.menu-scrap-row b {
+  color: var(--gold);
+}
+
+/* Affordable Upgrade Badge on HANGAR SHOP CTA */
+.hangar-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 5px;
+  font-size: 7px;
+  background: var(--gold);
+  color: #0a0816;
+  border: 1px solid #ffffff;
+  vertical-align: middle;
+}
+
+.hangar-badge.hidden {
+  display: none;
+}
+
+/* Visible 16-bit Scrollbar Affordance in Hangar */
+.hangar-list {
+  scrollbar-width: thin;
+  scrollbar-color: #818cf8 #0a0816;
+}
+
+.hangar-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.hangar-list::-webkit-scrollbar-track {
+  background: #0a0816;
+}
+
+.hangar-list::-webkit-scrollbar-thumb {
+  background: #818cf8;
+  border: 1px solid #0a0816;
+}
+
+/* Compact 3x2 Game Over Grid + Safe Scroll for Small Phones */
+.go-panel {
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+
+.go-panel .stat-grid {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.go-panel .stat-cell {
+  padding: 6px 4px;
 }
