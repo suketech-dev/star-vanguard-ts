@@ -587,7 +587,37 @@ function runLoadScreen(): void {
   window.setTimeout(finish, 2200);
 }
 
+
+function fitCanvasToSlot(): void {
+  const slot = document.querySelector('.canvas-slot') as HTMLElement | null;
+  const canvas = document.getElementById('game') as HTMLCanvasElement | null;
+  if (!slot || !canvas) return;
+
+  const update = () => {
+    const sw = slot.clientWidth;
+    const sh = slot.clientHeight;
+    if (sw <= 0 || sh <= 0) return;
+    const targetRatio = LOGICAL_W / LOGICAL_H;
+    let w = sw;
+    let h = w / targetRatio;
+    if (h > sh) {
+      h = sh;
+      w = h * targetRatio;
+    }
+    canvas.style.width = `${Math.floor(w)}px`;
+    canvas.style.height = `${Math.floor(h)}px`;
+  };
+
+  update();
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(update).observe(slot);
+  }
+  window.addEventListener('resize', update);
+  window.addEventListener('orientationchange', update);
+}
+
 bootstrap();
+fitCanvasToSlot();
 runLoadScreen();
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
