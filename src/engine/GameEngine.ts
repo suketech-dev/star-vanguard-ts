@@ -10,12 +10,13 @@ import {
   calcEmpEnemyDamage,
   createDefaultModules,
   getNaniteKillThreshold,
+  hasSynergy,
   rollDraftChoices,
   type ModuleId,
   type RunModulesState,
 } from '../data/modules';
 import { getMasteryCost, getShipConfig, getShipMasteryBonus, type ShipId } from '../data/ships';
-import { getUpgradeCost, type UpgradeKey } from '../data/upgrades';
+import { getScrapMultiplier, getUpgradeCost, type UpgradeKey } from '../data/upgrades';
 import { Boss } from '../entities/Boss';
 import {
   createEnemyFromSpawn,
@@ -99,6 +100,7 @@ export class GameEngine {
   private score = 0;
   private kills = 0;
   private scrapCount = 0;
+  private scrapFrac = 0;
   private grazeCount = 0;
   private combo = 1;
   private comboTimer = 0;
@@ -187,6 +189,7 @@ export class GameEngine {
     this.score = 0;
     this.kills = 0;
     this.scrapCount = 0;
+    this.scrapFrac = 0;
     this.grazeCount = 0;
     this.combo = 1;
     this.comboTimer = 0;
@@ -414,8 +417,9 @@ export class GameEngine {
 
     const hpScale = this.waveDirector.currentScript.hpScale;
     const empSurge = this.modules.emp_charge;
-    const enemyDmg = calcEmpEnemyDamage(hpScale, empSurge);
-    const scrapCap = empSurge > 0 ? 8 + empSurge * 4 : 0;
+    const stormEmpEx = hasSynergy(this.modules, 'storm_emp');
+    const enemyDmg = calcEmpEnemyDamage(hpScale, empSurge, stormEmpEx);
+    const scrapCap = empSurge > 0 ? Math.round((8 + empSurge * 4) * (stormEmpEx ? 1.5 : 1)) : 0;
     let convertedScrap = 0;
 
     // Clear enemy bullets into cyan dust (or bonus scrap with EMP SURGE)
@@ -439,9 +443,16 @@ export class GameEngine {
       }
     }
 
+    // Storm EMP EX bonus lightning arcs
+    if (stormEmpEx) {
+      for (let a = 0; a < 3; a++) {
+        this.triggerChainArc(this.player.x, this.player.y, null);
+      }
+    }
+
     // Scaled damage to boss & cancel active laser
     if (this.boss.active) {
-      const bossDmg = calcEmpBossDamage(hpScale, this.boss.maxHp, empSurge);
+      const bossDmg = calcEmpBossDamage(hpScale, this.boss.maxHp, empSurge, stormEmpEx);
       this.boss.cancelLaser();
       this.boss.hp -= bossDmg;
       this.boss.hitFlash = 0.16;
@@ -454,8 +465,8 @@ export class GameEngine {
     this.spawnFloatingText(
       this.player.x,
       this.player.y - 20,
-      empSurge > 0 ? 'EMP SURGE!' : 'EMP BLAST!',
-      empSurge > 0 ? '#c084fc' : '#67e8f9'
+      stormEmpEx ? 'STORM EMP EX!' : empSurge > 0 ? 'EMP SURGE!' : 'EMP BLAST!',
+      stormEmpEx ? '#fde047' : empSurge > 0 ? '#c084fc' : '#67e8f9'
     );
     this.emitHud();
   }
@@ -548,6 +559,18 @@ export class GameEngine {
     t.color = color;
   }
 
+  private grantScrap(baseAmount: number): number {
+    this.scrapFrac += baseAmount * getScrapMultiplier(this.save.upgrades.greed);
+    const whole = Math.floor(this.scrapFrac);
+    if (whole > 0) {
+      this.scrapFrac -= whole;
+      this.scrapCount += whole;
+      this.save.totalScrap += whole;
+      this.saveDirty = true;
+    }
+    return whole;
+  }
+
   private addScore(points: number): void {
     const odMult = this.overdriveTimer > 0 ? 2 : 1;
     const feverMult = this.feverTimer > 0 ? 2 : 1;
@@ -568,7 +591,8 @@ export class GameEngine {
   private triggerChainArc(fromX: number, fromY: number, excludeEnemy: Enemy | null): void {
     const chainLvl = this.modules.chain;
     if (chainLvl <= 0) return;
-    const chance = 0.28 + chainLvl * 0.14;
+    const railArcEx = hasSynergy(this.modules, 'rail_arc');
+    const chance = railArcEx ? 1.0 : 0.28 + chainLvl * 0.14;
     if (Math.random() > chance) return;
 
     let targetIdx = -1;
@@ -587,7 +611,7 @@ export class GameEngine {
 
     if (targetIdx < 0) return;
     const target = this.enemies[targetIdx];
-    const arcDmg = 1.8 + chainLvl * 0.7;
+    const arcDmg = (1.8 + chainLvl * 0.7) * (railArcEx ? 1.35 : 1);
     target.hp -= arcDmg;
     target.hitFlash = 0.1;
     if (this.arcs.length < 24) {
@@ -615,7 +639,12 @@ export class GameEngine {
     this.addOverdrive(3.5);
 
     const isMiniBoss = e.kind === 'miniboss';
-    const heavy = isMiniBoss || e.kind === 'cruiser' || e.kind === 'turret';
+    const heavy =
+      isMiniBoss ||
+      e.kind === 'cruiser' ||
+      e.kind === 'turret' ||
+      e.kind === 'shielder' ||
+      e.kind === 'carrier';
     this.spawnExplosion(e.x, e.y, heavy);
     this.audio.explosion(heavy);
     this.bg.addShake(isMiniBoss ? 6 : heavy ? 3.5 : 1.5, isMiniBoss ? 0.32 : heavy ? 0.14 : 0.1);
@@ -636,6 +665,9 @@ export class GameEngine {
       const nextKind: PowerUpKind =
         this.player.weaponLevel < 4 ? 'P' : this.player.hp < this.player.maxHp ? 'H' : 'B';
       this.spawnPowerUp(e.x, e.y, nextKind);
+    } else if (e.kind === 'carrier') {
+      this.spawnScrap(e.x, e.y, 5);
+      if (Math.random() < 0.5) this.spawnPowerUp(e.x, e.y);
     } else if (heavy) {
       this.spawnScrap(e.x, e.y, 3);
       if (Math.random() < 0.38) this.spawnPowerUp(e.x, e.y);
@@ -676,10 +708,13 @@ export class GameEngine {
       isMiniBoss ? '#4ade80' : '#fde047'
     );
 
-    // NANITE HULL module repair trigger
+    // NANITE HULL module repair trigger (accelerated by REPAIR POD EX)
     if (this.modules.nanite > 0) {
       this.naniteKills += 1;
-      const threshold = getNaniteKillThreshold(this.modules.nanite);
+      const threshold = getNaniteKillThreshold(
+        this.modules.nanite,
+        hasSynergy(this.modules, 'repair_pod')
+      );
       if (this.naniteKills >= threshold) {
         this.naniteKills = 0;
         if (this.player.hp < this.player.maxHp) {
@@ -836,6 +871,7 @@ export class GameEngine {
     const fireOpts = {
       overdrive: this.overdriveTimer > 0,
       pierce: this.modules.pierce,
+      repairPodEx: hasSynergy(this.modules, 'repair_pod'),
     };
     if (this.player.tryFire(this.playerBullets, fireOpts)) {
       this.audio.shoot(this.player.weaponLevel + (this.overdriveTimer > 0 ? 1 : 0));
@@ -914,6 +950,20 @@ export class GameEngine {
         if (CollisionSystem.circleHit(b.x, b.y, b.r, e.x, e.y, e.r)) {
           const ex = e.x;
           const ey = e.y;
+          // Shielder frontal cyan barrier deflects non-piercing shots from below
+          if (e.kind === 'shielder' && e.state === 0 && b.pierceLeft <= 0 && b.y > e.y) {
+            e.hp -= b.dmg * 0.25;
+            e.hitFlash = 0.05;
+            b.active = false;
+            hit = true;
+            this.spawnRingParticle(b.x, b.y, '#67e8f9', 6);
+            if (e.hp <= 0) {
+              this.destroyEnemy(i);
+            } else {
+              this.audio.hit();
+            }
+            break;
+          }
           e.hp -= b.dmg;
           e.hitFlash = 0.08;
           hit = true;
@@ -965,7 +1015,28 @@ export class GameEngine {
     // Enemies
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const e = this.enemies[i];
-      updateEnemy(e, dt, this.player.x, this.player.y, this.enemyBullets);
+      updateEnemy(e, dt, this.player.x, this.player.y, this.enemyBullets, (mx, my) => {
+        if (this.enemies.length >= 24) return;
+        const minion = createEnemyFromSpawn(
+          {
+            t: 0,
+            type: 'spider',
+            pattern: 'vForm',
+            idx: 0,
+            count: 1,
+            hpScale: Math.max(1, this.waveDirector.currentScript.hpScale * 0.6),
+            speedScale: this.waveDirector.currentScript.speedScale,
+            loopTier: 0,
+          },
+          this.player.x
+        );
+        if (minion) {
+          minion.x = mx;
+          minion.y = my;
+          minion.baseX = mx;
+          this.enemies.push(minion);
+        }
+      });
       if (e.y > LOGICAL_H + 28) {
         this.enemies.splice(i, 1);
         continue;
@@ -1060,9 +1131,7 @@ export class GameEngine {
       if (d < 14) {
         s.active = false;
         const gain = this.feverTimer > 0 ? 2 : 1;
-        this.scrapCount += gain;
-        this.save.totalScrap += gain;
-        this.saveDirty = true;
+        this.grantScrap(gain);
         this.addScore(s.value);
         this.audio.scrap();
       } else if (s.y > LOGICAL_H + 16 || s.life <= 0) {
@@ -1114,9 +1183,7 @@ export class GameEngine {
             this.addScore(s.value);
           }
           if (pulled > 0) {
-            this.scrapCount += pulled;
-            this.save.totalScrap += pulled;
-            this.saveDirty = true;
+            this.grantScrap(pulled);
           }
           this.addOverdrive(35);
           this.spawnRingParticle(this.player.x, this.player.y, '#67e8f9', 26);

@@ -20,9 +20,10 @@ export interface Enemy {
   hitFlash: number;
   pattern: string;
   phaseOffset: number;
-  state: number; // chaser (0=descend,1=lock,2=dive) / miniboss (shot cycle)
+  state: number; // chaser (0=descend,1=lock,2=dive) / miniboss (shot cycle) / shielder (0=shieldUp,1=down)
   stateTimer: number;
   elite?: EliteModifier;
+  variant?: number; // miniboss: 0=Crimson Gunship (W3), 1=Twin-Core Interceptor (W8+)
 }
 
 const ELITE_POOL: readonly EliteModifier[] = ['armored', 'volatile', 'frenzied'];
@@ -82,7 +83,64 @@ export function createEnemyFromSpawn(sp: PendingSpawn, playerX: number): Enemy |
       phaseOffset: 0,
       state: 0,
       stateTimer: 0,
+      variant: loopTier % 2,
     };
+  }
+
+  if (sp.type === 'shielder') {
+    let x = LOGICAL_W / 2;
+    if (sp.pattern === 'flanks') x = sp.idx % 2 === 0 ? 48 : LOGICAL_W - 48;
+    else if (sp.pattern === 'trio') x = [42, LOGICAL_W / 2, LOGICAL_W - 42][sp.idx % 3];
+    const hp = Math.round(12 * hpMul);
+    return applyEliteModifiers(
+      {
+        kind: 'shielder',
+        x,
+        y: -24,
+        baseX: x,
+        vx: 0,
+        vy: 28 * spdMul,
+        hp,
+        maxHp: hp,
+        r: 13,
+        score: 580,
+        age: 0,
+        shootTimer: 1.35 + (sp.idx % 2) * 0.25,
+        hitFlash: 0,
+        pattern: sp.pattern,
+        phaseOffset: sp.idx * 1.1,
+        state: 0, // 0 = frontal shield UP
+        stateTimer: 2.2,
+      },
+      rollEliteModifier(loopTier)
+    );
+  }
+
+  if (sp.type === 'carrier') {
+    const x = sp.pattern === 'flanks' ? (sp.idx % 2 === 0 ? 54 : LOGICAL_W - 54) : LOGICAL_W / 2;
+    const hp = Math.round(22 * hpMul);
+    return applyEliteModifiers(
+      {
+        kind: 'carrier',
+        x,
+        y: -30,
+        baseX: x,
+        vx: 0,
+        vy: 20 * spdMul,
+        hp,
+        maxHp: hp,
+        r: 16,
+        score: 980,
+        age: 0,
+        shootTimer: 1.75,
+        hitFlash: 0,
+        pattern: sp.pattern,
+        phaseOffset: sp.idx * 1.5,
+        state: 0,
+        stateTimer: 2.2, // minion deploy timer
+      },
+      rollEliteModifier(loopTier)
+    );
   }
 
   if (sp.type === 'spider') {
@@ -264,7 +322,8 @@ export function updateEnemy(
   dt: number,
   playerX: number,
   playerY: number,
-  enemyBullets: ObjectPool<EnemyBullet>
+  enemyBullets: ObjectPool<EnemyBullet>,
+  onSpawnMinion?: (x: number, y: number) => void
 ): void {
   e.age += dt;
   if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
@@ -309,6 +368,30 @@ export function updateEnemy(
       e.x += e.vx * dt;
       e.y += e.vy * dt;
     }
+  } else if (e.kind === 'shielder') {
+    e.y += e.vy * dt;
+    e.x = e.baseX + Math.sin(e.age * 1.5 + e.phaseOffset) * 12;
+    e.x = Math.max(18, Math.min(LOGICAL_W - 18, e.x));
+    e.stateTimer -= dt;
+    if (e.stateTimer <= 0) {
+      e.state = e.state === 0 ? 1 : 0;
+      e.stateTimer = e.state === 0 ? 2.2 : 1.4;
+    }
+  } else if (e.kind === 'carrier') {
+    if (e.y < 68) {
+      e.y = Math.min(68, e.y + e.vy * dt);
+    } else {
+      e.x = LOGICAL_W / 2 + Math.sin(e.age * 1.1 + e.phaseOffset) * 44;
+      e.y += 4.5 * dt;
+    }
+    e.stateTimer -= dt;
+    if (e.stateTimer <= 0 && e.y > 24 && e.y < 230) {
+      e.stateTimer = 2.8;
+      if (onSpawnMinion) {
+        onSpawnMinion(e.x - 12, e.y + 10);
+        onSpawnMinion(e.x + 12, e.y + 10);
+      }
+    }
   } else if (e.kind === 'turret') {
     e.y += e.vy * dt;
   } else if (e.kind === 'chest') {
@@ -323,10 +406,43 @@ export function updateEnemy(
   e.shootTimer -= dt * fireRateMul;
   if (e.shootTimer <= 0 && e.y > 10 && e.y < 320) {
     if (e.kind === 'miniboss') {
-      e.shootTimer = 1.05;
+      e.shootTimer = e.variant === 1 ? 0.96 : 1.05;
       e.state = (e.state + 1) % 2;
-      if (e.state === 0) {
-        // 5-way fan burst
+      if (e.variant === 1) {
+        // W8+ Twin-Core Interceptor: alternating twin-core cross salvo & 3-way aimed cyan bolts
+        if (e.state === 0) {
+          for (const ox of [-10, 10]) {
+            for (const ang of [-0.32, 0, 0.32]) {
+              const b = enemyBullets.acquire();
+              if (!b) break;
+              b.x = e.x + ox;
+              b.y = e.y + 10;
+              b.vx = Math.sin(ang) * 124;
+              b.vy = Math.cos(ang) * 124;
+              b.r = 3.0;
+              b.color = '#a855f7';
+              b.core = '#e0f2fe';
+              b.grazed = false;
+            }
+          }
+        } else {
+          const baseAng = Math.atan2(playerX - e.x, playerY - e.y);
+          for (const offset of [-0.2, 0, 0.2]) {
+            const b = enemyBullets.acquire();
+            if (!b) break;
+            const ang = baseAng + offset;
+            b.x = e.x;
+            b.y = e.y + 10;
+            b.vx = Math.sin(ang) * 142;
+            b.vy = Math.cos(ang) * 142;
+            b.r = 3.2;
+            b.color = '#67e8f9';
+            b.core = '#ffffff';
+            b.grazed = false;
+          }
+        }
+      } else if (e.state === 0) {
+        // W3 Crimson Gunship: 5-way fan burst
         for (const ang of [-0.52, -0.26, 0, 0.26, 0.52]) {
           const b = enemyBullets.acquire();
           if (!b) break;
@@ -354,6 +470,35 @@ export function updateEnemy(
           b.core = '#ffffff';
           b.grazed = false;
         }
+      }
+    } else if (e.kind === 'shielder') {
+      e.shootTimer = 1.55;
+      const baseAng = Math.atan2(playerX - e.x, playerY - e.y);
+      for (const ox of [-6, 6]) {
+        const b = enemyBullets.acquire();
+        if (!b) break;
+        b.x = e.x + ox;
+        b.y = e.y + 10;
+        b.vx = Math.sin(baseAng) * 114;
+        b.vy = Math.cos(baseAng) * 114;
+        b.r = 2.8;
+        b.color = '#38bdf8';
+        b.core = '#ffffff';
+        b.grazed = false;
+      }
+    } else if (e.kind === 'carrier') {
+      e.shootTimer = 1.95;
+      for (const ang of [-0.34, 0, 0.34]) {
+        const b = enemyBullets.acquire();
+        if (!b) break;
+        b.x = e.x;
+        b.y = e.y + 14;
+        b.vx = Math.sin(ang) * 102;
+        b.vy = Math.cos(ang) * 102;
+        b.r = 3.0;
+        b.color = '#f59e0b';
+        b.core = '#fef9c3';
+        b.grazed = false;
       }
     } else if (e.kind === 'spider') {
       e.shootTimer = 1.65 + Math.random() * 0.6;
@@ -463,8 +608,48 @@ export function renderEnemy(ctx: CanvasRenderingContext2D, e: Enemy): void {
     drawEliteAura(ctx, x, y, e.r, e.elite, pulse);
   }
 
+  if (e.kind === 'miniboss' && e.variant === 1) {
+    // W8+ 16-bit Twin-Core Interceptor Mini-Boss (Indigo/Violet/Cyan)
+    const dark = flash ? '#cbd5e1' : '#1e1b4b';
+    const base = flash ? '#f8fafc' : '#4338ca';
+    const mid = flash ? '#ffffff' : '#7c3aed';
+    const cyan = flash ? '#ffffff' : '#67e8f9';
+
+    // Twin central thrusters
+    BackgroundFX.pRect(ctx, x - 7, y - 16 - (pulse ? 3 : 1), 4, pulse ? 6 : 4, '#0284c7');
+    BackgroundFX.pRect(ctx, x + 3, y - 16 - (pulse ? 3 : 1), 4, pulse ? 6 : 4, '#0284c7');
+    BackgroundFX.pRect(ctx, x - 6, y - 15, 2, 3, '#67e8f9');
+    BackgroundFX.pRect(ctx, x + 4, y - 15, 2, 3, '#67e8f9');
+
+    // Swept-forward twin-blade interceptor wings
+    BackgroundFX.pRect(ctx, x - 22, y - 3, 44, 10, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 21, y - 2, 42, 8, dark);
+    BackgroundFX.pRect(ctx, x - 19, y - 1, 38, 5, base);
+    BackgroundFX.pRect(ctx, x - 22, y + 3, 7, 11, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 21, y + 4, 5, 9, mid);
+    BackgroundFX.pRect(ctx, x - 20, y + 10, 3, 3, cyan);
+    BackgroundFX.pRect(ctx, x + 15, y + 3, 7, 11, '#0a0816');
+    BackgroundFX.pRect(ctx, x + 16, y + 4, 5, 9, mid);
+    BackgroundFX.pRect(ctx, x + 17, y + 10, 3, 3, cyan);
+
+    // Twin-Core fuselage
+    BackgroundFX.pRect(ctx, x - 13, y - 12, 26, 22, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 12, y - 11, 24, 20, dark);
+    BackgroundFX.pRect(ctx, x - 10, y - 9, 20, 16, base);
+    BackgroundFX.pRect(ctx, x - 8, y - 8, 16, 4, mid);
+
+    // Dual glowing plasma cores
+    BackgroundFX.drawPixelFilledCircle(ctx, x - 6, y + 1, 4, '#0a0816');
+    BackgroundFX.drawPixelFilledCircle(ctx, x - 6, y + 1, 2, pulse ? '#ffffff' : cyan);
+    BackgroundFX.drawPixelFilledCircle(ctx, x + 6, y + 1, 4, '#0a0816');
+    BackgroundFX.drawPixelFilledCircle(ctx, x + 6, y + 1, 2, pulse ? '#ffffff' : cyan);
+
+    drawMiniHpBar(ctx, x, y - 22, 36, e.hp, e.maxHp, '#67e8f9', true);
+    return;
+  }
+
   if (e.kind === 'miniboss') {
-    // 16-bit Heavy Crimson/Gold Interceptor Gunship Mini-Boss
+    // W3 16-bit Heavy Crimson/Gold Interceptor Gunship Mini-Boss
     const dark = flash ? '#cbd5e1' : '#450a0a';
     const base = flash ? '#f8fafc' : '#991b1b';
     const mid = flash ? '#ffffff' : '#dc2626';
@@ -501,6 +686,67 @@ export function renderEnemy(ctx: CanvasRenderingContext2D, e: Enemy): void {
     BackgroundFX.pRect(ctx, x - 1, y + 1, 2, 2, '#ffffff');
 
     drawMiniHpBar(ctx, x, y - 22, 36, e.hp, e.maxHp, '#f43f5e', true);
+    return;
+  }
+
+  if (e.kind === 'shielder') {
+    const dark = flash ? '#cbd5e1' : '#0f172a';
+    const base = flash ? '#f8fafc' : '#1e3a8a';
+    const lit = flash ? '#ffffff' : '#38bdf8';
+
+    // Armored cobalt hull
+    BackgroundFX.pRect(ctx, x - 14, y - 8, 28, 16, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 13, y - 7, 26, 14, dark);
+    BackgroundFX.pRect(ctx, x - 11, y - 6, 22, 11, base);
+    BackgroundFX.pRect(ctx, x - 9, y - 6, 18, 3, lit);
+    BackgroundFX.pRect(ctx, x - 4, y - 2, 8, 6, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 3, y - 1, 6, 4, e.state === 0 ? '#67e8f9' : '#475569');
+    BackgroundFX.pRect(ctx, x - 2, y, 4, 2, e.state === 0 ? '#ffffff' : '#94a3b8');
+
+    // Frontal energy shield bar when UP (state === 0)
+    if (e.state === 0) {
+      const flicker = e.stateTimer < 0.35 && pulse;
+      if (!flicker) {
+        BackgroundFX.pRect(ctx, x - 16, y + 9, 32, 4, '#0a0816');
+        BackgroundFX.pRect(ctx, x - 15, y + 10, 30, 2, pulse ? '#67e8f9' : '#38bdf8');
+        BackgroundFX.pRect(ctx, x - 12, y + 10, 24, 1, '#ffffff');
+      }
+    }
+
+    drawMiniHpBar(ctx, x, y - 15, 24, e.hp, e.maxHp, '#38bdf8');
+    return;
+  }
+
+  if (e.kind === 'carrier') {
+    const dark = flash ? '#cbd5e1' : '#451a03';
+    const base = flash ? '#f8fafc' : '#92400e';
+    const mid = flash ? '#ffffff' : '#d97706';
+    const gold = flash ? '#ffffff' : '#fde047';
+
+    // Twin rear engines
+    BackgroundFX.pRect(ctx, x - 10, y - 15 - (pulse ? 2 : 0), 4, pulse ? 5 : 3, '#ea580c');
+    BackgroundFX.pRect(ctx, x + 6, y - 15 - (pulse ? 2 : 0), 4, pulse ? 5 : 3, '#ea580c');
+
+    // Wide armored drone barge
+    BackgroundFX.pRect(ctx, x - 18, y - 12, 36, 24, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 17, y - 11, 34, 22, dark);
+    BackgroundFX.pRect(ctx, x - 15, y - 9, 30, 18, base);
+    BackgroundFX.pRect(ctx, x - 14, y - 9, 28, 4, mid);
+    BackgroundFX.pRect(ctx, x - 12, y - 8, 24, 2, gold);
+
+    // Twin drone hangar launch bays
+    BackgroundFX.pRect(ctx, x - 13, y + 1, 8, 9, '#0a0816');
+    BackgroundFX.pRect(ctx, x + 5, y + 1, 8, 9, '#0a0816');
+    const launching = e.stateTimer < 0.45;
+    BackgroundFX.pRect(ctx, x - 12, y + 2, 6, 2, launching ? '#4ade80' : '#f59e0b');
+    BackgroundFX.pRect(ctx, x + 6, y + 2, 6, 2, launching ? '#4ade80' : '#f59e0b');
+
+    // Bridge command deck
+    BackgroundFX.pRect(ctx, x - 4, y - 4, 8, 8, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 3, y - 3, 6, 6, '#38bdf8');
+    BackgroundFX.pRect(ctx, x - 2, y - 2, 3, 2, '#ffffff');
+
+    drawMiniHpBar(ctx, x, y - 19, 32, e.hp, e.maxHp, '#fde047', true);
     return;
   }
 

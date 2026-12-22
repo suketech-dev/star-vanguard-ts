@@ -48,6 +48,7 @@ function normalizeUpgrades(raw: Partial<UpgradesState> | undefined): UpgradesSta
     weapon: clampUpgradeLevel(raw?.weapon),
     magnet: clampUpgradeLevel(raw?.magnet),
     emp: clampUpgradeLevel(raw?.emp),
+    greed: clampUpgradeLevel(raw?.greed),
   };
 }
 

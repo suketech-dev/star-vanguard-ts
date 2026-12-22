@@ -1,4 +1,5 @@
 export type ModuleId = 'pierce' | 'drones' | 'chain' | 'nanite' | 'emp_charge';
+export type SynergyId = 'rail_arc' | 'repair_pod' | 'storm_emp';
 
 export type RunModulesState = Record<ModuleId, number>;
 
@@ -8,6 +9,14 @@ export interface ModuleConfig {
   readonly badge: string;
   readonly desc: string;
   readonly maxLevel: number;
+  readonly color: string;
+}
+
+export interface SynergyConfig {
+  readonly id: SynergyId;
+  readonly label: string;
+  readonly badge: string;
+  readonly requires: readonly [ModuleId, ModuleId];
   readonly color: string;
 }
 
@@ -54,6 +63,30 @@ export const MODULE_CONFIGS: readonly ModuleConfig[] = [
   },
 ] as const;
 
+export const SYNERGY_CONFIGS: readonly SynergyConfig[] = [
+  {
+    id: 'rail_arc',
+    label: 'RAIL ARC EX',
+    badge: 'RAIL EX',
+    requires: ['pierce', 'chain'],
+    color: '#67e8f9',
+  },
+  {
+    id: 'repair_pod',
+    label: 'REPAIR POD EX',
+    badge: 'POD EX',
+    requires: ['drones', 'nanite'],
+    color: '#4ade80',
+  },
+  {
+    id: 'storm_emp',
+    label: 'STORM EMP EX',
+    badge: 'STORM EX',
+    requires: ['emp_charge', 'chain'],
+    color: '#fde047',
+  },
+] as const;
+
 export function createDefaultModules(): RunModulesState {
   return {
     pierce: 0,
@@ -67,6 +100,18 @@ export function createDefaultModules(): RunModulesState {
 export function getModuleConfig(id: ModuleId): ModuleConfig {
   const found = MODULE_CONFIGS.find((m) => m.id === id);
   return found ?? MODULE_CONFIGS[0];
+}
+
+export function getActiveSynergies(modules: RunModulesState): SynergyConfig[] {
+  return SYNERGY_CONFIGS.filter(
+    (s) => (modules[s.requires[0]] ?? 0) >= 2 && (modules[s.requires[1]] ?? 0) >= 2
+  );
+}
+
+export function hasSynergy(modules: RunModulesState, id: SynergyId): boolean {
+  const cfg = SYNERGY_CONFIGS.find((s) => s.id === id);
+  if (!cfg) return false;
+  return (modules[cfg.requires[0]] ?? 0) >= 2 && (modules[cfg.requires[1]] ?? 0) >= 2;
 }
 
 export function rollDraftChoices(
@@ -85,20 +130,26 @@ export function rollDraftChoices(
   return pool.slice(0, Math.max(0, count));
 }
 
-export function calcEmpEnemyDamage(hpScale: number, empSurgeLevel: number): number {
-  const mult = 1 + Math.max(0, empSurgeLevel) * 0.6;
+export function calcEmpEnemyDamage(
+  hpScale: number,
+  empSurgeLevel: number,
+  stormEmpEx = false
+): number {
+  const mult = (1 + Math.max(0, empSurgeLevel) * 0.6) * (stormEmpEx ? 1.35 : 1);
   return Math.round(12 * Math.max(1, hpScale) * mult);
 }
 
 export function calcEmpBossDamage(
   hpScale: number,
   bossMaxHp: number,
-  empSurgeLevel: number
+  empSurgeLevel: number,
+  stormEmpEx = false
 ): number {
-  const mult = 1 + Math.max(0, empSurgeLevel) * 0.6;
+  const mult = (1 + Math.max(0, empSurgeLevel) * 0.6) * (stormEmpEx ? 1.35 : 1);
   return Math.round((28 * Math.max(1, hpScale) + Math.max(0, bossMaxHp) * 0.12) * mult);
 }
 
-export function getNaniteKillThreshold(naniteLevel: number): number {
+export function getNaniteKillThreshold(naniteLevel: number, repairPodEx = false): number {
+  if (repairPodEx) return 9;
   return naniteLevel >= 2 ? 12 : 18;
 }

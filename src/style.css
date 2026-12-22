@@ -1256,3 +1256,10 @@ button:focus-visible {
   background: #f472b6 !important;
   border-color: #fde047 !important;
 }
+
+.synergy-chip {
+  color: #0a0816 !important;
+  background: #fde047 !important;
+  border-color: #ffffff !important;
+  box-shadow: 2px 2px 0 #000000;
+}

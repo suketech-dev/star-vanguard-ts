@@ -1,5 +1,5 @@
 import './style.css';
-import { getModuleConfig, MODULE_CONFIGS } from './data/modules';
+import { getActiveSynergies, getModuleConfig, MODULE_CONFIGS } from './data/modules';
 import { getMasteryCost, MAX_MASTERY_LEVEL, SHIP_CONFIGS, type ShipId } from './data/ships';
 import { getUpgradeCost, UPGRADE_CONFIGS } from './data/upgrades';
 import { GameEngine } from './engine/GameEngine';
@@ -268,7 +268,7 @@ function bootstrap(): void {
   const pauseMissionsEl = document.getElementById('pause-missions') as HTMLElement;
 
   const renderHangar = (s: HudSnapshot) => {
-    const key = `${hangarTab}|${s.totalScrap}|${s.selectedShip}|${s.unlockedShips.join(',')}|${s.shipMastery.vanguard},${s.shipMastery.phantom},${s.shipMastery.titan}|${s.upgrades.hull},${s.upgrades.weapon},${s.upgrades.magnet},${s.upgrades.emp}`;
+    const key = `${hangarTab}|${s.totalScrap}|${s.selectedShip}|${s.unlockedShips.join(',')}|${s.shipMastery.vanguard},${s.shipMastery.phantom},${s.shipMastery.titan}|${s.upgrades.hull},${s.upgrades.weapon},${s.upgrades.magnet},${s.upgrades.emp},${s.upgrades.greed}`;
     if (key === lastHangarKey) return;
     lastHangarKey = key;
     tabUpgradesBtn.classList.toggle('active', hangarTab === 'upgrades');
@@ -465,6 +465,12 @@ function bootstrap(): void {
       fChip.className = 'mod-chip fever-chip';
       fChip.textContent = `FEVER x2 ${feverSec}S`;
       modChipsEl.appendChild(fChip);
+    }
+    for (const syn of getActiveSynergies(s.modules)) {
+      const sChip = document.createElement('span');
+      sChip.className = 'mod-chip synergy-chip';
+      sChip.textContent = syn.badge;
+      modChipsEl.appendChild(sChip);
     }
     for (const cfg of MODULE_CONFIGS) {
       const lvl = s.modules[cfg.id] ?? 0;

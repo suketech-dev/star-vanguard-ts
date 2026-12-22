@@ -12,6 +12,8 @@ export type EnemyKind =
   | 'cruiser'
   | 'chaser'
   | 'turret'
+  | 'shielder'
+  | 'carrier'
   | 'miniboss'
   | 'chest'
   | 'meteor';

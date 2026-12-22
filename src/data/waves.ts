@@ -60,8 +60,8 @@ export const WAVE_BLUEPRINTS: Readonly<Record<number, WaveBlueprint>> = {
     subtitle: 'ASSAULT STORM',
     events: [
       { t: 0.5, type: 'meteor', count: 4, interval: 0.5, pattern: 'randomX' },
-      { t: 2.2, type: 'turret', count: 2, interval: 0.9, pattern: 'flanks' },
-      { t: 4.4, type: 'chaser', count: 4, interval: 0.62, pattern: 'aimed' },
+      { t: 2.2, type: 'shielder', count: 2, interval: 1.1, pattern: 'flanks' },
+      { t: 4.6, type: 'chaser', count: 4, interval: 0.62, pattern: 'aimed' },
       { t: 7.0, type: 'cruiser', count: 2, interval: 0.9, pattern: 'flanks' },
       { t: 8.6, type: 'chest', count: 1, interval: 0, pattern: 'right' },
       { t: 9.4, type: 'spider', count: 7, interval: 0.28, pattern: 'lineRight' },
@@ -85,13 +85,21 @@ export function getWaveScript(waveNum: number): ScaledWaveScript {
     : loopTier >= 1
       ? `ELITE ${base.subtitle}`
       : base.subtitle;
+
+  // Inject Carrier droneships on Loop 2+ (W7, W9, W12, W14...)
+  const events: WaveEventConfig[] = [...base.events];
+  if (loopTier >= 1 && (cycleWave === 2 || cycleWave === 4)) {
+    events.push({ t: 5.0, type: 'carrier', count: 1, interval: 0, pattern: 'center' });
+  }
+
   return {
     ...base,
+    events,
     subtitle,
     waveNum: safeWave,
     cycleWave,
     loopTier,
-    hpScale: 1 + loopTier * 0.45,
+    hpScale: 1 + loopTier * 0.55,
     speedScale: 1 + loopTier * 0.14,
   };
 }

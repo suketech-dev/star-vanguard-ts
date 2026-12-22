@@ -4,12 +4,14 @@ import {
   calcEmpBossDamage,
   calcEmpEnemyDamage,
   createDefaultModules,
+  getActiveSynergies,
   getNaniteKillThreshold,
+  hasSynergy,
   rollDraftChoices,
 } from '../src/data/modules';
 import { getBossConfig } from '../src/data/bosses';
 import { getMasteryCost, getShipConfig, getShipMasteryBonus } from '../src/data/ships';
-import { getUpgradeCost } from '../src/data/upgrades';
+import { getScrapMultiplier, getUpgradeCost } from '../src/data/upgrades';
 import { getWaveScript } from '../src/data/waves';
 import { ObjectPool } from '../src/engine/ObjectPool';
 import { Boss } from '../src/entities/Boss';
@@ -78,7 +80,7 @@ describe('getWaveScript & WaveDirector', () => {
     expect(w6.cycleWave).toBe(1);
     expect(w6.loopTier).toBe(1);
     expect(w6.subtitle).toBe('ELITE SPIDER DRONES');
-    expect(w6.hpScale).toBeCloseTo(1.45);
+    expect(w6.hpScale).toBeCloseTo(1.55);
     expect(w6.speedScale).toBeCloseTo(1.14);
     expect(w10.subtitle).toBe('SOLAR SERAPH');
   });
@@ -136,7 +138,7 @@ describe('SaveManager', () => {
       crtScanlines: true,
       touchSensitivity: 1.15,
       totalScrap: 0,
-      upgrades: { hull: 0, weapon: 0, magnet: 0, emp: 0 },
+      upgrades: { hull: 0, weapon: 0, magnet: 0, emp: 0, greed: 0 },
       selectedShip: 'vanguard',
       unlockedShips: ['vanguard'],
       shipMastery: { vanguard: 0, phantom: 0, titan: 0 },
@@ -163,7 +165,7 @@ describe('SaveManager', () => {
       crtScanlines: false,
       touchSensitivity: 5,
       totalScrap: 42.8,
-      upgrades: { hull: 2, weapon: 9, magnet: -1, emp: 1 },
+      upgrades: { hull: 2, weapon: 9, magnet: -1, emp: 1, greed: 7 },
       selectedShip: 'phantom',
       unlockedShips: ['vanguard', 'phantom'],
       shipMastery: { vanguard: 5, phantom: 9, titan: -2 },
@@ -175,7 +177,7 @@ describe('SaveManager', () => {
       crtScanlines: false,
       touchSensitivity: 1.8,
       totalScrap: 42,
-      upgrades: { hull: 2, weapon: 3, magnet: 0, emp: 1 },
+      upgrades: { hull: 2, weapon: 5, magnet: 0, emp: 1, greed: 5 },
       selectedShip: 'phantom',
       unlockedShips: ['vanguard', 'phantom'],
       shipMastery: { vanguard: 5, phantom: 5, titan: 0 },
@@ -198,13 +200,13 @@ describe('Player ships, weapon tiers, T5 Overclock & Wing Drones', () => {
 
   it('applies distinct stats and weapon loadouts for Phantom and Titan ships', () => {
     const phantom = new Player();
-    phantom.reset({ hull: 0, weapon: 0, magnet: 0, emp: 0 }, 'phantom');
+    phantom.reset({ hull: 0, weapon: 0, magnet: 0, emp: 0, greed: 0 }, 'phantom');
     expect(phantom.hitboxR).toBe(2.5);
     expect(getShipConfig('phantom').grazeBonus).toBe(7);
 
     const titan = new Player();
     const pool = new ObjectPool(16, createPlayerBullet);
-    titan.reset({ hull: 0, weapon: 1, magnet: 0, emp: 0 }, 'titan');
+    titan.reset({ hull: 0, weapon: 1, magnet: 0, emp: 0, greed: 0 }, 'titan');
     expect(titan.maxHp).toBe(5);
     expect(titan.bombs).toBe(3);
     expect(titan.tryFire(pool)).toBe(true);
@@ -298,12 +300,13 @@ describe('Hangar upgrades', () => {
   it('returns upgrade costs and null at max level', () => {
     expect(getUpgradeCost('hull', 0)).toBe(12);
     expect(getUpgradeCost('hull', 2)).toBe(48);
-    expect(getUpgradeCost('hull', 3)).toBeNull();
+    expect(getUpgradeCost('hull', 3)).toBe(120);
+    expect(getUpgradeCost('hull', 5)).toBeNull();
   });
 
   it('applies permanent upgrades to Player on reset', () => {
     const player = new Player();
-    player.reset({ hull: 2, weapon: 2, magnet: 1, emp: 3 });
+    player.reset({ hull: 2, weapon: 2, magnet: 1, emp: 3, greed: 0 });
     expect(player.maxHp).toBe(5);
     expect(player.hp).toBe(5);
     expect(player.weaponLevel).toBe(3);
@@ -437,5 +440,59 @@ describe('v1.4.0: Per-Ship Mastery & Zero-Loss Save Migration', () => {
     expect(loaded.totalScrap).toBe(165);
     expect(loaded.selectedShip).toBe('titan');
     expect(loaded.shipMastery).toEqual({ vanguard: 0, phantom: 0, titan: 0 });
+    expect(loaded.upgrades.greed).toBe(0);
+  });
+});
+
+describe('v1.5.0: Module Synergies (EX), Overclock Upgrades & New Enemies', () => {
+  it('activates EX synergies only when both required modules reach Lv2', () => {
+    const base = createDefaultModules();
+    expect(getActiveSynergies(base)).toEqual([]);
+    expect(hasSynergy({ ...base, pierce: 2, chain: 1 }, 'rail_arc')).toBe(false);
+    expect(hasSynergy({ ...base, pierce: 2, chain: 2 }, 'rail_arc')).toBe(true);
+    expect(hasSynergy({ ...base, drones: 2, nanite: 2 }, 'repair_pod')).toBe(true);
+    expect(hasSynergy({ ...base, emp_charge: 2, chain: 2 }, 'storm_emp')).toBe(true);
+
+    expect(getNaniteKillThreshold(2, true)).toBe(9);
+    expect(calcEmpEnemyDamage(1, 2, true)).toBeGreaterThan(calcEmpEnemyDamage(1, 2, false));
+  });
+
+  it('computes Greed scrap multiplier and Lv4-5 Weapon Overclock damage bonus', () => {
+    expect(getScrapMultiplier(0)).toBe(1);
+    expect(getScrapMultiplier(3)).toBeCloseTo(1.3);
+    expect(getScrapMultiplier(5)).toBeCloseTo(1.5);
+
+    const p = new Player();
+    const pool = new ObjectPool(16, createPlayerBullet);
+    p.reset({ hull: 0, weapon: 5, magnet: 0, emp: 5, greed: 2 }, 'vanguard');
+    expect(p.weaponLevel).toBe(4);
+    expect(p.weaponUpgradeLevel).toBe(5);
+    expect(p.bombs).toBe(7); // capped at 7
+    expect(p.tryFire(pool)).toBe(true);
+    expect(pool.items[0].dmg).toBeCloseTo(1.65); // 1.35 base + 0.30 Lv5 overclock
+  });
+
+  it('spawns Shielder, Carrier, and distinct W3 vs W8 Mini-Boss variants', () => {
+    const shielder = createEnemyFromSpawn(
+      { t: 0, type: 'shielder', pattern: 'flanks', idx: 0, count: 2, hpScale: 1, speedScale: 1 },
+      112
+    );
+    const carrier = createEnemyFromSpawn(
+      { t: 0, type: 'carrier', pattern: 'center', idx: 0, count: 1, hpScale: 1.55, speedScale: 1.14, loopTier: 1 },
+      112
+    );
+    const mbW3 = createEnemyFromSpawn(
+      { t: 0, type: 'miniboss', pattern: 'center', idx: 0, count: 1, hpScale: 1, speedScale: 1, loopTier: 0 },
+      112
+    );
+    const mbW8 = createEnemyFromSpawn(
+      { t: 0, type: 'miniboss', pattern: 'center', idx: 0, count: 1, hpScale: 1.55, speedScale: 1.14, loopTier: 1 },
+      112
+    );
+    expect(shielder?.kind).toBe('shielder');
+    expect(shielder?.state).toBe(0);
+    expect(carrier?.kind).toBe('carrier');
+    expect(mbW3?.variant).toBe(0);
+    expect(mbW8?.variant).toBe(1);
   });
 });

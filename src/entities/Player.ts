@@ -8,6 +8,7 @@ import type { PlayerBullet } from './Projectile';
 export interface FireOptions {
   overdrive?: boolean;
   pierce?: number;
+  repairPodEx?: boolean;
 }
 
 export class Player {
@@ -22,6 +23,7 @@ export class Player {
   public hp = 3;
   public maxHp = 3;
   public weaponLevel = 1;
+  public weaponUpgradeLevel = 0;
   public shield = false;
   public bombs = 2;
   public invulnTimer = 0;
@@ -42,9 +44,10 @@ export class Player {
     this.y = LOGICAL_H - 68;
     this.maxHp = 3 + (upgrades?.hull ?? 0) + ship.hpBonus;
     this.hp = this.maxHp;
-    this.weaponLevel = Math.min(4, 1 + (upgrades?.weapon ?? 0));
+    this.weaponUpgradeLevel = Math.max(0, Math.floor(upgrades?.weapon ?? 0));
+    this.weaponLevel = Math.min(4, 1 + this.weaponUpgradeLevel);
     this.shield = false;
-    this.bombs = 2 + (upgrades?.emp ?? 0) + ship.empBonus;
+    this.bombs = Math.min(7, 2 + (upgrades?.emp ?? 0) + ship.empBonus);
     this.invulnTimer = 0;
     this.fireCooldown = 0;
     this.droneFireCooldown = 0;
@@ -107,7 +110,8 @@ export class Player {
     this.fireCooldown = baseCooldown;
     this.muzzleTimer = 0.06;
 
-    const dmgBonus = (overdrive ? 0.25 : 0) + mastery.dmgBonus;
+    const weaponOverclockBonus = Math.max(0, this.weaponUpgradeLevel - 3) * 0.15;
+    const dmgBonus = (overdrive ? 0.25 : 0) + mastery.dmgBonus + weaponOverclockBonus;
 
     const spawnBullet = (
       x: number,
@@ -222,11 +226,12 @@ export class Player {
     if (droneLevel <= 0 || this.droneFireCooldown > 0) return false;
     const overdrive = options?.overdrive === true;
     const pierce = Math.max(0, options?.pierce ?? 0);
-    const baseCd = droneLevel >= 2 ? 0.22 : 0.34;
+    const repairPodEx = options?.repairPodEx === true;
+    const baseCd = repairPodEx ? 0.16 : droneLevel >= 2 ? 0.22 : 0.34;
     this.droneFireCooldown = overdrive ? baseCd * 0.78 : baseCd;
 
-    const dmg = (droneLevel >= 2 ? 1.15 : 0.85) + (overdrive ? 0.2 : 0);
-    const color = overdrive ? '#fde047' : '#4ade80';
+    const dmg = (repairPodEx ? 1.35 : droneLevel >= 2 ? 1.15 : 0.85) + (overdrive ? 0.2 : 0);
+    const color = overdrive ? '#fde047' : repairPodEx ? '#67e8f9' : '#4ade80';
     for (const ox of [-17, 17]) {
       const b = pool.acquire();
       if (!b) break;
