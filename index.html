@@ -117,10 +117,11 @@
         </div>
 
         <!-- Main Menu Overlay -->
+        <button id="ota-toast" class="ota-toast hidden" type="button">NEW VER READY - TAP</button>
         <div id="overlay-menu" class="overlay show">
           <div class="panel">
             <canvas id="title-menu" class="px-title-canvas" aria-label="STAR VANGUARD"></canvas>
-            <div class="title-sub">16-BIT VERTICAL SHMUP</div>
+            <div class="title-sub">16-BIT VERTICAL SHMUP <span class="ver-badge">v1.1.0</span></div>
             <div class="stat-grid">
               <div class="stat-cell">
                 <div class="stat-k">HIGH SCORE</div>
@@ -175,7 +176,7 @@
             <div class="rank-banner">
               <div id="go-rank-grade" class="rank-grade">C</div>
               <div class="rank-meta">
-                <div id="go-rank-label" class="rank-label">CADET</div>
+                <div class="rank-label-row"><span id="go-rank-label" class="rank-label">CADET</span><span id="go-new-best" class="new-best hidden">NEW BEST!</span></div>
                 <div id="go-bonus-scrap" class="rank-bonus">+3 BONUS SCRAP</div>
               </div>
             </div>
@@ -195,6 +196,14 @@
               <div class="stat-cell">
                 <div class="stat-k">KILLS</div>
                 <div id="go-kills" class="stat-v">0</div>
+              </div>
+              <div class="stat-cell">
+                <div class="stat-k">GRAZE</div>
+                <div id="go-graze" class="stat-v">0</div>
+              </div>
+              <div class="stat-cell">
+                <div class="stat-k">MAX CMB</div>
+                <div id="go-max-combo" class="stat-v">x1</div>
               </div>
             </div>
             <div class="mission-box">

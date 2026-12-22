@@ -1,4 +1,4 @@
-const CACHE_NAME = 'star-vanguard-v1.0.0';
+const CACHE_NAME = 'star-vanguard-v1.1.0';
 const SHELL_ASSETS = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -52,4 +52,10 @@ self.addEventListener('fetch', (event) => {
       });
     })
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });

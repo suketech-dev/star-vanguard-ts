@@ -908,3 +908,49 @@ body {
 .hidden {
   display: none !important;
 }
+
+/* v1.1.0 Polish: Version Badge, Ship Preview, NEW BEST & OTA Toast */
+.ver-badge {
+  color: var(--gold);
+  margin-left: 4px;
+}
+
+.ship-preview {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: 2px solid var(--edge);
+  background: var(--ink);
+  image-rendering: pixelated;
+}
+
+.rank-label-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.new-best {
+  font-size: 7px;
+  color: var(--ink);
+  background: var(--gold);
+  border: 1px solid #000000;
+  padding: 2px 4px;
+}
+
+.ota-toast {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  padding: 8px 12px;
+  background: var(--emerald);
+  color: var(--ink);
+  border: 2px solid #000000;
+  box-shadow: 3px 3px 0 #000000;
+  font-family: inherit;
+  font-size: 7px;
+  cursor: pointer;
+}

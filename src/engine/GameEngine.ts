@@ -116,6 +116,8 @@ export class GameEngine {
   private overdriveTriggers = 0;
   private runMissions: RunMission[] = rollRunMissions(3);
   private lastRunBonusScrap = 0;
+  private runStartHighScore = 0;
+  private isNewBest = false;
   private waveClearDelay = 0;
   private empFlash = 0;
   private hitstopTimer = 0;
@@ -201,6 +203,8 @@ export class GameEngine {
     this.overdriveTriggers = 0;
     this.runMissions = rollRunMissions(3);
     this.lastRunBonusScrap = 0;
+    this.runStartHighScore = this.save.highScore;
+    this.isNewBest = false;
     this.waveClearDelay = 0;
     this.empFlash = 0;
     this.hitstopTimer = 0;
@@ -531,6 +535,7 @@ export class GameEngine {
     this.score += Math.round(points * this.combo * odMult);
     if (this.score > this.save.highScore) {
       this.save.highScore = this.score;
+      if (this.score > this.runStartHighScore) this.isNewBest = true;
       this.saveDirty = true;
     }
   }
@@ -1317,6 +1322,8 @@ export class GameEngine {
         rank,
         missions,
         bonusScrap: this.lastRunBonusScrap,
+        maxCombo: this.maxCombo,
+        isNewBest: this.isNewBest,
       },
       hp: this.player.hp,
       maxHp: this.player.maxHp,

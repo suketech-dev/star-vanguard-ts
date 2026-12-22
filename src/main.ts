@@ -55,6 +55,52 @@ function drawPilotPortrait(canvas: HTMLCanvasElement, mood: PilotMood): void {
   p(10, 16, 4, 1, '#7c2d12');
 }
 
+function drawShipPreview(canvas: HTMLCanvasElement, shipId: 'vanguard' | 'phantom' | 'titan'): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.imageSmoothingEnabled = false;
+  const p = (x: number, y: number, w: number, h: number, c: string) => {
+    ctx.fillStyle = c;
+    ctx.fillRect(x, y, w, h);
+  };
+  p(0, 0, 28, 28, '#0a0816');
+  const cx = 14;
+  const cy = 14;
+  if (shipId === 'phantom') {
+    p(cx - 4, cy + 8, 2, 4, '#67e8f9');
+    p(cx + 2, cy + 8, 2, 4, '#67e8f9');
+    p(cx - 9, cy, 18, 4, '#312e81');
+    p(cx - 8, cy + 1, 16, 2, '#6366f1');
+    p(cx - 9, cy - 4, 2, 5, '#67e8f9');
+    p(cx + 7, cy - 4, 2, 5, '#67e8f9');
+    p(cx - 3, cy - 9, 6, 17, '#1e1b4b');
+    p(cx - 2, cy - 8, 4, 14, '#4338ca');
+    p(cx - 1, cy - 10, 2, 4, '#67e8f9');
+    p(cx - 1, cy - 2, 2, 4, '#67e8f9');
+  } else if (shipId === 'titan') {
+    p(cx - 5, cy + 8, 3, 4, '#f59e0b');
+    p(cx + 2, cy + 8, 3, 4, '#f59e0b');
+    p(cx - 11, cy, 22, 6, '#334155');
+    p(cx - 10, cy + 1, 20, 4, '#475569');
+    p(cx - 11, cy - 3, 3, 8, '#d97706');
+    p(cx + 8, cy - 3, 3, 8, '#d97706');
+    p(cx - 5, cy - 8, 10, 16, '#64748b');
+    p(cx - 4, cy - 7, 8, 13, '#94a3b8');
+    p(cx - 3, cy - 8, 6, 2, '#fde047');
+    p(cx - 2, cy - 3, 4, 3, '#4ade80');
+  } else {
+    p(cx - 1, cy + 8, 2, 4, '#fde047');
+    p(cx - 10, cy + 1, 20, 4, '#94a3b8');
+    p(cx - 9, cy + 2, 18, 2, '#e2e8f0');
+    p(cx - 6, cy + 1, 2, 4, '#dc2626');
+    p(cx + 4, cy + 1, 2, 4, '#dc2626');
+    p(cx - 3, cy - 9, 6, 17, '#e2e8f0');
+    p(cx - 2, cy - 8, 4, 14, '#f8fafc');
+    p(cx - 1, cy - 10, 2, 3, '#dc2626');
+    p(cx - 1, cy - 3, 2, 4, '#67e8f9');
+  }
+}
+
 function bootstrap(): void {
   const gameCanvas = document.getElementById('game') as HTMLCanvasElement;
   const pilotCanvas = document.getElementById('pilot') as HTMLCanvasElement;
@@ -159,6 +205,9 @@ function bootstrap(): void {
   const goHigh = document.getElementById('go-high') as HTMLElement;
   const goWave = document.getElementById('go-wave') as HTMLElement;
   const goKills = document.getElementById('go-kills') as HTMLElement;
+  const goGraze = document.getElementById('go-graze') as HTMLElement;
+  const goMaxCombo = document.getElementById('go-max-combo') as HTMLElement;
+  const goNewBest = document.getElementById('go-new-best') as HTMLElement;
   const goRankGrade = document.getElementById('go-rank-grade') as HTMLElement;
   const goRankLabel = document.getElementById('go-rank-label') as HTMLElement;
   const goBonusScrap = document.getElementById('go-bonus-scrap') as HTMLElement;
@@ -183,6 +232,13 @@ function bootstrap(): void {
       const equipped = s.selectedShip === ship.id;
       const row = document.createElement('div');
       row.className = equipped ? 'upg-row ship-equipped' : 'upg-row';
+
+      const preview = document.createElement('canvas');
+      preview.className = 'ship-preview';
+      preview.width = 28;
+      preview.height = 28;
+      preview.style.borderColor = ship.color;
+      drawShipPreview(preview, ship.id);
 
       const info = document.createElement('div');
       info.className = 'upg-info';
@@ -215,7 +271,7 @@ function bootstrap(): void {
         });
       }
 
-      row.append(info, btn);
+      row.append(preview, info, btn);
       shipListEl.appendChild(row);
     }
 
@@ -416,6 +472,9 @@ function bootstrap(): void {
     goHigh.textContent = String(s.highScore);
     goWave.textContent = `W${s.wave}`;
     goKills.textContent = String(s.kills);
+    goGraze.textContent = String(s.grazeCount);
+    goMaxCombo.textContent = `x${s.runSummary.maxCombo}`;
+    goNewBest.classList.toggle('hidden', !s.runSummary.isNewBest);
     goRankGrade.textContent = s.runSummary.rank.grade;
     goRankGrade.style.color = s.runSummary.rank.color;
     goRankGrade.style.borderColor = s.runSummary.rank.color;
@@ -490,8 +549,31 @@ bootstrap();
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    void navigator.serviceWorker.register('/sw.js').catch(() => {
-      // Ignore SW registration failure in restricted WebViews
-    });
+    navigator.serviceWorker
+      .register('/sw.js')
+      .then((reg) => {
+        const showToast = (worker: ServiceWorker | null) => {
+          const btn = document.getElementById('ota-toast');
+          if (!btn || !worker) return;
+          btn.classList.remove('hidden');
+          btn.onclick = () => {
+            worker.postMessage({ type: 'SKIP_WAITING' });
+            window.location.reload();
+          };
+        };
+        if (reg.waiting) showToast(reg.waiting);
+        reg.addEventListener('updatefound', () => {
+          const next = reg.installing;
+          if (!next) return;
+          next.addEventListener('statechange', () => {
+            if (next.state === 'installed' && navigator.serviceWorker.controller) {
+              showToast(next);
+            }
+          });
+        });
+      })
+      .catch(() => {
+        // Ignore SW registration failure in restricted WebViews
+      });
   });
 }

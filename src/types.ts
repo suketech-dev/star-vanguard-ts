@@ -76,6 +76,8 @@ export interface HudSnapshot {
     rank: RunRankResult;
     missions: MissionEvaluation[];
     bonusScrap: number;
+    maxCombo: number;
+    isNewBest: boolean;
   };
   hp: number;
   maxHp: number;
