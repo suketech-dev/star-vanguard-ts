@@ -294,6 +294,7 @@ export class Boss {
           b.r = 2.8;
           b.color = this.archetype === 'seraph' ? '#fde047' : '#f43f5e';
           b.core = '#ffffff';
+          b.kind = this.archetype === 'seraph' ? 'fireball' : 'void_star';
           b.grazed = false;
         }
       }
@@ -318,6 +319,7 @@ export class Boss {
             b.r = 3;
             b.color = '#f59e0b';
             b.core = '#fef9c3';
+            b.kind = 'fireball';
             b.grazed = false;
           }
         }
@@ -334,6 +336,7 @@ export class Boss {
           c.r = 3.2;
           c.color = '#fde047';
           c.core = '#ffffff';
+          c.kind = 'needle';
           c.grazed = false;
         }
       } else if (this.archetype === 'hydra') {
@@ -354,6 +357,7 @@ export class Boss {
           b.r = 3;
           b.color = '#4ade80';
           b.core = '#dcfce7';
+          b.kind = 'fang';
           b.grazed = false;
         }
         // Center head wave spread
@@ -368,6 +372,7 @@ export class Boss {
           b.r = 3;
           b.color = '#c084fc';
           b.core = '#ffffff';
+          b.kind = 'void_star';
           b.grazed = false;
         }
       } else if (this.archetype === 'omega_core') {
@@ -385,6 +390,7 @@ export class Boss {
           b.r = 3;
           b.color = k % 2 === 0 ? '#fde047' : '#f43f5e';
           b.core = '#ffffff';
+          b.kind = 'void_star';
           b.grazed = false;
         }
       } else {
@@ -402,6 +408,7 @@ export class Boss {
             b.r = 3.2;
             b.color = '#f43f5e';
             b.core = '#fff1f2';
+            b.kind = 'fang';
             b.grazed = false;
           }
         } else {
@@ -418,6 +425,7 @@ export class Boss {
             b.r = 3;
             b.color = '#c084fc';
             b.core = '#fdf4ff';
+            b.kind = 'void_star';
             b.grazed = false;
           }
         }
@@ -440,23 +448,43 @@ export class Boss {
 
     for (const rawLx of xs) {
       const lx = Math.floor(rawLx);
+      const emitY = y + 20;
       if (!this.laser.firing && this.laser.locked) {
-        for (let ly = y + 20; ly < 400; ly += 10) {
-          BackgroundFX.pRect(ctx, lx - 1, ly, 2, 5, this.config.beamMid);
+        // 16-bit converging charge reticle + pulsing danger sightline
+        const chargeR = Math.max(3, Math.min(12, Math.round(this.laser.timer * 14)));
+        BackgroundFX.drawPixelOutlineCircle(ctx, lx, emitY, chargeR, this.config.beamMid);
+        BackgroundFX.drawPixelFilledCircle(ctx, lx, emitY, pulse ? 5 : 3, '#ffffff');
+        BackgroundFX.drawPixelFilledCircle(ctx, lx, emitY, pulse ? 3 : 2, this.config.beamMid);
+        for (let ly = emitY + 6; ly < 400; ly += 10) {
+          BackgroundFX.pRect(ctx, lx - 1, ly, 2, 5, pulse ? '#ffffff' : this.config.beamMid);
         }
-        BackgroundFX.drawPixelFilledCircle(ctx, lx, y + 20, pulse ? 5 : 3, this.config.beamMid);
       } else if (this.laser.firing) {
+        // Surging 16-bit Arcade Mega-Beam with dark ink edges, plasma waves & emitter flare
         const hw = Math.floor(this.laser.width / 2);
-        BackgroundFX.pRect(ctx, lx - hw, y + 20, this.laser.width, 400 - y, this.config.beamOuter);
+        const beamH = 400 - emitY;
+        BackgroundFX.pRect(ctx, lx - hw - 1, emitY, this.laser.width + 2, beamH, '#0a0816');
+        BackgroundFX.pRect(ctx, lx - hw, emitY, this.laser.width, beamH, this.config.beamOuter);
         BackgroundFX.pRect(
           ctx,
           lx - hw + 2,
-          y + 20,
+          emitY,
           Math.max(2, this.laser.width - 4),
-          400 - y,
+          beamH,
           this.config.beamMid
         );
-        BackgroundFX.pRect(ctx, lx - 1, y + 20, 2, 400 - y, '#ffffff');
+        // Animated surging plasma energy bands scrolling down the beam
+        const scroll = Math.floor(this.age * 90) % 14;
+        for (let ly = emitY + scroll; ly < 400; ly += 14) {
+          BackgroundFX.pRect(ctx, lx - hw - 2, ly, 2, 6, this.config.beamMid);
+          BackgroundFX.pRect(ctx, lx + hw, ly, 2, 6, this.config.beamMid);
+          BackgroundFX.pRect(ctx, lx - hw + 3, ly + 2, Math.max(2, this.laser.width - 6), 3, '#ffffff');
+        }
+        // Hot white inner core
+        BackgroundFX.pRect(ctx, lx - (pulse ? 2 : 1), emitY, pulse ? 4 : 2, beamH, '#ffffff');
+        // Blazing emitter orb at boss mouth/wing
+        BackgroundFX.drawPixelFilledCircle(ctx, lx, emitY, hw + (pulse ? 3 : 1), this.config.beamOuter);
+        BackgroundFX.drawPixelFilledCircle(ctx, lx, emitY, Math.max(3, hw - 1), this.config.beamMid);
+        BackgroundFX.drawPixelFilledCircle(ctx, lx, emitY, pulse ? 4 : 2, '#ffffff');
       }
     }
   }

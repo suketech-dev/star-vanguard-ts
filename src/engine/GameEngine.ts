@@ -795,6 +795,7 @@ export class GameEngine {
         b.r = 2.8;
         b.color = '#f97316';
         b.core = '#fef08a';
+        b.kind = 'fireball';
         b.grazed = false;
       }
     }
@@ -1562,12 +1563,12 @@ export class GameEngine {
     // Player
     this.player.render(ctx, this.time, this.overdriveTimer > 0, this.modules.drones);
 
-    // Bullets
+    // Bullets (16-bit animated player weapons & enemy powers)
     for (const b of this.playerBullets.items) {
-      if (b.active) renderPlayerBullet(ctx, b);
+      if (b.active) renderPlayerBullet(ctx, b, this.time);
     }
     for (const b of this.enemyBullets.items) {
-      if (b.active) renderEnemyBullet(ctx, b);
+      if (b.active) renderEnemyBullet(ctx, b, this.time);
     }
 
     // Particles

@@ -655,3 +655,31 @@ describe('v2.0.0: In-Run Ship EXP & 3-Form Evolution (MK-I -> MK-II -> APEX)', (
     expect(f3.length).toBeGreaterThan(f2.length);
   });
 });
+
+
+describe('v2.1.0: Upgraded 16-Bit Weapon & Enemy Power Styles', () => {
+  it('assigns distinct NOVA crystal and APEX lance player bullet styles', () => {
+    const nova = new Player();
+    const pool = new ObjectPool(24, createPlayerBullet);
+    nova.reset({ hull: 0, weapon: 0, magnet: 0, emp: 0, greed: 0 }, 'nova');
+    expect(nova.tryFire(pool)).toBe(true);
+    expect(pool.items[0].kind).toBe('crystal');
+
+    const van = new Player();
+    const pool2 = new ObjectPool(24, createPlayerBullet);
+    van.reset({ hull: 0, weapon: 0, magnet: 0, emp: 0, greed: 0 }, 'vanguard');
+    van.addExp(700); // MK-III APEX
+    expect(van.tryFire(pool2)).toBe(true);
+    expect(pool2.items.some((b) => b.active && b.kind === 'lance')).toBe(true);
+  });
+
+  it('assigns distinct boss enemy power kinds (fang, fireball, void_star, needle)', () => {
+    const boss = new Boss();
+    const bullets = new ObjectPool(48, createEnemyBullet);
+    boss.spawn(1, 20); // Eldritch Overlord -> void_star
+    boss.y = boss.targetY;
+    boss.shootTimer = 0.01;
+    boss.update(0.02, bullets);
+    expect(bullets.items.some((b) => b.active && b.kind === 'void_star')).toBe(true);
+  });
+});

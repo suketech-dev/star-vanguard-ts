@@ -423,6 +423,7 @@ export function updateEnemy(
               b.r = 3.0;
               b.color = '#a855f7';
               b.core = '#e0f2fe';
+              b.kind = 'void_star';
               b.grazed = false;
             }
           }
@@ -439,6 +440,7 @@ export function updateEnemy(
             b.r = 3.2;
             b.color = '#67e8f9';
             b.core = '#ffffff';
+            b.kind = 'needle';
             b.grazed = false;
           }
         }
@@ -454,6 +456,7 @@ export function updateEnemy(
           b.r = 3.2;
           b.color = '#f43f5e';
           b.core = '#fef08a';
+          b.kind = 'fireball';
           b.grazed = false;
         }
       } else {
@@ -469,6 +472,7 @@ export function updateEnemy(
           b.r = 3.2;
           b.color = '#f59e0b';
           b.core = '#ffffff';
+          b.kind = 'needle';
           b.grazed = false;
         }
       }
@@ -485,6 +489,7 @@ export function updateEnemy(
         b.r = 2.8;
         b.color = '#38bdf8';
         b.core = '#ffffff';
+        b.kind = 'needle';
         b.grazed = false;
       }
     } else if (e.kind === 'carrier') {
@@ -499,6 +504,7 @@ export function updateEnemy(
         b.r = 3.0;
         b.color = '#f59e0b';
         b.core = '#fef9c3';
+        b.kind = 'fang';
         b.grazed = false;
       }
     } else if (e.kind === 'spider') {
@@ -515,6 +521,7 @@ export function updateEnemy(
         b.r = 2.6;
         b.color = '#fb7185';
         b.core = '#fff1f2';
+        b.kind = 'fang';
         b.grazed = false;
       }
     } else if (e.kind === 'cruiser') {
@@ -529,6 +536,7 @@ export function updateEnemy(
         b.r = 3;
         b.color = '#4ade80';
         b.core = '#f0fdf4';
+        b.kind = 'fireball';
         b.grazed = false;
       }
     } else if (e.kind === 'turret') {
@@ -545,6 +553,7 @@ export function updateEnemy(
         b.r = 3.2;
         b.color = '#f59e0b';
         b.core = '#fef9c3';
+        b.kind = 'needle';
         b.grazed = false;
       }
     }

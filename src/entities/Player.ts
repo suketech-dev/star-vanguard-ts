@@ -231,36 +231,36 @@ export class Player {
 
     if (this.shipId === 'nova') {
       if (lvl === 1) {
-        spawnBullet(px - 4, py - 2, -14, -360, 0.85, '#c084fc', '#ffffff', 'plasma', false, 3.0);
-        spawnBullet(px + 4, py - 2, 14, -360, 0.85, '#c084fc', '#ffffff', 'plasma', false, 3.0);
+        spawnBullet(px - 4, py - 2, -14, -360, 0.85, '#c084fc', '#ffffff', 'crystal', false, 3.0);
+        spawnBullet(px + 4, py - 2, 14, -360, 0.85, '#c084fc', '#ffffff', 'crystal', false, 3.0);
       } else if (lvl === 2) {
         spawnBullet(px, py - 4, 0, -400, 1.2, '#f472b6', '#ffffff', 'laser', false, 3.1);
-        spawnBullet(px - 8, py, -34, -350, 0.95, '#c084fc', '#f5d0fe', 'plasma', false, 2.8);
-        spawnBullet(px + 8, py, 34, -350, 0.95, '#c084fc', '#f5d0fe', 'plasma', false, 2.8);
+        spawnBullet(px - 8, py, -34, -350, 0.95, '#c084fc', '#f5d0fe', 'crystal', false, 2.8);
+        spawnBullet(px + 8, py, 34, -350, 0.95, '#c084fc', '#f5d0fe', 'crystal', false, 2.8);
       } else if (lvl === 3) {
         spawnBullet(px - 3, py - 4, 0, -420, 1.25, '#f472b6', '#ffffff', 'laser', false, 3.2);
         spawnBullet(px + 3, py - 4, 0, -420, 1.25, '#f472b6', '#ffffff', 'laser', false, 3.2);
-        spawnBullet(px - 10, py + 2, -52, -350, 1.0, '#c084fc', '#f5d0fe', 'plasma', false, 2.8);
-        spawnBullet(px + 10, py + 2, 52, -350, 1.0, '#c084fc', '#f5d0fe', 'plasma', false, 2.8);
+        spawnBullet(px - 10, py + 2, -52, -350, 1.0, '#c084fc', '#f5d0fe', 'crystal', false, 2.8);
+        spawnBullet(px + 10, py + 2, 52, -350, 1.0, '#c084fc', '#f5d0fe', 'crystal', false, 2.8);
       } else {
         spawnBullet(px - 4, py - 5, 0, -440, 1.35, '#f472b6', '#ffffff', 'laser', false, 3.3);
         spawnBullet(px + 4, py - 5, 0, -440, 1.35, '#f472b6', '#ffffff', 'laser', false, 3.3);
-        spawnBullet(px - 10, py + 1, -48, -370, 1.0, '#c084fc', '#ffffff', 'plasma', false, 2.9);
-        spawnBullet(px + 10, py + 1, 48, -370, 1.0, '#c084fc', '#ffffff', 'plasma', false, 2.9);
+        spawnBullet(px - 10, py + 1, -48, -370, 1.0, '#c084fc', '#ffffff', 'crystal', false, 2.9);
+        spawnBullet(px + 10, py + 1, 48, -370, 1.0, '#c084fc', '#ffffff', 'crystal', false, 2.9);
         spawnBullet(px - 14, py + 5, -86, -210, 1.35, '#e879f9', '#ffffff', 'missile', true, 3.4);
         spawnBullet(px + 14, py + 5, 86, -210, 1.35, '#e879f9', '#ffffff', 'missile', true, 3.4);
         if (overclock) {
-          spawnBullet(px, py - 8, 0, -460, 1.6, '#fde047', '#ffffff', 'laser', false, 3.5);
-          spawnBullet(px - 15, py - 1, -24, -410, 1.15, '#67e8f9', '#ffffff', 'laser', false, 2.8);
-          spawnBullet(px + 15, py - 1, 24, -410, 1.15, '#67e8f9', '#ffffff', 'laser', false, 2.8);
+          spawnBullet(px, py - 8, 0, -460, 1.6, '#fde047', '#ffffff', 'lance', false, 3.5);
+          spawnBullet(px - 15, py - 1, -24, -410, 1.15, '#67e8f9', '#ffffff', 'crystal', false, 2.8);
+          spawnBullet(px + 15, py - 1, 24, -410, 1.15, '#67e8f9', '#ffffff', 'crystal', false, 2.8);
         }
       }
       if (this.evoForm === 2) {
-        spawnBullet(px - 14, py, -18, -380, 0.6, '#f472b6', '#ffffff', 'plasma', false, 2.5);
-        spawnBullet(px + 14, py, 18, -380, 0.6, '#f472b6', '#ffffff', 'plasma', false, 2.5);
+        spawnBullet(px - 14, py, -18, -380, 0.6, '#f472b6', '#ffffff', 'crystal', false, 2.5);
+        spawnBullet(px + 14, py, 18, -380, 0.6, '#f472b6', '#ffffff', 'crystal', false, 2.5);
       } else if (this.evoForm >= 3) {
-        spawnBullet(px - 16, py - 2, -24, -415, 1.05, '#fde047', '#ffffff', 'laser', false, 2.9);
-        spawnBullet(px + 16, py - 2, 24, -415, 1.05, '#fde047', '#ffffff', 'laser', false, 2.9);
+        spawnBullet(px - 16, py - 2, -24, -415, 1.05, '#fde047', '#ffffff', 'crystal', false, 2.9);
+        spawnBullet(px + 16, py - 2, 24, -415, 1.05, '#fde047', '#ffffff', 'crystal', false, 2.9);
       }
       return true;
     }
@@ -289,8 +289,8 @@ export class Player {
         spawnBullet(px - 13, py, 0, -445, 0.6, '#67e8f9', '#ffffff', 'laser', false, 2.4);
         spawnBullet(px + 13, py, 0, -445, 0.6, '#67e8f9', '#ffffff', 'laser', false, 2.4);
       } else if (this.evoForm >= 3) {
-        spawnBullet(px - 15, py - 2, 0, -475, 1.15, '#c084fc', '#ffffff', 'laser', false, 2.8);
-        spawnBullet(px + 15, py - 2, 0, -475, 1.15, '#c084fc', '#ffffff', 'laser', false, 2.8);
+        spawnBullet(px - 15, py - 2, 0, -475, 1.15, '#c084fc', '#ffffff', 'lance', false, 2.8);
+        spawnBullet(px + 15, py - 2, 0, -475, 1.15, '#c084fc', '#ffffff', 'lance', false, 2.8);
       }
       return true;
     }
@@ -354,8 +354,8 @@ export class Player {
       spawnBullet(px - 13, py, -10, -385, 0.55, '#38bdf8', '#e0f2fe', 'laser', false, 2.5);
       spawnBullet(px + 13, py, 10, -385, 0.55, '#38bdf8', '#e0f2fe', 'laser', false, 2.5);
     } else if (this.evoForm >= 3) {
-      spawnBullet(px - 15, py - 2, -14, -425, 1.05, '#67e8f9', '#ffffff', 'laser', false, 2.9);
-      spawnBullet(px + 15, py - 2, 14, -425, 1.05, '#67e8f9', '#ffffff', 'laser', false, 2.9);
+      spawnBullet(px - 15, py - 2, -14, -425, 1.05, '#67e8f9', '#ffffff', 'lance', false, 2.9);
+      spawnBullet(px + 15, py - 2, 14, -425, 1.05, '#67e8f9', '#ffffff', 'lance', false, 2.9);
     }
     return true;
   }
