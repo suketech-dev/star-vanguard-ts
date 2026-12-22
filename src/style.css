@@ -1282,3 +1282,264 @@ button:focus-visible {
   background: var(--ink);
   vertical-align: middle;
 }
+
+/* =========================================================
+   v1.6.1 16-Bit Arcade Console HUD & Hangar Redesign
+   (Fixes 3-tab grid, sticky Hangar scroll, WCAG AA contrast,
+    CMB/OD clarity, and compact Footer Deck)
+   ========================================================= */
+
+/* Top HUD Cockpit Telemetry */
+.hud-top-bar {
+  background: linear-gradient(180deg, #121026 0%, #090818 100%);
+  border-bottom: 2px solid var(--edge);
+  box-shadow: 0 2px 0 #000000;
+}
+
+.hud-bars-row {
+  gap: 8px;
+  margin-top: 3px;
+}
+
+.cmb-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.35;
+}
+
+.cmb-wrap.active {
+  opacity: 1;
+}
+
+.cmb-label {
+  font-size: 6px;
+  color: var(--cyan);
+  text-shadow: 1px 1px 0 var(--ink);
+  letter-spacing: 0.3px;
+}
+
+.combo-track-bar {
+  width: 44px;
+  height: 7px;
+  background: var(--ink);
+  border: 2px solid var(--edge);
+  padding: 1px;
+}
+
+.cmb-wrap.active .combo-track-bar {
+  border-color: var(--cyan);
+}
+
+.hud-bars-row .od-track {
+  width: 50px;
+}
+
+.od-label {
+  font-size: 6px;
+}
+
+/* Compact Bottom Footer Arcade Deck */
+.hud-footer {
+  background: linear-gradient(180deg, #090818 0%, #121026 100%);
+  padding:
+    5px
+    max(8px, env(safe-area-inset-right))
+    max(6px, env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
+}
+
+.hud-bottom {
+  align-items: center;
+}
+
+.footer-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.mod-chips:empty {
+  display: none;
+}
+
+.weapon-dock {
+  background: var(--ink);
+  border: 2px solid var(--edge-hi);
+  box-shadow:
+    inset 1px 1px 0 #2d2950,
+    2px 2px 0 #000000;
+  padding: 5px 8px;
+}
+
+.bomb-btn {
+  min-width: 102px;
+  height: 46px;
+  background: linear-gradient(180deg, #b45309 0% 50%, #92400e 50% 100%);
+  border: 2px solid var(--gold);
+  box-shadow:
+    inset 2px 2px 0 #f59e0b,
+    inset -2px -2px 0 #451a03,
+    3px 3px 0 #000000;
+  color: #fef9c3;
+  font-size: 9px;
+  text-shadow: 1px 1px 0 #000000;
+}
+
+.bomb-count {
+  color: var(--gold);
+  font-size: 10px;
+}
+
+.bomb-btn:disabled {
+  background: #1a1730;
+  border-color: var(--edge);
+  color: #94a3b8;
+  box-shadow: 2px 2px 0 #000000;
+  opacity: 0.9;
+}
+
+/* Hangar Shop Console Redesign */
+.hangar-panel {
+  max-width: min(352px, calc(100% - 14px));
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 14px 12px 12px;
+}
+
+.hangar-panel .px-title-canvas {
+  flex-shrink: 0;
+}
+
+.hangar-panel .scrap-bank {
+  align-self: center;
+  flex-shrink: 0;
+  margin: 8px 0 10px;
+  padding: 6px 12px;
+  font-size: 9px;
+}
+
+.hangar-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+
+.hangar-tab {
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 7px;
+  letter-spacing: 0.2px;
+  color: #cbd5e1;
+  background: var(--ink);
+  border: 2px solid var(--edge);
+  box-shadow: inset 1px 1px 0 #2d2950, 2px 2px 0 #000000;
+}
+
+.hangar-tab.active {
+  background: var(--panel-hi);
+  color: var(--gold);
+  border-color: var(--gold);
+  box-shadow:
+    inset 0 -3px 0 var(--gold),
+    inset 1px 1px 0 #524b88,
+    2px 2px 0 #000000;
+}
+
+.hangar-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+  margin-bottom: 10px;
+  gap: 7px;
+}
+
+.hangar-panel > #btn-hangar-close {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.upg-row {
+  padding: 8px 9px;
+  gap: 8px;
+}
+
+.upg-desc {
+  font-size: 7px;
+  line-height: 1.5;
+  color: #cbd5e1;
+  margin-top: 3px;
+}
+
+.upg-buy {
+  min-width: 72px;
+  min-height: 44px;
+  padding: 0 6px;
+  font-size: 8px;
+}
+
+.upg-buy:disabled {
+  opacity: 0.92;
+  background: #131126;
+  border-color: #475569;
+  color: #94a3b8;
+  box-shadow: inset 1px 1px 0 #000000;
+}
+
+.mastery-btn {
+  min-height: 38px;
+  padding: 4px 9px;
+  font-size: 7px;
+}
+
+.mastery-btn:disabled {
+  opacity: 0.92;
+  background: #131126;
+  border-color: #475569;
+  color: #94a3b8;
+  box-shadow: none;
+}
+
+.mastery-btn.is-max:disabled {
+  opacity: 1;
+  background: #231942;
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: inset 1px 1px 0 #3f3a6e;
+}
+
+.gear-section-title {
+  font-size: 7px;
+  color: var(--cyan);
+  background: #121026;
+  padding: 5px 6px;
+  border-left: 3px solid var(--cyan);
+  border-bottom: 1px solid var(--edge);
+  margin-top: 2px;
+}
+
+.gear-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.gear-rank-badge {
+  display: inline-block;
+  margin-left: 0;
+  padding: 2px 5px;
+  font-size: 6px;
+  border: 1px solid #cbd5e1;
+  background: #121026;
+  white-space: nowrap;
+}

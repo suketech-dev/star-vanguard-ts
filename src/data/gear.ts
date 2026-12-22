@@ -7,8 +7,8 @@ export const MAX_GEAR_RANK = 4; // 0=locked, 1=C, 2=B, 3=A, 4=S
 export const GEAR_COSTS: readonly number[] = [80, 140, 240, 420] as const;
 export const GEAR_RANK_LABELS: readonly string[] = ['LOCKED', 'C', 'B', 'A', 'S'] as const;
 export const GEAR_RANK_COLORS: readonly string[] = [
-  '#64748b',
   '#cbd5e1',
+  '#e2e8f0',
   '#4ade80',
   '#67e8f9',
   '#fde047',

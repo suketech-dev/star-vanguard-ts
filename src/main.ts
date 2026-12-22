@@ -396,7 +396,8 @@ function bootstrap(): void {
         mBtn.type = 'button';
         mBtn.className = 'mastery-btn';
         if (mCost === null) {
-          mBtn.textContent = `SKIN: ${ship.skinName}`;
+          mBtn.textContent = `ACE SKIN: ${ship.skinName}`;
+          mBtn.classList.add('is-max');
           mBtn.disabled = true;
         } else {
           mBtn.textContent = `MASTERY +1 (${mCost})`;
@@ -476,7 +477,9 @@ function bootstrap(): void {
 
         const info = document.createElement('div');
         info.className = 'upg-info';
-        const name = document.createElement('div');
+        const headRow = document.createElement('div');
+        headRow.className = 'gear-head-row';
+        const name = document.createElement('span');
         name.className = 'upg-name';
         name.style.color = cfg.color;
         name.textContent = cfg.name;
@@ -485,12 +488,12 @@ function bootstrap(): void {
         rankTag.style.borderColor = getGearRankColor(rank);
         rankTag.style.color = getGearRankColor(rank);
         rankTag.textContent = rank > 0 ? `RANK ${getGearRankLabel(rank)}` : 'LOCKED';
-        name.append(' ', rankTag);
+        headRow.append(name, rankTag);
 
         const desc = document.createElement('div');
         desc.className = 'upg-desc';
         desc.textContent = cfg.desc;
-        info.append(name, desc);
+        info.append(headRow, desc);
 
         const eqBtn = document.createElement('button');
         eqBtn.type = 'button';
@@ -536,6 +539,7 @@ function bootstrap(): void {
           upBtn.className = 'mastery-btn';
           if (nextCost === null) {
             upBtn.textContent = 'RANK S MAX';
+            upBtn.classList.add('is-max');
             upBtn.disabled = true;
           } else {
             upBtn.textContent = `RANK ${getGearRankLabel(rank + 1)} (${nextCost})`;

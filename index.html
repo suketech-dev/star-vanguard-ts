@@ -17,7 +17,7 @@
   <body style="background:#070614;">
     <div id="app">
       <main id="stage">
-        <!-- App Loading / Boot Splash Screen (v1.6.0) -->
+        <!-- App Loading / Boot Splash Screen (v1.6.1) -->
         <div id="load-screen" class="load-screen" role="status" aria-live="polite" aria-label="Loading Star Vanguard">
           <div class="load-card">
             <img src="/icon-192.png" alt="Star Vanguard icon" class="load-icon" width="64" height="64" />
@@ -66,8 +66,11 @@
                 <span id="stat-combo" style="color:#67e8f9;">x1</span>
               </div>
               <div class="hud-bars-row">
-                <div id="combo-track" class="combo-track">
-                  <div id="combo-fill" class="combo-fill"></div>
+                <div id="combo-track" class="cmb-wrap">
+                  <span class="cmb-label">CMB</span>
+                  <div class="combo-track-bar">
+                    <div id="combo-fill" class="combo-fill"></div>
+                  </div>
                 </div>
                 <div id="od-wrap" class="od-wrap">
                   <span id="od-label" class="od-label">OD</span>
@@ -80,7 +83,7 @@
 
             <div class="hud-actions">
               <button id="btn-mute" type="button" class="px-btn" aria-label="Toggle sound" aria-pressed="false">
-                <svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges">
+                <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges">
                   <rect x="1" y="4" width="3" height="4" fill="#fde047" />
                   <rect x="4" y="3" width="2" height="6" fill="#fde047" />
                   <rect x="6" y="2" width="1" height="8" fill="#fde047" />
@@ -89,7 +92,7 @@
                 </svg>
               </button>
               <button id="btn-pause" type="button" class="px-btn" aria-label="Pause game" aria-pressed="false">
-                <svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges">
+                <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges">
                   <rect x="2" y="2" width="3" height="8" fill="#f8fafc" />
                   <rect x="7" y="2" width="3" height="8" fill="#f8fafc" />
                 </svg>
@@ -108,26 +111,28 @@
           </div>
         </div>
 
-        <!-- Bottom HUD Footer (Dedicated row - never overlaps player ship) -->
+        <!-- Bottom HUD Footer (Dedicated compact Arcade Deck - maximizes playfield) -->
         <footer id="hud-footer" class="hud-footer" aria-label="Weapon tier and EMP controls">
-          <div id="mod-chips" class="mod-chips"></div>
           <div class="hud-bottom">
-            <div class="weapon-dock">
-              <div class="orbs">
-                <span id="orb-1" class="orb on-1"></span>
-                <span id="orb-2" class="orb"></span>
-                <span id="orb-3" class="orb"></span>
-                <span id="orb-4" class="orb"></span>
+            <div class="footer-left">
+              <div id="mod-chips" class="mod-chips"></div>
+              <div class="weapon-dock">
+                <div class="orbs">
+                  <span id="orb-1" class="orb on-1"></span>
+                  <span id="orb-2" class="orb"></span>
+                  <span id="orb-3" class="orb"></span>
+                  <span id="orb-4" class="orb"></span>
+                </div>
+                <div id="tier-chip" class="tier-chip">T1 PULSE</div>
               </div>
-              <div id="tier-chip" class="tier-chip">T1 PULSE</div>
             </div>
             <button type="button" id="btn-bomb" class="bomb-btn">
-              <svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges">
+              <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 12 12" shape-rendering="crispEdges">
                 <rect x="4" y="1" width="4" height="2" fill="#f59e0b" />
                 <rect x="2" y="3" width="8" height="7" fill="#fde047" />
                 <rect x="4" y="5" width="4" height="3" fill="#0a0816" />
               </svg>
-              <span>EMP <b id="bomb-count">2</b></span>
+              <span>EMP <b id="bomb-count" class="bomb-count">2</b></span>
             </button>
           </div>
         </footer>
@@ -137,7 +142,7 @@
         <div id="overlay-menu" class="overlay show" role="dialog" aria-modal="true" aria-label="Main menu">
           <div class="panel">
             <canvas id="title-menu" class="px-title-canvas" aria-label="STAR VANGUARD"></canvas>
-            <div class="title-sub">16-BIT VERTICAL SHMUP<br /><span class="ver-badge">v1.6.0</span></div>
+            <div class="title-sub">16-BIT VERTICAL SHMUP<br /><span class="ver-badge">v1.6.1</span></div>
             <div class="stat-grid">
               <div class="stat-cell">
                 <div class="stat-k">HIGH SCORE</div>
