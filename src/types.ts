@@ -1,3 +1,4 @@
+import type { GearState } from './data/gear';
 import type { MissionEvaluation, RunRankResult } from './data/missions';
 import type { ModuleId, RunModulesState } from './data/modules';
 import type { ShipId, ShipMasteryState } from './data/ships';
@@ -66,6 +67,7 @@ export interface HudSnapshot {
   selectedShip: ShipId;
   unlockedShips: ShipId[];
   shipMastery: ShipMasteryState;
+  gear: GearState;
   grazeCount: number;
   combo: number;
   comboTimer: number;

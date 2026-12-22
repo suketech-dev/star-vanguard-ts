@@ -15,6 +15,14 @@ import {
   type ModuleId,
   type RunModulesState,
 } from '../data/modules';
+import {
+  getGearConfig,
+  getGearEffectBonus,
+  getGearUpgradeCost,
+  isValidCharmGearId,
+  isValidCoreGearId,
+  type GearId,
+} from '../data/gear';
 import { getMasteryCost, getShipConfig, getShipMasteryBonus, type ShipId } from '../data/ships';
 import { getScrapMultiplier, getUpgradeCost, type UpgradeKey } from '../data/upgrades';
 import { Boss } from '../entities/Boss';
@@ -106,7 +114,9 @@ export class GameEngine {
   private comboTimer = 0;
   private overdrive = 0;
   private overdriveTimer = 0;
+  private overdriveDuration = OVERDRIVE_DURATION;
   private feverTimer = 0;
+  private emergencyEmpLeft = 0;
   private modules: RunModulesState = createDefaultModules();
   private draftChoices: ModuleId[] = [];
   private naniteKills = 0;
@@ -193,9 +203,12 @@ export class GameEngine {
     this.grazeCount = 0;
     this.combo = 1;
     this.comboTimer = 0;
+    const gearFx = getGearEffectBonus(this.save.gear);
     this.overdrive = 0;
     this.overdriveTimer = 0;
+    this.overdriveDuration = OVERDRIVE_DURATION * gearFx.odDurationMult;
     this.feverTimer = 0;
+    this.emergencyEmpLeft = gearFx.emergencyEmpCharges;
     this.modules = createDefaultModules();
     this.draftChoices = [];
     this.naniteKills = 0;
@@ -218,7 +231,16 @@ export class GameEngine {
     this.accumulator = 0;
     this.pilotMoodTimer = 0;
 
-    this.player.reset(this.save.upgrades, this.save.selectedShip, this.save.shipMastery[this.save.selectedShip] ?? 0);
+    this.player.reset(
+      this.save.upgrades,
+      this.save.selectedShip,
+      this.save.shipMastery[this.save.selectedShip] ?? 0,
+      gearFx.hpDelta,
+      gearFx.dmgMult
+    );
+    if (gearFx.wave1Shield) {
+      this.player.shield = true;
+    }
     this.boss.reset();
     this.bg.reset();
     this.input.clearDrag();
@@ -346,6 +368,51 @@ export class GameEngine {
     return true;
   }
 
+  buyOrEquipGear(id: GearId): boolean {
+    const cfg = getGearConfig(id);
+    const rank = this.save.gear.ranks[id] ?? 0;
+    if (rank <= 0) {
+      const cost = getGearUpgradeCost(0);
+      if (cost === null || this.save.totalScrap < cost) return false;
+      this.audio.unlock();
+      this.save.totalScrap -= cost;
+      this.save.gear.ranks[id] = 1;
+      if (cfg.slot === 'core' && isValidCoreGearId(id)) this.save.gear.equippedCore = id;
+      if (cfg.slot === 'charm' && isValidCharmGearId(id)) this.save.gear.equippedCharm = id;
+      this.saveDirty = true;
+      this.flushSave();
+      this.audio.powerUp();
+      this.emitHud();
+      return true;
+    }
+    this.audio.unlock();
+    if (cfg.slot === 'core' && isValidCoreGearId(id)) {
+      this.save.gear.equippedCore = this.save.gear.equippedCore === id ? null : id;
+    } else if (cfg.slot === 'charm' && isValidCharmGearId(id)) {
+      this.save.gear.equippedCharm = this.save.gear.equippedCharm === id ? null : id;
+    }
+    this.saveDirty = true;
+    this.flushSave();
+    this.audio.draftSelect();
+    this.emitHud();
+    return true;
+  }
+
+  upgradeGear(id: GearId): boolean {
+    const rank = this.save.gear.ranks[id] ?? 0;
+    if (rank <= 0) return this.buyOrEquipGear(id);
+    const cost = getGearUpgradeCost(rank);
+    if (cost === null || this.save.totalScrap < cost) return false;
+    this.audio.unlock();
+    this.save.totalScrap -= cost;
+    this.save.gear.ranks[id] = rank + 1;
+    this.saveDirty = true;
+    this.flushSave();
+    this.audio.powerUp();
+    this.emitHud();
+    return true;
+  }
+
   selectDraftModule(id: ModuleId): void {
     if (this.mode !== 'DRAFT' || !this.draftChoices.includes(id)) return;
     this.audio.unlock();
@@ -381,8 +448,10 @@ export class GameEngine {
   }
 
   private activateOverdrive(): void {
+    const gearFx = getGearEffectBonus(this.save.gear);
+    this.overdriveDuration = OVERDRIVE_DURATION * gearFx.odDurationMult;
     this.overdrive = 100;
-    this.overdriveTimer = OVERDRIVE_DURATION;
+    this.overdriveTimer = this.overdriveDuration;
     this.overdriveTriggers += 1;
     this.audio.overdrive();
     this.vibrate([25, 20, 45]);
@@ -390,18 +459,40 @@ export class GameEngine {
     this.callbacks.onPilotMood('power');
     this.pilotMoodTimer = 1.2;
 
-    // Local defensive shockwave cancels nearby enemy bullets into golden rings
-    this.spawnRingParticle(this.player.x, this.player.y, '#fde047', 42);
+    const isNova = this.player.shipId === 'nova';
+    const clearRadius = isNova ? 110 + this.player.masteryLevel * 14 : 76;
+    const ringColor = isNova ? '#c084fc' : '#fde047';
+
+    // Local defensive shockwave cancels nearby enemy bullets into golden/crystal rings
+    this.spawnRingParticle(this.player.x, this.player.y, ringColor, isNova ? 64 : 42);
     for (const b of this.enemyBullets.items) {
       if (!b.active) continue;
       const dist = Math.hypot(b.x - this.player.x, b.y - this.player.y);
-      if (dist <= 76) {
-        this.spawnRingParticle(b.x, b.y, '#fde047', 6);
+      if (dist <= clearRadius) {
+        this.spawnRingParticle(b.x, b.y, ringColor, 6);
         b.active = false;
       }
     }
 
-    this.spawnFloatingText(this.player.x, this.player.y - 22, 'OVERDRIVE x2!', '#fde047');
+    // NOVA signature: crystal nova wave damages nearby enemies on Overdrive
+    if (isNova) {
+      const novaDmg = 6 + this.player.masteryLevel * 2;
+      for (let i = this.enemies.length - 1; i >= 0; i--) {
+        const e = this.enemies[i];
+        if (Math.hypot(e.x - this.player.x, e.y - this.player.y) <= clearRadius) {
+          e.hp -= novaDmg;
+          e.hitFlash = 0.14;
+          if (e.hp <= 0) this.destroyEnemy(i);
+        }
+      }
+    }
+
+    this.spawnFloatingText(
+      this.player.x,
+      this.player.y - 22,
+      isNova ? 'NOVA OVERDRIVE!' : 'OVERDRIVE x2!',
+      isNova ? '#e879f9' : '#fde047'
+    );
     this.emitHud();
   }
 
@@ -482,6 +573,11 @@ export class GameEngine {
     this.callbacks.onBanner(`WAVE ${script.waveNum}`, script.subtitle);
     if (script.isBoss) {
       this.audio.bossWarn();
+      const gearFx = getGearEffectBonus(this.save.gear);
+      if (gearFx.bossStartShield && !this.player.shield) {
+        this.player.shield = true;
+        this.spawnFloatingText(this.player.x, this.player.y - 18, 'AUTO-SHIELD!', '#38bdf8');
+      }
     }
   }
 
@@ -666,11 +762,13 @@ export class GameEngine {
         this.player.weaponLevel < 4 ? 'P' : this.player.hp < this.player.maxHp ? 'H' : 'B';
       this.spawnPowerUp(e.x, e.y, nextKind);
     } else if (e.kind === 'carrier') {
+      const dropBonus = getGearEffectBonus(this.save.gear).dropRateBonus;
       this.spawnScrap(e.x, e.y, 5);
-      if (Math.random() < 0.5) this.spawnPowerUp(e.x, e.y);
+      if (Math.random() < Math.min(0.95, 0.5 + dropBonus)) this.spawnPowerUp(e.x, e.y);
     } else if (heavy) {
+      const dropBonus = getGearEffectBonus(this.save.gear).dropRateBonus;
       this.spawnScrap(e.x, e.y, 3);
-      if (Math.random() < 0.38) this.spawnPowerUp(e.x, e.y);
+      if (Math.random() < Math.min(0.95, 0.38 + dropBonus)) this.spawnPowerUp(e.x, e.y);
     } else {
       this.spawnScrap(e.x, e.y, 1);
     }
@@ -746,7 +844,8 @@ export class GameEngine {
     this.bossDeathX = bx;
     this.bossDeathY = by;
     this.spawnExplosion(bx, by, true);
-    this.spawnScrap(bx, by, 8);
+    const bossScrap = Math.round(8 * getGearEffectBonus(this.save.gear).bossScrapMult);
+    this.spawnScrap(bx, by, bossScrap);
     this.spawnPowerUp(bx - 12, by, 'P');
     this.spawnPowerUp(bx + 12, by, 'H');
     this.audio.explosion(true);
@@ -780,6 +879,27 @@ export class GameEngine {
     this.callbacks.onPilotMood('hit');
     this.pilotMoodTimer = 0.85;
     this.spawnExplosion(this.player.x, this.player.y, false);
+
+    // EMERGENCY EMP charm: auto defensive pulse at 1 HP
+    if (this.player.hp === 1 && this.emergencyEmpLeft > 0) {
+      this.emergencyEmpLeft -= 1;
+      this.empFlash = 0.36;
+      this.bg.addShake(5, 0.25);
+      this.audio.bomb();
+      for (const b of this.enemyBullets.items) {
+        if (!b.active) continue;
+        this.spawnRingParticle(b.x, b.y, '#c084fc', 6);
+        b.active = false;
+      }
+      const autoDmg = calcEmpEnemyDamage(this.waveDirector.currentScript.hpScale, this.modules.emp_charge, false);
+      for (let i = this.enemies.length - 1; i >= 0; i--) {
+        const e = this.enemies[i];
+        e.hp -= autoDmg;
+        e.hitFlash = 0.14;
+        if (e.hp <= 0) this.destroyEnemy(i);
+      }
+      this.spawnFloatingText(this.player.x, this.player.y - 20, 'AUTO EMP!', '#c084fc');
+    }
 
     if (this.player.hp <= 0) {
       this.mode = 'GAMEOVER';
@@ -850,7 +970,7 @@ export class GameEngine {
     }
     if (this.overdriveTimer > 0) {
       this.overdriveTimer = Math.max(0, this.overdriveTimer - dt);
-      this.overdrive = (this.overdriveTimer / OVERDRIVE_DURATION) * 100;
+      this.overdrive = (this.overdriveTimer / Math.max(0.1, this.overdriveDuration)) * 100;
     }
     if (this.comboTimer > 0) {
       this.comboTimer -= dt;
@@ -1435,6 +1555,11 @@ export class GameEngine {
       selectedShip: this.save.selectedShip,
       unlockedShips: [...this.save.unlockedShips],
       shipMastery: { ...this.save.shipMastery },
+      gear: {
+        equippedCore: this.save.gear.equippedCore,
+        equippedCharm: this.save.gear.equippedCharm,
+        ranks: { ...this.save.gear.ranks },
+      },
       grazeCount: this.grazeCount,
       combo: this.combo,
       comboTimer: this.comboTimer,

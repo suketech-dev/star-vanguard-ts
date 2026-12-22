@@ -17,7 +17,7 @@
   <body style="background:#070614;">
     <div id="app">
       <main id="stage">
-        <!-- App Loading / Boot Splash Screen (v1.5.0) -->
+        <!-- App Loading / Boot Splash Screen (v1.6.0) -->
         <div id="load-screen" class="load-screen" role="status" aria-live="polite" aria-label="Loading Star Vanguard">
           <div class="load-card">
             <img src="/icon-192.png" alt="Star Vanguard icon" class="load-icon" width="64" height="64" />
@@ -137,7 +137,7 @@
         <div id="overlay-menu" class="overlay show" role="dialog" aria-modal="true" aria-label="Main menu">
           <div class="panel">
             <canvas id="title-menu" class="px-title-canvas" aria-label="STAR VANGUARD"></canvas>
-            <div class="title-sub">16-BIT VERTICAL SHMUP<br /><span class="ver-badge">v1.5.0</span></div>
+            <div class="title-sub">16-BIT VERTICAL SHMUP<br /><span class="ver-badge">v1.6.0</span></div>
             <div class="stat-grid">
               <div class="stat-cell">
                 <div class="stat-k">HIGH SCORE</div>
@@ -245,9 +245,11 @@
             <div class="hangar-tabs" role="tablist">
               <button type="button" id="tab-upgrades" class="hangar-tab active" role="tab" aria-selected="true">UPGRADES</button>
               <button type="button" id="tab-ships" class="hangar-tab" role="tab" aria-selected="false">SHIPS</button>
+              <button type="button" id="tab-gear" class="hangar-tab" role="tab" aria-selected="false">GEAR</button>
             </div>
             <div id="hangar-list" class="hangar-list"></div>
             <div id="ship-list" class="hangar-list hidden"></div>
+            <div id="gear-list" class="hangar-list hidden"></div>
             <button type="button" id="btn-hangar-close" class="cta-btn secondary">BACK</button>
           </div>
         </div>

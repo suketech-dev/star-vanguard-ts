@@ -1,4 +1,9 @@
 import {
+  createDefaultGearState,
+  normalizeGearState,
+  type GearState,
+} from '../data/gear';
+import {
   clampMasteryLevel,
   DEFAULT_SHIP_MASTERY,
   isValidShipId,
@@ -22,6 +27,7 @@ export interface SaveData {
   selectedShip: ShipId;
   unlockedShips: ShipId[];
   shipMastery: ShipMasteryState;
+  gear: GearState;
 }
 
 const DEFAULT_SAVE: SaveData = {
@@ -35,6 +41,7 @@ const DEFAULT_SAVE: SaveData = {
   selectedShip: 'vanguard',
   unlockedShips: ['vanguard'],
   shipMastery: { ...DEFAULT_SHIP_MASTERY },
+  gear: createDefaultGearState(),
 };
 
 export function clampTouchSensitivity(value: unknown): number {
@@ -59,6 +66,7 @@ function normalizeShipMastery(
     vanguard: clampMasteryLevel(raw?.vanguard),
     phantom: clampMasteryLevel(raw?.phantom),
     titan: clampMasteryLevel(raw?.titan),
+    nova: clampMasteryLevel(raw?.nova),
   };
 }
 
@@ -93,6 +101,7 @@ export class SaveManager {
           upgrades: { ...DEFAULT_UPGRADES },
           unlockedShips: ['vanguard'],
           shipMastery: { ...DEFAULT_SHIP_MASTERY },
+          gear: createDefaultGearState(),
         };
       }
       const parsed = JSON.parse(raw) as Partial<SaveData>;
@@ -119,6 +128,7 @@ export class SaveManager {
         selectedShip,
         unlockedShips,
         shipMastery: normalizeShipMastery(parsed.shipMastery),
+        gear: normalizeGearState(parsed.gear),
       };
     } catch {
       return {
@@ -126,6 +136,7 @@ export class SaveManager {
         upgrades: { ...DEFAULT_UPGRADES },
         unlockedShips: ['vanguard'],
         shipMastery: { ...DEFAULT_SHIP_MASTERY },
+        gear: createDefaultGearState(),
       };
     }
   }
@@ -147,6 +158,7 @@ export class SaveManager {
           selectedShip,
           unlockedShips,
           shipMastery: normalizeShipMastery(data.shipMastery),
+          gear: normalizeGearState(data.gear),
         })
       );
     } catch {

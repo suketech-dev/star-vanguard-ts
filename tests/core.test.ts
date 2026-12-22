@@ -10,6 +10,12 @@ import {
   rollDraftChoices,
 } from '../src/data/modules';
 import { getBossConfig } from '../src/data/bosses';
+import {
+  createDefaultGearState,
+  getGearEffectBonus,
+  getGearRankLabel,
+  getGearUpgradeCost,
+} from '../src/data/gear';
 import { getMasteryCost, getShipConfig, getShipMasteryBonus } from '../src/data/ships';
 import { getScrapMultiplier, getUpgradeCost } from '../src/data/upgrades';
 import { getWaveScript } from '../src/data/waves';
@@ -141,7 +147,8 @@ describe('SaveManager', () => {
       upgrades: { hull: 0, weapon: 0, magnet: 0, emp: 0, greed: 0 },
       selectedShip: 'vanguard',
       unlockedShips: ['vanguard'],
-      shipMastery: { vanguard: 0, phantom: 0, titan: 0 },
+      shipMastery: { vanguard: 0, phantom: 0, titan: 0, nova: 0 },
+      gear: createDefaultGearState(),
     });
   });
 
@@ -168,7 +175,19 @@ describe('SaveManager', () => {
       upgrades: { hull: 2, weapon: 9, magnet: -1, emp: 1, greed: 7 },
       selectedShip: 'phantom',
       unlockedShips: ['vanguard', 'phantom'],
-      shipMastery: { vanguard: 5, phantom: 9, titan: -2 },
+      shipMastery: { vanguard: 5, phantom: 9, titan: -2, nova: 2 },
+      gear: {
+        equippedCore: 'od_coil',
+        equippedCharm: 'bounty_tag',
+        ranks: {
+          glass_cannon: 0,
+          auto_shield: 0,
+          od_coil: 3,
+          lucky_magnet: 0,
+          bounty_tag: 4,
+          emergency_emp: 0,
+        },
+      },
     });
     expect(mgr.load()).toEqual({
       highScore: 12345,
@@ -180,7 +199,19 @@ describe('SaveManager', () => {
       upgrades: { hull: 2, weapon: 5, magnet: 0, emp: 1, greed: 5 },
       selectedShip: 'phantom',
       unlockedShips: ['vanguard', 'phantom'],
-      shipMastery: { vanguard: 5, phantom: 5, titan: 0 },
+      shipMastery: { vanguard: 5, phantom: 5, titan: 0, nova: 2 },
+      gear: {
+        equippedCore: 'od_coil',
+        equippedCharm: 'bounty_tag',
+        ranks: {
+          glass_cannon: 0,
+          auto_shield: 0,
+          od_coil: 3,
+          lucky_magnet: 0,
+          bounty_tag: 4,
+          emergency_emp: 0,
+        },
+      },
     });
   });
 });
@@ -439,8 +470,9 @@ describe('v1.4.0: Per-Ship Mastery & Zero-Loss Save Migration', () => {
     expect(loaded.highScore).toBe(9900);
     expect(loaded.totalScrap).toBe(165);
     expect(loaded.selectedShip).toBe('titan');
-    expect(loaded.shipMastery).toEqual({ vanguard: 0, phantom: 0, titan: 0 });
+    expect(loaded.shipMastery).toEqual({ vanguard: 0, phantom: 0, titan: 0, nova: 0 });
     expect(loaded.upgrades.greed).toBe(0);
+    expect(loaded.gear).toEqual(createDefaultGearState());
   });
 });
 
@@ -494,5 +526,50 @@ describe('v1.5.0: Module Synergies (EX), Overclock Upgrades & New Enemies', () =
     expect(carrier?.kind).toBe('carrier');
     expect(mbW3?.variant).toBe(0);
     expect(mbW8?.variant).toBe(1);
+  });
+});
+
+describe('v1.6.0: NOVA Endgame Ship, Pilot Gear & Loop 3+ Scaling', () => {
+  it('supports NOVA ship stats, Lv5 Starlight skin, and crystal burst weapon tiers', () => {
+    const cfg = getShipConfig('nova');
+    expect(cfg.cost).toBe(1200);
+    expect(cfg.skinName).toBe('STARLIGHT');
+
+    const bonus5 = getShipMasteryBonus('nova', 5);
+    expect(bonus5.skinUnlocked).toBe(true);
+    expect(bonus5.dmgBonus).toBeCloseTo(0.3);
+
+    const p = new Player();
+    const pool = new ObjectPool(24, createPlayerBullet);
+    p.reset({ hull: 0, weapon: 3, magnet: 0, emp: 0, greed: 0 }, 'nova', 5, -1, 1.35);
+    expect(p.maxHp).toBe(2); // 3 - 1 from Glass Cannon
+    expect(p.tryFire(pool)).toBe(true);
+    expect(pool.activeCount()).toBe(6); // NOVA T4 fires 6 projectiles
+  });
+
+  it('computes Pilot Gear Rank C-S costs and equipped Core + Charm bonuses', () => {
+    expect(getGearUpgradeCost(0)).toBe(80);
+    expect(getGearUpgradeCost(3)).toBe(420);
+    expect(getGearUpgradeCost(4)).toBeNull();
+    expect(getGearRankLabel(1)).toBe('C');
+    expect(getGearRankLabel(4)).toBe('S');
+
+    const gear = createDefaultGearState();
+    gear.ranks.glass_cannon = 4; // Rank S
+    gear.ranks.emergency_emp = 3; // Rank A
+    gear.equippedCore = 'glass_cannon';
+    gear.equippedCharm = 'emergency_emp';
+
+    const fx = getGearEffectBonus(gear);
+    expect(fx.dmgMult).toBeCloseTo(1.35);
+    expect(fx.hpDelta).toBe(-1);
+    expect(fx.emergencyEmpCharges).toBe(2);
+  });
+
+  it('applies progressive +15% Loop 3+ HP scaling on W11+', () => {
+    const w6 = getWaveScript(6); // loopTier = 1
+    const w11 = getWaveScript(11); // loopTier = 2
+    expect(w6.hpScale).toBeCloseTo(1.55);
+    expect(w11.hpScale).toBeCloseTo(2.25);
   });
 });

@@ -99,7 +99,7 @@ export function getWaveScript(waveNum: number): ScaledWaveScript {
     waveNum: safeWave,
     cycleWave,
     loopTier,
-    hpScale: 1 + loopTier * 0.55,
+    hpScale: 1 + loopTier * 0.55 + Math.max(0, loopTier - 1) * 0.15,
     speedScale: 1 + loopTier * 0.14,
   };
 }

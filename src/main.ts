@@ -1,4 +1,11 @@
 import './style.css';
+import {
+  GEAR_CONFIGS,
+  getGearRankColor,
+  getGearRankLabel,
+  getGearUpgradeCost,
+  MAX_GEAR_RANK,
+} from './data/gear';
 import { getActiveSynergies, getModuleConfig, MODULE_CONFIGS } from './data/modules';
 import { getMasteryCost, MAX_MASTERY_LEVEL, SHIP_CONFIGS, type ShipId } from './data/ships';
 import { getUpgradeCost, UPGRADE_CONFIGS } from './data/upgrades';
@@ -29,7 +36,28 @@ function drawPilotPortrait(
   p(0, 0, 24, 24, mood === 'hit' ? '#450a0a' : '#1b1833');
   p(0, 0, 24, 2, mood === 'hit' ? '#7f1d1d' : '#2d2950');
 
-  if (shipId === 'phantom') {
+  if (shipId === 'nova') {
+    // Android pilot: sleek silver-violet chassis + glowing pink pixel eyes
+    p(2, 18, 20, 6, '#0a0816');
+    p(3, 19, 18, 5, '#581c87');
+    p(5, 19, 14, 5, '#a855f7');
+    p(9, 20, 6, 4, '#f472b6');
+
+    p(4, 3, 16, 15, '#0a0816');
+    p(5, 4, 14, 13, '#cbd5e1');
+    p(6, 4, 12, 11, '#f8fafc');
+    p(6, 2, 12, 2, '#c084fc');
+    p(3, 8, 2, 5, '#c084fc');
+    p(19, 8, 2, 5, '#c084fc');
+
+    p(6, 9, 12, 5, '#0a0816');
+    const eyeCol = mood === 'hit' ? '#ef4444' : mood === 'power' ? '#fde047' : '#f472b6';
+    p(8, 10, 3, 2, eyeCol);
+    p(13, 10, 3, 2, eyeCol);
+    p(8, 10, 1, 1, '#ffffff');
+    p(13, 10, 1, 1, '#ffffff');
+    p(9, 15, 6, 1, '#a855f7');
+  } else if (shipId === 'phantom') {
     // Cyber stealth pilot: dark indigo helmet + sleek neon cyan visor
     p(2, 18, 20, 6, '#0a0816');
     p(3, 19, 18, 5, '#1e1b4b');
@@ -118,7 +146,19 @@ function drawShipPreview(canvas: HTMLCanvasElement, shipId: ShipId, skin = false
   if (skin) p(22, 2, 4, 4, '#fde047');
   const cx = 14;
   const cy = 14;
-  if (shipId === 'phantom') {
+  if (shipId === 'nova') {
+    p(cx - 4, cy + 8, 2, 4, '#c084fc');
+    p(cx + 2, cy + 8, 2, 4, '#c084fc');
+    p(cx - 10, cy - 1, 20, 6, '#581c87');
+    p(cx - 9, cy, 18, 4, '#a855f7');
+    p(cx - 6, cy + 1, 12, 2, '#0a0816');
+    p(cx - 11, cy - 4, 2, 5, '#f472b6');
+    p(cx + 9, cy - 4, 2, 5, '#f472b6');
+    p(cx - 3, cy - 9, 6, 17, '#581c87');
+    p(cx - 2, cy - 8, 4, 14, skin ? '#f8fafc' : '#c084fc');
+    p(cx - 1, cy - 10, 2, 4, '#f472b6');
+    p(cx - 1, cy - 2, 2, 3, '#ffffff');
+  } else if (shipId === 'phantom') {
     p(cx - 4, cy + 8, 2, 4, '#67e8f9');
     p(cx + 2, cy + 8, 2, 4, '#67e8f9');
     p(cx - 9, cy, 18, 4, '#312e81');
@@ -241,7 +281,9 @@ function bootstrap(): void {
   const hangarScrapEl = document.getElementById('hangar-scrap') as HTMLElement;
   const tabUpgradesBtn = document.getElementById('tab-upgrades') as HTMLButtonElement;
   const tabShipsBtn = document.getElementById('tab-ships') as HTMLButtonElement;
+  const tabGearBtn = document.getElementById('tab-gear') as HTMLButtonElement;
   const shipListEl = document.getElementById('ship-list') as HTMLElement;
+  const gearListEl = document.getElementById('gear-list') as HTMLElement;
   const hangarListEl = document.getElementById('hangar-list') as HTMLElement;
   let lastHud: HudSnapshot | null = null;
   let lastDraftKey = '';
@@ -249,7 +291,7 @@ function bootstrap(): void {
   let lastHangarKey = '';
   let lastPilotKey = '';
   let lastMissionKey = '';
-  let hangarTab: 'upgrades' | 'ships' = 'upgrades';
+  let hangarTab: 'upgrades' | 'ships' | 'gear' = 'upgrades';
   let hangarOpen = false;
 
   const menuHigh = document.getElementById('menu-high') as HTMLElement;
@@ -268,15 +310,19 @@ function bootstrap(): void {
   const pauseMissionsEl = document.getElementById('pause-missions') as HTMLElement;
 
   const renderHangar = (s: HudSnapshot) => {
-    const key = `${hangarTab}|${s.totalScrap}|${s.selectedShip}|${s.unlockedShips.join(',')}|${s.shipMastery.vanguard},${s.shipMastery.phantom},${s.shipMastery.titan}|${s.upgrades.hull},${s.upgrades.weapon},${s.upgrades.magnet},${s.upgrades.emp},${s.upgrades.greed}`;
+    const gearKey = `${s.gear.equippedCore ?? '-'},${s.gear.equippedCharm ?? '-'}|${GEAR_CONFIGS.map((g) => s.gear.ranks[g.id] ?? 0).join(',')}`;
+    const key = `${hangarTab}|${s.totalScrap}|${s.selectedShip}|${s.unlockedShips.join(',')}|${s.shipMastery.vanguard},${s.shipMastery.phantom},${s.shipMastery.titan},${s.shipMastery.nova}|${s.upgrades.hull},${s.upgrades.weapon},${s.upgrades.magnet},${s.upgrades.emp},${s.upgrades.greed}|${gearKey}`;
     if (key === lastHangarKey) return;
     lastHangarKey = key;
     tabUpgradesBtn.classList.toggle('active', hangarTab === 'upgrades');
     tabUpgradesBtn.setAttribute('aria-selected', String(hangarTab === 'upgrades'));
     tabShipsBtn.classList.toggle('active', hangarTab === 'ships');
     tabShipsBtn.setAttribute('aria-selected', String(hangarTab === 'ships'));
+    tabGearBtn.classList.toggle('active', hangarTab === 'gear');
+    tabGearBtn.setAttribute('aria-selected', String(hangarTab === 'gear'));
     hangarListEl.classList.toggle('hidden', hangarTab !== 'upgrades');
     shipListEl.classList.toggle('hidden', hangarTab !== 'ships');
+    gearListEl.classList.toggle('hidden', hangarTab !== 'gear');
 
     hangarScrapEl.textContent = String(s.totalScrap);
     shipListEl.innerHTML = '';
@@ -407,6 +453,103 @@ function bootstrap(): void {
 
       row.append(info, btn);
       hangarListEl.appendChild(row);
+    }
+
+    gearListEl.innerHTML = '';
+    for (const slot of ['core', 'charm'] as const) {
+      const heading = document.createElement('div');
+      heading.className = 'gear-section-title';
+      heading.textContent = slot === 'core' ? 'CORE SLOT (1 ACTIVE)' : 'CHARM SLOT (1 ACTIVE)';
+      gearListEl.appendChild(heading);
+
+      for (const cfg of GEAR_CONFIGS.filter((g) => g.slot === slot)) {
+        const rank = s.gear.ranks[cfg.id] ?? 0;
+        const equipped =
+          slot === 'core' ? s.gear.equippedCore === cfg.id : s.gear.equippedCharm === cfg.id;
+        const nextCost = getGearUpgradeCost(rank);
+
+        const row = document.createElement('div');
+        row.className = equipped ? 'upg-row ship-card ship-equipped' : 'upg-row ship-card';
+
+        const topRow = document.createElement('div');
+        topRow.className = 'ship-card-top';
+
+        const info = document.createElement('div');
+        info.className = 'upg-info';
+        const name = document.createElement('div');
+        name.className = 'upg-name';
+        name.style.color = cfg.color;
+        name.textContent = cfg.name;
+        const rankTag = document.createElement('span');
+        rankTag.className = 'gear-rank-badge';
+        rankTag.style.borderColor = getGearRankColor(rank);
+        rankTag.style.color = getGearRankColor(rank);
+        rankTag.textContent = rank > 0 ? `RANK ${getGearRankLabel(rank)}` : 'LOCKED';
+        name.append(' ', rankTag);
+
+        const desc = document.createElement('div');
+        desc.className = 'upg-desc';
+        desc.textContent = cfg.desc;
+        info.append(name, desc);
+
+        const eqBtn = document.createElement('button');
+        eqBtn.type = 'button';
+        eqBtn.className = 'upg-buy';
+        if (rank <= 0) {
+          eqBtn.textContent = `${nextCost} SCR`;
+          eqBtn.disabled = nextCost === null || s.totalScrap < nextCost;
+          eqBtn.addEventListener('click', () => {
+            engine.buyOrEquipGear(cfg.id);
+          });
+        } else if (equipped) {
+          eqBtn.textContent = 'EQUIPPED';
+          eqBtn.style.borderColor = '#fde047';
+          eqBtn.style.color = '#fde047';
+          eqBtn.addEventListener('click', () => {
+            engine.buyOrEquipGear(cfg.id);
+          });
+        } else {
+          eqBtn.textContent = 'EQUIP';
+          eqBtn.style.borderColor = '#4ade80';
+          eqBtn.style.color = '#4ade80';
+          eqBtn.addEventListener('click', () => {
+            engine.buyOrEquipGear(cfg.id);
+          });
+        }
+
+        topRow.append(info, eqBtn);
+        row.appendChild(topRow);
+
+        if (rank > 0) {
+          const mRow = document.createElement('div');
+          mRow.className = 'mastery-row';
+          const pips = document.createElement('div');
+          pips.className = 'upg-pips';
+          for (let i = 0; i < MAX_GEAR_RANK; i++) {
+            const pip = document.createElement('span');
+            pip.className = 'upg-pip';
+            if (i < rank) pip.style.background = getGearRankColor(rank);
+            pips.appendChild(pip);
+          }
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.className = 'mastery-btn';
+          if (nextCost === null) {
+            upBtn.textContent = 'RANK S MAX';
+            upBtn.disabled = true;
+          } else {
+            upBtn.textContent = `RANK ${getGearRankLabel(rank + 1)} (${nextCost})`;
+            upBtn.disabled = s.totalScrap < nextCost;
+            upBtn.addEventListener('click', () => {
+              engine.upgradeGear(cfg.id);
+            });
+          }
+          mRow.append(pips, upBtn);
+          row.appendChild(mRow);
+        }
+
+        gearListEl.appendChild(row);
+      }
     }
   };
 
@@ -637,6 +780,10 @@ function bootstrap(): void {
   });
   tabShipsBtn.addEventListener('click', () => {
     hangarTab = 'ships';
+    if (lastHud) renderHangar(lastHud);
+  });
+  tabGearBtn.addEventListener('click', () => {
+    hangarTab = 'gear';
     if (lastHud) renderHangar(lastHud);
   });
   document.getElementById('btn-resume')?.addEventListener('click', () => engine.togglePause());

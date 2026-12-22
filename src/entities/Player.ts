@@ -24,6 +24,7 @@ export class Player {
   public maxHp = 3;
   public weaponLevel = 1;
   public weaponUpgradeLevel = 0;
+  public gearDmgMult = 1.0;
   public shield = false;
   public bombs = 2;
   public invulnTimer = 0;
@@ -35,15 +36,22 @@ export class Player {
   public bankTilt = 0;
   private afterimages: Array<{ x: number; y: number }> = [];
 
-  reset(upgrades?: UpgradesState, shipId: ShipId = 'vanguard', masteryLevel = 0): void {
+  reset(
+    upgrades?: UpgradesState,
+    shipId: ShipId = 'vanguard',
+    masteryLevel = 0,
+    gearHpDelta = 0,
+    gearDmgMult = 1.0
+  ): void {
     const ship = getShipConfig(shipId);
     this.shipId = ship.id;
     this.masteryLevel = Math.max(0, Math.min(5, Math.floor(masteryLevel)));
     this.hitboxR = ship.hitboxR;
     this.x = LOGICAL_W / 2;
     this.y = LOGICAL_H - 68;
-    this.maxHp = 3 + (upgrades?.hull ?? 0) + ship.hpBonus;
+    this.maxHp = Math.max(1, 3 + (upgrades?.hull ?? 0) + ship.hpBonus + gearHpDelta);
     this.hp = this.maxHp;
+    this.gearDmgMult = Math.max(0.5, gearDmgMult);
     this.weaponUpgradeLevel = Math.max(0, Math.floor(upgrades?.weapon ?? 0));
     this.weaponLevel = Math.min(4, 1 + this.weaponUpgradeLevel);
     this.shield = false;
@@ -105,6 +113,7 @@ export class Player {
       overclock ? 0.095 : lvl >= 4 ? 0.11 : lvl === 3 ? 0.125 : lvl === 2 ? 0.135 : 0.15;
     if (this.shipId === 'phantom') baseCooldown *= 0.92;
     else if (this.shipId === 'titan') baseCooldown *= 1.12;
+    else if (this.shipId === 'nova') baseCooldown *= 0.96;
     baseCooldown *= mastery.rofMult;
     if (overdrive) baseCooldown *= 0.74;
     this.fireCooldown = baseCooldown;
@@ -131,7 +140,7 @@ export class Player {
       b.y = y;
       b.vx = vx;
       b.vy = vy;
-      b.dmg = dmg + dmgBonus;
+      b.dmg = (dmg + dmgBonus) * this.gearDmgMult;
       b.color = overdrive ? '#fde047' : color;
       b.core = overdrive ? '#ffffff' : core;
       b.kind = kind;
@@ -143,6 +152,35 @@ export class Player {
 
     const px = this.x;
     const py = this.y - 10;
+
+    if (this.shipId === 'nova') {
+      if (lvl === 1) {
+        spawnBullet(px - 4, py - 2, -14, -360, 1.05, '#c084fc', '#ffffff', 'plasma', false, 3.0);
+        spawnBullet(px + 4, py - 2, 14, -360, 1.05, '#c084fc', '#ffffff', 'plasma', false, 3.0);
+      } else if (lvl === 2) {
+        spawnBullet(px, py - 4, 0, -400, 1.3, '#f472b6', '#ffffff', 'laser', false, 3.1);
+        spawnBullet(px - 8, py, -34, -350, 0.95, '#c084fc', '#f5d0fe', 'plasma', false, 2.8);
+        spawnBullet(px + 8, py, 34, -350, 0.95, '#c084fc', '#f5d0fe', 'plasma', false, 2.8);
+      } else if (lvl === 3) {
+        spawnBullet(px - 3, py - 4, 0, -420, 1.35, '#f472b6', '#ffffff', 'laser', false, 3.2);
+        spawnBullet(px + 3, py - 4, 0, -420, 1.35, '#f472b6', '#ffffff', 'laser', false, 3.2);
+        spawnBullet(px - 10, py + 2, -52, -350, 1.0, '#c084fc', '#f5d0fe', 'plasma', false, 2.8);
+        spawnBullet(px + 10, py + 2, 52, -350, 1.0, '#c084fc', '#f5d0fe', 'plasma', false, 2.8);
+      } else {
+        spawnBullet(px - 4, py - 5, 0, -440, 1.45, '#f472b6', '#ffffff', 'laser', false, 3.3);
+        spawnBullet(px + 4, py - 5, 0, -440, 1.45, '#f472b6', '#ffffff', 'laser', false, 3.3);
+        spawnBullet(px - 10, py + 1, -48, -370, 1.1, '#c084fc', '#ffffff', 'plasma', false, 2.9);
+        spawnBullet(px + 10, py + 1, 48, -370, 1.1, '#c084fc', '#ffffff', 'plasma', false, 2.9);
+        spawnBullet(px - 14, py + 5, -86, -210, 1.55, '#e879f9', '#ffffff', 'missile', true, 3.4);
+        spawnBullet(px + 14, py + 5, 86, -210, 1.55, '#e879f9', '#ffffff', 'missile', true, 3.4);
+        if (overclock) {
+          spawnBullet(px, py - 8, 0, -460, 1.8, '#fde047', '#ffffff', 'laser', false, 3.5);
+          spawnBullet(px - 15, py - 1, -24, -410, 1.25, '#67e8f9', '#ffffff', 'laser', false, 2.8);
+          spawnBullet(px + 15, py - 1, 24, -410, 1.25, '#67e8f9', '#ffffff', 'laser', false, 2.8);
+        }
+      }
+      return true;
+    }
 
     if (this.shipId === 'phantom') {
       if (lvl === 1) {
@@ -303,7 +341,42 @@ export class Player {
       }
     }
 
-    if (this.shipId === 'phantom') {
+    if (this.shipId === 'nova') {
+      const ringDark = skin ? '#7e22ce' : '#581c87';
+      const ringMid = skin ? '#e879f9' : '#a855f7';
+      const bodyMid = skin ? '#f8fafc' : '#c084fc';
+      const accent = skin ? '#fde047' : '#f472b6';
+
+      // Twin prismatic plasma thrusters
+      BackgroundFX.pRect(ctx, px - 5, py + 9, 3, flicker ? 7 : 4, '#c084fc');
+      BackgroundFX.pRect(ctx, px + 2, py + 9, 3, flicker ? 7 : 4, '#c084fc');
+      BackgroundFX.pRect(ctx, px - 4, py + 9, 1, flicker ? 4 : 2, '#ffffff');
+      BackgroundFX.pRect(ctx, px + 3, py + 9, 1, flicker ? 4 : 2, '#ffffff');
+
+      // Crystal ring wing halo
+      BackgroundFX.pRect(ctx, px - 13 + tilt, py - 2, 26, 8, '#0a0816');
+      BackgroundFX.pRect(ctx, px - 12 + tilt, py - 1, 24, 6, ringDark);
+      BackgroundFX.pRect(ctx, px - 11 + tilt, py, 22, 4, ringMid);
+      BackgroundFX.pRect(ctx, px - 8 + tilt, py + 1, 16, 2, '#0a0816');
+
+      // Orbiting crystal tips
+      const bob = Math.floor(Math.sin(time * 10) * 1.5);
+      BackgroundFX.pRect(ctx, px - 14 + tilt, py - 5 + bob, 4, 6, '#0a0816');
+      BackgroundFX.pRect(ctx, px - 13 + tilt, py - 4 + bob, 2, 4, overclock ? '#fde047' : accent);
+      BackgroundFX.pRect(ctx, px + 10 + tilt, py - 5 - bob, 4, 6, '#0a0816');
+      BackgroundFX.pRect(ctx, px + 11 + tilt, py - 4 - bob, 2, 4, overclock ? '#fde047' : accent);
+
+      // Sleek crystalline fuselage
+      BackgroundFX.pRect(ctx, px - 4, py - 12, 8, 22, '#0a0816');
+      BackgroundFX.pRect(ctx, px - 3, py - 11, 6, 20, ringDark);
+      BackgroundFX.pRect(ctx, px - 2, py - 10, 4, 17, bodyMid);
+      BackgroundFX.pRect(ctx, px - 1, py - 13, 2, 4, accent);
+
+      // Starlight core visor
+      BackgroundFX.pRect(ctx, px - 2, py - 4, 4, 6, '#0a0816');
+      BackgroundFX.pRect(ctx, px - 1, py - 3, 2, 4, accent);
+      BackgroundFX.pRect(ctx, px - 1, py - 2, 2, 2, '#ffffff');
+    } else if (this.shipId === 'phantom') {
       const wingDark = skin ? '#0e7490' : '#312e81';
       const wingMid = skin ? '#67e8f9' : '#6366f1';
       const bodyDark = skin ? '#164e63' : '#1e1b4b';
