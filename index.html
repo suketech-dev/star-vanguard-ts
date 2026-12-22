@@ -19,9 +19,9 @@
       <main id="stage">
         <canvas id="game" aria-label="Star Vanguard 16-bit arcade shooter"></canvas>
 
-        <!-- HUD -->
+        <!-- HUD (v1.2.1 Mobile Full-Bleed Layout) -->
         <div id="hud">
-          <div>
+          <div class="hud-top-bar">
             <div class="hud-top">
               <div class="pilot-box">
                 <div class="portrait-frame">
@@ -33,15 +33,9 @@
               </div>
 
               <div class="score-box">
-                <div class="orbs">
-                  <span id="orb-1" class="orb on-1"></span>
-                  <span id="orb-2" class="orb"></span>
-                  <span id="orb-3" class="orb"></span>
-                  <span id="orb-4" class="orb"></span>
-                </div>
                 <div id="score-val" class="score-val">000000</div>
                 <div class="mini-stats">
-                  <span id="stat-wave">W1</span>
+                  <span id="stat-wave" class="wave-tag">W1</span>
                   <span>
                     <svg width="8" height="8" viewBox="0 0 8 8" shape-rendering="crispEdges">
                       <rect x="2" y="1" width="4" height="4" fill="#e2e8f0" />
@@ -75,12 +69,6 @@
               </div>
 
               <div class="hud-actions">
-                <button id="btn-pause" class="px-btn" aria-label="Pause">
-                  <svg width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges">
-                    <rect x="2" y="2" width="3" height="8" fill="#f8fafc" />
-                    <rect x="7" y="2" width="3" height="8" fill="#f8fafc" />
-                  </svg>
-                </button>
                 <button id="btn-mute" class="px-btn" aria-label="Mute">
                   <svg width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges">
                     <rect x="1" y="4" width="3" height="4" fill="#fde047" />
@@ -90,6 +78,12 @@
                     <rect x="11" y="2" width="1" height="8" fill="#67e8f9" />
                   </svg>
                 </button>
+                <button id="btn-pause" class="px-btn" aria-label="Pause">
+                  <svg width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges">
+                    <rect x="2" y="2" width="3" height="8" fill="#f8fafc" />
+                    <rect x="7" y="2" width="3" height="8" fill="#f8fafc" />
+                  </svg>
+                </button>
               </div>
             </div>
           </div>
@@ -97,7 +91,15 @@
           <div class="hud-footer">
             <div id="mod-chips" class="mod-chips"></div>
             <div class="hud-bottom">
-              <div id="tier-chip" class="tier-chip">T1 PULSE</div>
+              <div class="weapon-dock">
+                <div class="orbs">
+                  <span id="orb-1" class="orb on-1"></span>
+                  <span id="orb-2" class="orb"></span>
+                  <span id="orb-3" class="orb"></span>
+                  <span id="orb-4" class="orb"></span>
+                </div>
+                <div id="tier-chip" class="tier-chip">T1 PULSE</div>
+              </div>
               <button id="btn-bomb" class="bomb-btn">
                 <svg width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges">
                   <rect x="4" y="1" width="4" height="2" fill="#f59e0b" />
@@ -121,7 +123,7 @@
         <div id="overlay-menu" class="overlay show">
           <div class="panel">
             <canvas id="title-menu" class="px-title-canvas" aria-label="STAR VANGUARD"></canvas>
-            <div class="title-sub">16-BIT VERTICAL SHMUP <span class="ver-badge">v1.1.0</span></div>
+            <div class="title-sub">16-BIT VERTICAL SHMUP<br /><span class="ver-badge">v1.2.1</span></div>
             <div class="stat-grid">
               <div class="stat-cell">
                 <div class="stat-k">HIGH SCORE</div>
