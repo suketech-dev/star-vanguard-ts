@@ -18,8 +18,8 @@ export interface BossBlueprint {
 export const BOSS_BLUEPRINTS: readonly BossBlueprint[] = [
   {
     archetype: 'dreadnought',
-    name: 'IRON DREADNOUGHT',
-    subtitle: 'IRON DREADNOUGHT',
+    name: 'ABYSSAL KRAKEN',
+    subtitle: 'ABYSSAL KRAKEN',
     baseHp: 250,
     laserWidth: 18,
     armorDark: '#1e293b',
@@ -32,8 +32,8 @@ export const BOSS_BLUEPRINTS: readonly BossBlueprint[] = [
   },
   {
     archetype: 'seraph',
-    name: 'SOLAR SERAPH',
-    subtitle: 'SOLAR SERAPH',
+    name: 'SOLAR PHOENIX',
+    subtitle: 'SOLAR PHOENIX',
     baseHp: 290,
     laserWidth: 12,
     armorDark: '#7c2d12',
@@ -60,8 +60,8 @@ export const BOSS_BLUEPRINTS: readonly BossBlueprint[] = [
   },
   {
     archetype: 'omega_core',
-    name: 'OMEGA CORE',
-    subtitle: 'OMEGA CORE',
+    name: 'ELDRITCH OVERLORD',
+    subtitle: 'ELDRITCH OVERLORD',
     baseHp: 360,
     laserWidth: 16,
     armorDark: '#0f172a',

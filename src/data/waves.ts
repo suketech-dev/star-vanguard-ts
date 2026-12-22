@@ -25,7 +25,7 @@ export interface ScaledWaveScript extends WaveBlueprint {
 
 export const WAVE_BLUEPRINTS: Readonly<Record<number, WaveBlueprint>> = {
   1: {
-    subtitle: 'SPIDER DRONES',
+    subtitle: 'VOID ARACHNIDS',
     events: [
       { t: 0.5, type: 'spider', count: 4, interval: 0.55, pattern: 'lineLeft' },
       { t: 3.4, type: 'spider', count: 4, interval: 0.55, pattern: 'lineRight' },
@@ -35,7 +35,7 @@ export const WAVE_BLUEPRINTS: Readonly<Record<number, WaveBlueprint>> = {
     ],
   },
   2: {
-    subtitle: 'CHASER AMBUSH',
+    subtitle: 'CRIMSON IMP SWARM',
     events: [
       { t: 0.5, type: 'spider', count: 5, interval: 0.48, pattern: 'dualSine' },
       { t: 3.0, type: 'chaser', count: 3, interval: 0.85, pattern: 'aimed' },
@@ -46,7 +46,7 @@ export const WAVE_BLUEPRINTS: Readonly<Record<number, WaveBlueprint>> = {
     ],
   },
   3: {
-    subtitle: 'GUNSHIP BLOCKADE',
+    subtitle: 'WYVERN AMBUSH',
     events: [
       { t: 0.6, type: 'turret', count: 2, interval: 0.8, pattern: 'flanks' },
       { t: 3.0, type: 'spider', count: 6, interval: 0.35, pattern: 'vForm' },
@@ -57,7 +57,7 @@ export const WAVE_BLUEPRINTS: Readonly<Record<number, WaveBlueprint>> = {
     ],
   },
   4: {
-    subtitle: 'ASSAULT STORM',
+    subtitle: 'BEETLE HORDE',
     events: [
       { t: 0.5, type: 'meteor', count: 4, interval: 0.5, pattern: 'randomX' },
       { t: 2.2, type: 'shielder', count: 2, interval: 1.1, pattern: 'flanks' },
@@ -69,7 +69,7 @@ export const WAVE_BLUEPRINTS: Readonly<Record<number, WaveBlueprint>> = {
     ],
   },
   5: {
-    subtitle: 'IRON DREADNOUGHT',
+    subtitle: 'ABYSSAL KRAKEN',
     isBoss: true,
     events: [{ t: 1.3, type: 'boss', count: 1, interval: 0, pattern: 'boss' }],
   },

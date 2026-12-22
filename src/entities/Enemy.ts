@@ -601,6 +601,7 @@ export function renderEnemy(ctx: CanvasRenderingContext2D, e: Enemy): void {
   const y = Math.floor(e.y);
   const flash = e.hitFlash > 0;
   const pulse = Math.floor(e.age * 10) % 2 === 0;
+  const flap = Math.floor(Math.sin(e.age * 9) * 2);
 
   BackgroundFX.drawPixelShadow(ctx, x + 2, y + e.r + 3, e.r, 4);
 
@@ -609,256 +610,265 @@ export function renderEnemy(ctx: CanvasRenderingContext2D, e: Enemy): void {
   }
 
   if (e.kind === 'miniboss' && e.variant === 1) {
-    // W8+ 16-bit Twin-Core Interceptor Mini-Boss (Indigo/Violet/Cyan)
+    // W8+ MINI-BOSS: 16-bit Twin-Headed Void Fiend (Indigo/Violet/Cyan)
     const dark = flash ? '#cbd5e1' : '#1e1b4b';
-    const base = flash ? '#f8fafc' : '#4338ca';
+    const base = flash ? '#f8fafc' : '#4c1d95';
     const mid = flash ? '#ffffff' : '#7c3aed';
     const cyan = flash ? '#ffffff' : '#67e8f9';
 
-    // Twin central thrusters
-    BackgroundFX.pRect(ctx, x - 7, y - 16 - (pulse ? 3 : 1), 4, pulse ? 6 : 4, '#0284c7');
-    BackgroundFX.pRect(ctx, x + 3, y - 16 - (pulse ? 3 : 1), 4, pulse ? 6 : 4, '#0284c7');
-    BackgroundFX.pRect(ctx, x - 6, y - 15, 2, 3, '#67e8f9');
-    BackgroundFX.pRect(ctx, x + 4, y - 15, 2, 3, '#67e8f9');
+    // Flapping demonic bat wings
+    BackgroundFX.pRect(ctx, x - 23, y - 6 + flap, 14, 10, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 22, y - 5 + flap, 12, 8, dark);
+    BackgroundFX.pRect(ctx, x - 20, y - 4 + flap, 10, 4, mid);
+    BackgroundFX.pRect(ctx, x - 22, y + 3 + flap, 3, 4, cyan);
+    BackgroundFX.pRect(ctx, x + 9, y - 6 + flap, 14, 10, '#0a0816');
+    BackgroundFX.pRect(ctx, x + 10, y - 5 + flap, 12, 8, dark);
+    BackgroundFX.pRect(ctx, x + 10, y - 4 + flap, 10, 4, mid);
+    BackgroundFX.pRect(ctx, x + 19, y + 3 + flap, 3, 4, cyan);
 
-    // Swept-forward twin-blade interceptor wings
-    BackgroundFX.pRect(ctx, x - 22, y - 3, 44, 10, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 21, y - 2, 42, 8, dark);
-    BackgroundFX.pRect(ctx, x - 19, y - 1, 38, 5, base);
-    BackgroundFX.pRect(ctx, x - 22, y + 3, 7, 11, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 21, y + 4, 5, 9, mid);
-    BackgroundFX.pRect(ctx, x - 20, y + 10, 3, 3, cyan);
-    BackgroundFX.pRect(ctx, x + 15, y + 3, 7, 11, '#0a0816');
-    BackgroundFX.pRect(ctx, x + 16, y + 4, 5, 9, mid);
-    BackgroundFX.pRect(ctx, x + 17, y + 10, 3, 3, cyan);
+    // Armored beast torso & spine
+    BackgroundFX.pRect(ctx, x - 11, y - 12, 22, 20, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 10, y - 11, 20, 18, dark);
+    BackgroundFX.pRect(ctx, x - 8, y - 9, 16, 14, base);
+    BackgroundFX.pRect(ctx, x - 4, y - 13, 8, 4, mid);
 
-    // Twin-Core fuselage
-    BackgroundFX.pRect(ctx, x - 13, y - 12, 26, 22, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 12, y - 11, 24, 20, dark);
-    BackgroundFX.pRect(ctx, x - 10, y - 9, 20, 16, base);
-    BackgroundFX.pRect(ctx, x - 8, y - 8, 16, 4, mid);
-
-    // Dual glowing plasma cores
-    BackgroundFX.drawPixelFilledCircle(ctx, x - 6, y + 1, 4, '#0a0816');
-    BackgroundFX.drawPixelFilledCircle(ctx, x - 6, y + 1, 2, pulse ? '#ffffff' : cyan);
-    BackgroundFX.drawPixelFilledCircle(ctx, x + 6, y + 1, 4, '#0a0816');
-    BackgroundFX.drawPixelFilledCircle(ctx, x + 6, y + 1, 2, pulse ? '#ffffff' : cyan);
+    // Twin horned fiend heads
+    for (const hx of [-7, 7]) {
+      BackgroundFX.pRect(ctx, x + hx - 6, y - 1, 12, 13, '#0a0816');
+      BackgroundFX.pRect(ctx, x + hx - 5, y, 10, 11, base);
+      BackgroundFX.pRect(ctx, x + hx - 4, y + 1, 8, 6, mid);
+      // Curved horns
+      BackgroundFX.pRect(ctx, x + hx - 5, y - 4, 2, 4, '#e2e8f0');
+      BackgroundFX.pRect(ctx, x + hx + 3, y - 4, 2, 4, '#e2e8f0');
+      // Glowing cyan eyes
+      BackgroundFX.pRect(ctx, x + hx - 3, y + 4, 2, 2, pulse ? '#ffffff' : cyan);
+      BackgroundFX.pRect(ctx, x + hx + 1, y + 4, 2, 2, pulse ? '#ffffff' : cyan);
+      // White fangs
+      BackgroundFX.pRect(ctx, x + hx - 3, y + 9, 2, 3, '#ffffff');
+      BackgroundFX.pRect(ctx, x + hx + 1, y + 9, 2, 3, '#ffffff');
+    }
 
     drawMiniHpBar(ctx, x, y - 22, 36, e.hp, e.maxHp, '#67e8f9', true);
     return;
   }
 
   if (e.kind === 'miniboss') {
-    // W3 16-bit Heavy Crimson/Gold Interceptor Gunship Mini-Boss
+    // W3 MINI-BOSS: 16-bit Crimson Wyvern (Dragon Kaiju)
     const dark = flash ? '#cbd5e1' : '#450a0a';
     const base = flash ? '#f8fafc' : '#991b1b';
     const mid = flash ? '#ffffff' : '#dc2626';
     const gold = flash ? '#ffffff' : '#f59e0b';
 
-    // Twin rear thrusters
-    BackgroundFX.pRect(ctx, x - 9, y - 16 - (pulse ? 3 : 1), 4, pulse ? 6 : 4, '#ea580c');
-    BackgroundFX.pRect(ctx, x + 5, y - 16 - (pulse ? 3 : 1), 4, pulse ? 6 : 4, '#ea580c');
-    BackgroundFX.pRect(ctx, x - 8, y - 15, 2, 3, '#fde047');
-    BackgroundFX.pRect(ctx, x + 6, y - 15, 2, 3, '#fde047');
+    // Spiked dragon tail waving above
+    const tailWag = pulse ? 2 : -2;
+    BackgroundFX.pRect(ctx, x - 3 + tailWag, y - 20, 6, 9, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 2 + tailWag, y - 19, 4, 7, base);
+    BackgroundFX.pRect(ctx, x - 1 + tailWag, y - 21, 2, 3, gold);
 
-    // Broad armored wings + twin flanking plasma pods
-    BackgroundFX.pRect(ctx, x - 21, y - 5, 42, 12, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 20, y - 4, 40, 10, dark);
-    BackgroundFX.pRect(ctx, x - 18, y - 3, 36, 7, base);
-    BackgroundFX.pRect(ctx, x - 16, y - 3, 32, 2, mid);
+    // Wide flapping crimson dragon wings
+    BackgroundFX.pRect(ctx, x - 23, y - 7 + flap, 16, 14, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 22, y - 6 + flap, 14, 12, dark);
+    BackgroundFX.pRect(ctx, x - 20, y - 4 + flap, 12, 8, base);
+    BackgroundFX.pRect(ctx, x - 19, y - 5 + flap, 10, 2, mid);
+    BackgroundFX.pRect(ctx, x - 22, y + 5 + flap, 3, 4, gold);
 
-    // Wing weapon pods
-    BackgroundFX.pRect(ctx, x - 18, y + 4, 6, 9, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 17, y + 5, 4, 7, gold);
-    BackgroundFX.pRect(ctx, x + 12, y + 4, 6, 9, '#0a0816');
-    BackgroundFX.pRect(ctx, x + 13, y + 5, 4, 7, gold);
+    BackgroundFX.pRect(ctx, x + 7, y - 7 + flap, 16, 14, '#0a0816');
+    BackgroundFX.pRect(ctx, x + 8, y - 6 + flap, 14, 12, dark);
+    BackgroundFX.pRect(ctx, x + 8, y - 4 + flap, 12, 8, base);
+    BackgroundFX.pRect(ctx, x + 9, y - 5 + flap, 10, 2, mid);
+    BackgroundFX.pRect(ctx, x + 19, y + 5 + flap, 3, 4, gold);
 
-    // Central armored gunship fuselage
-    BackgroundFX.pRect(ctx, x - 10, y - 13, 20, 26, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 9, y - 12, 18, 24, dark);
-    BackgroundFX.pRect(ctx, x - 8, y - 10, 16, 20, base);
-    BackgroundFX.pRect(ctx, x - 6, y - 9, 12, 16, mid);
-    BackgroundFX.pRect(ctx, x - 5, y - 10, 10, 3, gold);
+    // Armored dragon torso & horned head
+    BackgroundFX.pRect(ctx, x - 10, y - 12, 20, 24, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 9, y - 11, 18, 22, dark);
+    BackgroundFX.pRect(ctx, x - 7, y - 9, 14, 18, base);
+    BackgroundFX.pRect(ctx, x - 5, y - 7, 10, 12, mid);
+    // Golden crown horns
+    BackgroundFX.pRect(ctx, x - 9, y - 14, 3, 6, gold);
+    BackgroundFX.pRect(ctx, x + 6, y - 14, 3, 6, gold);
+    // Fierce yellow dragon eyes
+    BackgroundFX.pRect(ctx, x - 5, y + 2, 3, 2, '#fde047');
+    BackgroundFX.pRect(ctx, x + 2, y + 2, 3, 2, '#fde047');
+    // Fiery jaw & fangs
+    BackgroundFX.pRect(ctx, x - 5, y + 8, 10, 5, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 3, y + 9, 6, 3, pulse ? '#fde047' : '#f97316');
+    BackgroundFX.pRect(ctx, x - 5, y + 10, 2, 3, '#ffffff');
+    BackgroundFX.pRect(ctx, x + 3, y + 10, 2, 3, '#ffffff');
 
-    // Glowing reactor core
-    BackgroundFX.drawPixelFilledCircle(ctx, x, y + 2, 5, '#0a0816');
-    BackgroundFX.drawPixelFilledCircle(ctx, x, y + 2, 3, pulse ? '#fde047' : '#f43f5e');
-    BackgroundFX.pRect(ctx, x - 1, y + 1, 2, 2, '#ffffff');
-
-    drawMiniHpBar(ctx, x, y - 22, 36, e.hp, e.maxHp, '#f43f5e', true);
+    drawMiniHpBar(ctx, x, y - 24, 36, e.hp, e.maxHp, '#f43f5e', true);
     return;
   }
 
   if (e.kind === 'shielder') {
+    // AEGIS BEETLE: Armored Cobalt Crystal Crab with frontal energy shield
     const dark = flash ? '#cbd5e1' : '#0f172a';
     const base = flash ? '#f8fafc' : '#1e3a8a';
     const lit = flash ? '#ffffff' : '#38bdf8';
+    const legShift = pulse ? 1 : 0;
 
-    // Armored cobalt hull
-    BackgroundFX.pRect(ctx, x - 14, y - 8, 28, 16, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 13, y - 7, 26, 14, dark);
-    BackgroundFX.pRect(ctx, x - 11, y - 6, 22, 11, base);
-    BackgroundFX.pRect(ctx, x - 9, y - 6, 18, 3, lit);
-    BackgroundFX.pRect(ctx, x - 4, y - 2, 8, 6, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 3, y - 1, 6, 4, e.state === 0 ? '#67e8f9' : '#475569');
-    BackgroundFX.pRect(ctx, x - 2, y, 4, 2, e.state === 0 ? '#ffffff' : '#94a3b8');
+    // 4 beetle legs
+    BackgroundFX.pRect(ctx, x - 15, y - 4 + legShift, 4, 3, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 14, y - 3 + legShift, 3, 2, lit);
+    BackgroundFX.pRect(ctx, x + 11, y - 4 - legShift, 4, 3, '#0a0816');
+    BackgroundFX.pRect(ctx, x + 11, y - 3 - legShift, 3, 2, lit);
+    BackgroundFX.pRect(ctx, x - 15, y + 2 - legShift, 4, 3, '#0a0816');
+    BackgroundFX.pRect(ctx, x + 11, y + 2 + legShift, 4, 3, '#0a0816');
 
-    // Frontal energy shield bar when UP (state === 0)
+    // Thick spiked shell carapace
+    BackgroundFX.pRect(ctx, x - 12, y - 9, 24, 17, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 11, y - 8, 22, 15, dark);
+    BackgroundFX.pRect(ctx, x - 9, y - 7, 18, 12, base);
+    BackgroundFX.pRect(ctx, x - 7, y - 7, 14, 3, lit);
+    BackgroundFX.pRect(ctx, x - 1, y - 8, 2, 12, dark);
+    // Glowing red beetle eyes
+    BackgroundFX.pRect(ctx, x - 5, y + 3, 3, 2, '#f43f5e');
+    BackgroundFX.pRect(ctx, x + 2, y + 3, 3, 2, '#f43f5e');
+    // Front pincers
+    BackgroundFX.pRect(ctx, x - 10, y + 6, 4, 4, '#67e8f9');
+    BackgroundFX.pRect(ctx, x + 6, y + 6, 4, 4, '#67e8f9');
+
+    // Frontal crystal barrier when UP (state === 0)
     if (e.state === 0) {
       const flicker = e.stateTimer < 0.35 && pulse;
       if (!flicker) {
-        BackgroundFX.pRect(ctx, x - 16, y + 9, 32, 4, '#0a0816');
-        BackgroundFX.pRect(ctx, x - 15, y + 10, 30, 2, pulse ? '#67e8f9' : '#38bdf8');
-        BackgroundFX.pRect(ctx, x - 12, y + 10, 24, 1, '#ffffff');
+        BackgroundFX.pRect(ctx, x - 16, y + 10, 32, 4, '#0a0816');
+        BackgroundFX.pRect(ctx, x - 15, y + 11, 30, 2, pulse ? '#67e8f9' : '#38bdf8');
+        BackgroundFX.pRect(ctx, x - 11, y + 11, 22, 1, '#ffffff');
       }
     }
 
-    drawMiniHpBar(ctx, x, y - 15, 24, e.hp, e.maxHp, '#38bdf8');
+    drawMiniHpBar(ctx, x, y - 16, 24, e.hp, e.maxHp, '#38bdf8');
     return;
   }
 
   if (e.kind === 'carrier') {
+    // BROOD MOTHER HIVE: Organic Amber Queen Monster with pulsing green egg sacs
     const dark = flash ? '#cbd5e1' : '#451a03';
     const base = flash ? '#f8fafc' : '#92400e';
     const mid = flash ? '#ffffff' : '#d97706';
     const gold = flash ? '#ffffff' : '#fde047';
+    const sacPulse = pulse ? 1 : 0;
 
-    // Twin rear engines
-    BackgroundFX.pRect(ctx, x - 10, y - 15 - (pulse ? 2 : 0), 4, pulse ? 5 : 3, '#ea580c');
-    BackgroundFX.pRect(ctx, x + 6, y - 15 - (pulse ? 2 : 0), 4, pulse ? 5 : 3, '#ea580c');
+    // Pulsing organic egg sacs on flanks
+    const launching = e.stateTimer < 0.5;
+    BackgroundFX.drawPixelFilledCircle(ctx, x - 14, y + 2, 7 + sacPulse, '#0a0816');
+    BackgroundFX.drawPixelFilledCircle(ctx, x - 14, y + 2, 5 + sacPulse, launching ? '#4ade80' : '#15803d');
+    BackgroundFX.pRect(ctx, x - 16, y, 2, 2, '#dcfce7');
+    BackgroundFX.drawPixelFilledCircle(ctx, x + 14, y + 2, 7 + sacPulse, '#0a0816');
+    BackgroundFX.drawPixelFilledCircle(ctx, x + 14, y + 2, 5 + sacPulse, launching ? '#4ade80' : '#15803d');
+    BackgroundFX.pRect(ctx, x + 12, y, 2, 2, '#dcfce7');
 
-    // Wide armored drone barge
-    BackgroundFX.pRect(ctx, x - 18, y - 12, 36, 24, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 17, y - 11, 34, 22, dark);
-    BackgroundFX.pRect(ctx, x - 15, y - 9, 30, 18, base);
-    BackgroundFX.pRect(ctx, x - 14, y - 9, 28, 4, mid);
-    BackgroundFX.pRect(ctx, x - 12, y - 8, 24, 2, gold);
+    // Queen carapace & spiked crown
+    BackgroundFX.pRect(ctx, x - 13, y - 13, 26, 25, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 12, y - 12, 24, 23, dark);
+    BackgroundFX.pRect(ctx, x - 10, y - 10, 20, 19, base);
+    BackgroundFX.pRect(ctx, x - 8, y - 9, 16, 6, mid);
+    BackgroundFX.pRect(ctx, x - 9, y - 15, 3, 4, gold);
+    BackgroundFX.pRect(ctx, x - 2, y - 16, 4, 5, gold);
+    BackgroundFX.pRect(ctx, x + 6, y - 15, 3, 4, gold);
 
-    // Twin drone hangar launch bays
-    BackgroundFX.pRect(ctx, x - 13, y + 1, 8, 9, '#0a0816');
-    BackgroundFX.pRect(ctx, x + 5, y + 1, 8, 9, '#0a0816');
-    const launching = e.stateTimer < 0.45;
-    BackgroundFX.pRect(ctx, x - 12, y + 2, 6, 2, launching ? '#4ade80' : '#f59e0b');
-    BackgroundFX.pRect(ctx, x + 6, y + 2, 6, 2, launching ? '#4ade80' : '#f59e0b');
+    // 4 glowing cyan queen eyes & mandibles
+    BackgroundFX.pRect(ctx, x - 7, y + 1, 3, 2, '#67e8f9');
+    BackgroundFX.pRect(ctx, x + 4, y + 1, 3, 2, '#67e8f9');
+    BackgroundFX.pRect(ctx, x - 4, y + 4, 2, 2, '#ffffff');
+    BackgroundFX.pRect(ctx, x + 2, y + 4, 2, 2, '#ffffff');
+    BackgroundFX.pRect(ctx, x - 5, y + 10, 3, 4, '#fef08a');
+    BackgroundFX.pRect(ctx, x + 2, y + 10, 3, 4, '#fef08a');
 
-    // Bridge command deck
-    BackgroundFX.pRect(ctx, x - 4, y - 4, 8, 8, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 3, y - 3, 6, 6, '#38bdf8');
-    BackgroundFX.pRect(ctx, x - 2, y - 2, 3, 2, '#ffffff');
-
-    drawMiniHpBar(ctx, x, y - 19, 32, e.hp, e.maxHp, '#fde047', true);
+    drawMiniHpBar(ctx, x, y - 21, 32, e.hp, e.maxHp, '#fde047', true);
     return;
   }
 
   if (e.kind === 'spider') {
+    // VOID ARACHNID: 6-legged cosmic spider monster with 3 neon green eyes & fangs
     const stepA = pulse ? 1 : 0;
     const stepB = pulse ? 0 : 1;
-    const dark = flash ? '#cbd5e1' : '#0b2942';
+    const dark = flash ? '#cbd5e1' : '#1e1b4b';
     const mid = flash ? '#f8fafc' : '#0f5c82';
     const lit = flash ? '#ffffff' : '#38bdf8';
-    const hi = flash ? '#ffffff' : '#bae6fd';
 
-    BackgroundFX.pRect(ctx, x - 12, y - 8 + stepA, 6, 6, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 11, y - 7 + stepA, 4, 4, mid);
-    BackgroundFX.pRect(ctx, x - 11, y - 7 + stepA, 4, 1, lit);
-    BackgroundFX.pRect(ctx, x - 12, y + 1 + stepB, 6, 7, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 11, y + 2 + stepB, 4, 5, dark);
-    BackgroundFX.pRect(ctx, x - 10, y + 2 + stepB, 2, 3, lit);
+    // 3 pairs of articulated insect legs
+    for (const ly of [-7, -1, 5]) {
+      const sh = ly === -1 ? stepB : stepA;
+      BackgroundFX.pRect(ctx, x - 12, y + ly + sh, 6, 3, '#0a0816');
+      BackgroundFX.pRect(ctx, x - 11, y + ly + 1 + sh, 4, 1, lit);
+      BackgroundFX.pRect(ctx, x + 6, y + ly + (1 - sh), 6, 3, '#0a0816');
+      BackgroundFX.pRect(ctx, x + 7, y + ly + 1 + (1 - sh), 4, 1, lit);
+    }
 
-    BackgroundFX.pRect(ctx, x + 6, y - 8 + stepB, 6, 6, '#0a0816');
-    BackgroundFX.pRect(ctx, x + 7, y - 7 + stepB, 4, 4, mid);
-    BackgroundFX.pRect(ctx, x + 7, y - 7 + stepB, 4, 1, lit);
-    BackgroundFX.pRect(ctx, x + 6, y + 1 + stepA, 6, 7, '#0a0816');
-    BackgroundFX.pRect(ctx, x + 7, y + 2 + stepA, 4, 5, dark);
-    BackgroundFX.pRect(ctx, x + 8, y + 2 + stepA, 2, 3, lit);
+    // Bulbous spider abdomen + head
+    BackgroundFX.pRect(ctx, x - 7, y - 8, 14, 15, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 6, y - 7, 12, 13, dark);
+    BackgroundFX.pRect(ctx, x - 5, y - 6, 10, 9, mid);
+    BackgroundFX.pRect(ctx, x - 3, y - 6, 6, 2, lit);
 
-    BackgroundFX.pRect(ctx, x - 8, y - 3, 16, 6, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 7, y - 2, 14, 4, dark);
+    // 3 glowing neon spider eyes
+    BackgroundFX.pRect(ctx, x - 4, y + 1, 2, 2, '#4ade80');
+    BackgroundFX.pRect(ctx, x - 1, y, 2, 2, '#fde047');
+    BackgroundFX.pRect(ctx, x + 2, y + 1, 2, 2, '#4ade80');
+    // Chittering white fangs
+    BackgroundFX.pRect(ctx, x - 4, y + 6, 2, 3 + stepA, '#ffffff');
+    BackgroundFX.pRect(ctx, x + 2, y + 6, 2, 3 + stepB, '#ffffff');
 
-    BackgroundFX.pRect(ctx, x - 6, y - 8, 12, 16, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 5, y - 7, 10, 14, dark);
-    BackgroundFX.pRect(ctx, x - 5, y - 6, 10, 10, mid);
-    BackgroundFX.pRect(ctx, x - 4, y - 6, 8, 2, lit);
-    BackgroundFX.pRect(ctx, x - 3, y - 6, 4, 1, hi);
-
-    BackgroundFX.pRect(ctx, x - 4, y + 7, 2, 3, '#0a0816');
-    BackgroundFX.pRect(ctx, x + 2, y + 7, 2, 3, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 3, y + 7, 1, 2, '#94a3b8');
-    BackgroundFX.pRect(ctx, x + 2, y + 7, 1, 2, '#94a3b8');
-
-    BackgroundFX.pRect(ctx, x - 3, y - 3, 6, 6, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 2, y - 2, 4, 4, flash ? '#ffffff' : '#22c55e');
-    BackgroundFX.pRect(ctx, x - 2, y - 2, 3, 2, flash ? '#ffffff' : '#86efac');
-    BackgroundFX.pRect(ctx, x - 1, y - 2, 1, 1, '#ffffff');
     if (e.elite) drawMiniHpBar(ctx, x, y - 14, 18, e.hp, e.maxHp, '#67e8f9');
   } else if (e.kind === 'cruiser') {
+    // BIO-MANTA RAVAGER: Flapping emerald space manta beast
     const dark = flash ? '#cbd5e1' : '#052e16';
     const base = flash ? '#f8fafc' : '#15803d';
     const mid = flash ? '#fef08a' : '#22c55e';
     const lit = flash ? '#ffffff' : '#86efac';
 
-    BackgroundFX.pRect(ctx, x - 3, y - 18 - (pulse ? 2 : 0), 6, pulse ? 6 : 4, '#0284c7');
-    BackgroundFX.pRect(ctx, x - 2, y - 16 - (pulse ? 1 : 0), 4, pulse ? 4 : 3, '#67e8f9');
-    BackgroundFX.pRect(ctx, x - 1, y - 15, 2, 2, '#ffffff');
+    // Whip tail stinger at top
+    BackgroundFX.pRect(ctx, x - 1 + (pulse ? 1 : -1), y - 18, 2, 7, '#22c55e');
+    BackgroundFX.pRect(ctx, x - 2 + (pulse ? 1 : -1), y - 20, 4, 2, '#fde047');
 
-    BackgroundFX.pRect(ctx, x - 17, y - 4, 34, 11, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 16, y - 3, 32, 9, dark);
-    BackgroundFX.pRect(ctx, x - 15, y - 2, 30, 6, base);
-    BackgroundFX.pRect(ctx, x - 14, y - 2, 28, 2, mid);
-    BackgroundFX.pRect(ctx, x - 16, y + 5, 4, 6, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 15, y + 6, 2, 4, '#94a3b8');
-    BackgroundFX.pRect(ctx, x + 12, y + 5, 4, 6, '#0a0816');
-    BackgroundFX.pRect(ctx, x + 13, y + 6, 2, 4, '#94a3b8');
-    BackgroundFX.pRect(ctx, x - 12, y, 3, 2, '#052e16');
-    BackgroundFX.pRect(ctx, x + 9, y, 3, 2, '#052e16');
+    // Flapping organic manta wings
+    BackgroundFX.pRect(ctx, x - 18, y - 4 + flap, 36, 10, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 17, y - 3 + flap, 34, 8, dark);
+    BackgroundFX.pRect(ctx, x - 15, y - 2 + flap, 30, 5, base);
+    BackgroundFX.pRect(ctx, x - 13, y - 2 + flap, 26, 2, mid);
+    BackgroundFX.pRect(ctx, x - 16, y + 4 + flap, 3, 4, lit);
+    BackgroundFX.pRect(ctx, x + 13, y + 4 + flap, 3, 4, lit);
 
-    BackgroundFX.pRect(ctx, x - 9, y - 14, 18, 28, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 8, y - 13, 16, 26, dark);
-    BackgroundFX.pRect(ctx, x - 7, y - 11, 14, 22, base);
-    BackgroundFX.pRect(ctx, x - 5, y - 10, 10, 19, mid);
-    BackgroundFX.pRect(ctx, x - 4, y - 10, 2, 16, lit);
-    BackgroundFX.pRect(ctx, x + 2, y - 10, 2, 16, lit);
-    BackgroundFX.pRect(ctx, x - 2, y - 12, 4, 24, dark);
-    BackgroundFX.pRect(ctx, x - 1, y - 11, 2, 12, '#166534');
+    // Muscular beast body & spine
+    BackgroundFX.pRect(ctx, x - 9, y - 12, 18, 24, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 8, y - 11, 16, 22, dark);
+    BackgroundFX.pRect(ctx, x - 6, y - 9, 12, 18, base);
+    BackgroundFX.pRect(ctx, x - 4, y - 8, 8, 12, mid);
 
-    BackgroundFX.pRect(ctx, x - 6, y + 12, 2, 5, '#0a0816');
-    BackgroundFX.pRect(ctx, x + 4, y + 12, 2, 5, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 6, y + 15, 2, 2, '#4ade80');
-    BackgroundFX.pRect(ctx, x + 4, y + 15, 2, 2, '#4ade80');
-
-    BackgroundFX.pRect(ctx, x - 4, y + 2, 8, 7, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 3, y + 3, 6, 5, '#4ade80');
-    BackgroundFX.pRect(ctx, x - 2, y + 4, 4, 3, '#dcfce7');
-    BackgroundFX.pRect(ctx, x - 1, y + 4, 2, 2, '#ffffff');
+    // Twin fierce yellow eyes + acid maw
+    BackgroundFX.pRect(ctx, x - 5, y + 3, 3, 2, '#fde047');
+    BackgroundFX.pRect(ctx, x + 2, y + 3, 3, 2, '#fde047');
+    BackgroundFX.pRect(ctx, x - 3, y + 8, 6, 4, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 2, y + 9, 4, 2, pulse ? '#86efac' : '#4ade80');
 
     drawMiniHpBar(ctx, x, y - 22, 24, e.hp, e.maxHp, '#4ade80');
   } else if (e.kind === 'chaser') {
+    // CRIMSON IMP: Horned demon bat that locks on and dives with open jaws
     const lockBlink = e.state === 1 && Math.floor(e.age * 20) % 2 === 0;
     const dark = flash ? '#cbd5e1' : '#4c0519';
     const mid = flash ? '#ffffff' : lockBlink ? '#f59e0b' : '#be123c';
     const lit = flash ? '#fef08a' : lockBlink ? '#fde047' : '#fb7185';
+    const wingY = e.state === 2 ? -3 : flap;
 
-    const flameH = e.state === 2 ? (pulse ? 9 : 6) : pulse ? 5 : 3;
-    BackgroundFX.pRect(ctx, x - 2, y - 9 - flameH, 4, flameH, '#ea580c');
-    BackgroundFX.pRect(ctx, x - 1, y - 9 - Math.max(2, flameH - 2), 2, Math.max(2, flameH - 2), '#fde047');
+    // Demon bat wings
+    BackgroundFX.pRect(ctx, x - 12, y - 5 + wingY, 24, 6, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 11, y - 4 + wingY, 22, 4, dark);
+    BackgroundFX.pRect(ctx, x - 10, y - 3 + wingY, 20, 2, mid);
 
-    BackgroundFX.pRect(ctx, x - 11, y - 6, 22, 6, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 10, y - 5, 20, 4, dark);
-    BackgroundFX.pRect(ctx, x - 9, y - 4, 18, 2, mid);
-    BackgroundFX.pRect(ctx, x - 10, y - 2, 4, 6, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 9, y - 1, 2, 4, lit);
-    BackgroundFX.pRect(ctx, x + 6, y - 2, 4, 6, '#0a0816');
-    BackgroundFX.pRect(ctx, x + 7, y - 1, 2, 4, lit);
+    // Imp body & curved white horns
+    BackgroundFX.pRect(ctx, x - 6, y - 7, 12, 15, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 5, y - 6, 10, 13, mid);
+    BackgroundFX.pRect(ctx, x - 3, y - 5, 6, 8, lit);
+    BackgroundFX.pRect(ctx, x - 7, y - 10, 2, 5, '#ffffff');
+    BackgroundFX.pRect(ctx, x + 5, y - 10, 2, 5, '#ffffff');
 
-    BackgroundFX.pRect(ctx, x - 5, y - 8, 10, 14, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 4, y - 7, 8, 12, mid);
-    BackgroundFX.pRect(ctx, x - 2, y - 6, 4, 10, lit);
-    BackgroundFX.pRect(ctx, x - 3, y + 4, 6, 5, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 2, y + 4, 4, 4, lit);
-    BackgroundFX.pRect(ctx, x - 1, y + 7, 2, 3, '#fef08a');
-
-    BackgroundFX.pRect(ctx, x - 2, y - 2, 4, 4, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 1, y - 1, 2, 2, '#ffffff');
+    // Glowing yellow demon eyes & fanged dive jaw
+    BackgroundFX.pRect(ctx, x - 4, y - 1, 2, 2, '#fde047');
+    BackgroundFX.pRect(ctx, x + 2, y - 1, 2, 2, '#fde047');
+    BackgroundFX.pRect(ctx, x - 3, y + 3, 6, e.state === 2 ? 4 : 2, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 3, y + 3, 1, 2, '#ffffff');
+    BackgroundFX.pRect(ctx, x + 2, y + 3, 1, 2, '#ffffff');
 
     if (e.state === 1) {
       const c = lockBlink ? '#fde047' : '#f43f5e';
@@ -872,70 +882,69 @@ export function renderEnemy(ctx: CanvasRenderingContext2D, e: Enemy): void {
       BackgroundFX.pRect(ctx, x + 12, y + 8, 1, 4, c);
     }
   } else if (e.kind === 'turret') {
-    const dark = flash ? '#cbd5e1' : '#1e293b';
-    const base = flash ? '#f8fafc' : '#475569';
-    const mid = flash ? '#ffffff' : '#64748b';
-    const rim = flash ? '#ffffff' : '#cbd5e1';
+    // CYCLOPS BRAIN-EYE: Floating alien brain-eye monster with writhing tentacles
+    const dark = flash ? '#cbd5e1' : '#3b0764';
+    const base = flash ? '#f8fafc' : '#6b21a8';
+    const mid = flash ? '#ffffff' : '#9333ea';
+    const rim = flash ? '#ffffff' : '#e9d5ff';
     const charging = e.shootTimer < 0.35;
+    const tent = pulse ? 1 : -1;
 
-    BackgroundFX.pRect(ctx, x - 14, y - 10, 28, 20, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 10, y - 13, 20, 26, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 13, y - 9, 26, 18, dark);
-    BackgroundFX.pRect(ctx, x - 9, y - 12, 18, 24, dark);
-    BackgroundFX.pRect(ctx, x - 11, y - 8, 22, 16, base);
-    BackgroundFX.pRect(ctx, x - 8, y - 10, 16, 20, mid);
-    BackgroundFX.pRect(ctx, x - 8, y - 10, 16, 2, rim);
-    BackgroundFX.pRect(ctx, x - 10, y - 7, 2, 2, rim);
-    BackgroundFX.pRect(ctx, x + 8, y - 7, 2, 2, rim);
-    BackgroundFX.pRect(ctx, x - 10, y + 5, 2, 2, '#0f172a');
-    BackgroundFX.pRect(ctx, x + 8, y + 5, 2, 2, '#0f172a');
-
-    for (let sx = -7; sx <= 5; sx += 4) {
-      BackgroundFX.pRect(ctx, x + sx, y - 7, 2, 3, '#f59e0b');
-      BackgroundFX.pRect(ctx, x + sx + 2, y - 7, 2, 3, '#0a0816');
+    // 4 writhing tentacles beneath
+    for (const tx of [-8, -3, 2, 7]) {
+      BackgroundFX.pRect(ctx, x + tx, y + 8, 3, 7, '#0a0816');
+      BackgroundFX.pRect(ctx, x + tx + (tx < 0 ? tent : -tent), y + 9, 2, 6, mid);
     }
 
-    const recoil = charging ? -1 : 0;
-    BackgroundFX.pRect(ctx, x - 7, y + 5 + recoil, 5, 10, '#0a0816');
-    BackgroundFX.pRect(ctx, x + 2, y + 5 + recoil, 5, 10, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 6, y + 6 + recoil, 3, 8, '#94a3b8');
-    BackgroundFX.pRect(ctx, x + 3, y + 6 + recoil, 3, 8, '#94a3b8');
-    BackgroundFX.pRect(ctx, x - 6, y + 12 + recoil, 3, 2, charging ? '#fde047' : '#f59e0b');
-    BackgroundFX.pRect(ctx, x + 3, y + 12 + recoil, 3, 2, charging ? '#fde047' : '#f59e0b');
+    // Ridged alien brain dome
+    BackgroundFX.drawPixelFilledCircle(ctx, x, y - 1, 13, '#0a0816');
+    BackgroundFX.drawPixelFilledCircle(ctx, x, y - 1, 11, dark);
+    BackgroundFX.drawPixelFilledCircle(ctx, x, y - 2, 9, base);
+    BackgroundFX.pRect(ctx, x - 6, y - 9, 12, 3, mid);
+    BackgroundFX.pRect(ctx, x - 4, y - 9, 8, 1, rim);
 
-    BackgroundFX.drawPixelFilledCircle(ctx, x, y + 1, 6, '#0a0816');
-    BackgroundFX.drawPixelFilledCircle(ctx, x, y + 1, 4, charging ? '#fde047' : '#f59e0b');
-    BackgroundFX.pRect(ctx, x - 1, y - 1, 2, 2, '#ffffff');
+    // Giant central cyclops eyeball
+    BackgroundFX.drawPixelFilledCircle(ctx, x, y + 1, 7, '#0a0816');
+    BackgroundFX.drawPixelFilledCircle(ctx, x, y + 1, 5, '#fef9c3');
+    BackgroundFX.drawPixelFilledCircle(ctx, x, y + 1, charging ? 4 : 3, charging ? '#f43f5e' : '#f59e0b');
+    BackgroundFX.pRect(ctx, x - 1, y, 2, 2, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 2, y - 1, 1, 1, '#ffffff');
 
     drawMiniHpBar(ctx, x, y - 19, 26, e.hp, e.maxHp, '#f59e0b');
   } else if (e.kind === 'chest') {
+    // MIMIC CHEST: 16-bit RPG Monster Treasure Chest with peeking eyes & teeth
     const bob = Math.floor(Math.sin(e.age * 5) * 1.5);
     const cy = y + bob;
     BackgroundFX.pRect(ctx, x - 11, cy - 9, 22, 18, '#0a0816');
     BackgroundFX.pRect(ctx, x - 10, cy - 8, 20, 16, flash ? '#ffffff' : '#92400e');
     BackgroundFX.pRect(ctx, x - 9, cy - 7, 18, 6, flash ? '#fef08a' : '#f59e0b');
     BackgroundFX.pRect(ctx, x - 9, cy - 7, 18, 2, '#fef08a');
-    BackgroundFX.pRect(ctx, x - 9, cy, 18, 7, flash ? '#fef08a' : '#d97706');
-    BackgroundFX.pRect(ctx, x - 8, cy + 1, 16, 4, '#fde047');
-    BackgroundFX.pRect(ctx, x - 10, cy - 1, 20, 2, '#451a03');
-    BackgroundFX.pRect(ctx, x - 8, cy - 7, 2, 14, '#78350f');
-    BackgroundFX.pRect(ctx, x + 6, cy - 7, 2, 14, '#78350f');
-    BackgroundFX.pRect(ctx, x - 3, cy - 3, 6, 6, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 2, cy - 2, 4, 4, '#fef9c3');
-    BackgroundFX.pRect(ctx, x - 1, cy - 1, 2, 2, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 9, cy + 2, 18, 5, flash ? '#fef08a' : '#d97706');
+    // Dark mimic maw with glowing eyes & white teeth
+    BackgroundFX.pRect(ctx, x - 9, cy - 2, 18, 4, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 5, cy - 1, 2, 2, '#fde047');
+    BackgroundFX.pRect(ctx, x + 3, cy - 1, 2, 2, '#fde047');
+    for (let tx = -7; tx <= 5; tx += 4) {
+      BackgroundFX.pRect(ctx, x + tx, cy + 1, 2, 2, '#ffffff');
+    }
     if (pulse) {
       BackgroundFX.pRect(ctx, x + 8, cy - 11, 1, 3, '#ffffff');
       BackgroundFX.pRect(ctx, x + 7, cy - 10, 3, 1, '#ffffff');
     }
   } else {
+    // MAGMA SKULL COMET: Flaming demon skull meteor
+    BackgroundFX.pRect(ctx, x - 5, y - 15 - (pulse ? 3 : 1), 10, 8, '#ea580c');
+    BackgroundFX.pRect(ctx, x - 3, y - 13, 6, 5, '#fde047');
     BackgroundFX.drawPixelFilledCircle(ctx, x, y, e.r + 1, '#0a0816');
     BackgroundFX.drawPixelFilledCircle(ctx, x, y, e.r, flash ? '#ffffff' : '#44403c');
-    BackgroundFX.drawPixelFilledCircle(ctx, x - 2, y - 2, e.r - 2, flash ? '#fef08a' : '#78716c');
-    BackgroundFX.pRect(ctx, x - 5, y - 6, 5, 2, '#a8a29e');
-    BackgroundFX.pRect(ctx, x + 2, y + 1, 4, 4, '#1c1917');
-    BackgroundFX.pRect(ctx, x + 3, y + 2, 2, 2, '#292524');
-    BackgroundFX.pRect(ctx, x - 5, y + 2, 3, 3, '#1c1917');
-    BackgroundFX.pRect(ctx, x - 2, y - 1, 3, 1, pulse ? '#fb923c' : '#f97316');
-    BackgroundFX.pRect(ctx, x, y, 2, 2, '#fde047');
+    BackgroundFX.drawPixelFilledCircle(ctx, x - 1, y - 1, e.r - 2, flash ? '#fef08a' : '#78716c');
+    // Glowing fiery skull eyes & jaw
+    BackgroundFX.pRect(ctx, x - 5, y - 2, 3, 3, '#0a0816');
+    BackgroundFX.pRect(ctx, x + 2, y - 2, 3, 3, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 4, y - 1, 2, 2, pulse ? '#fde047' : '#f97316');
+    BackgroundFX.pRect(ctx, x + 2, y - 1, 2, 2, pulse ? '#fde047' : '#f97316');
+    BackgroundFX.pRect(ctx, x - 3, y + 3, 6, 3, '#0a0816');
+    BackgroundFX.pRect(ctx, x - 2, y + 3, 1, 2, '#fef08a');
+    BackgroundFX.pRect(ctx, x + 1, y + 3, 1, 2, '#fef08a');
   }
 }

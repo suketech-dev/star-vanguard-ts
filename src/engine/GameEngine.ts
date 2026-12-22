@@ -851,7 +851,7 @@ export class GameEngine {
     this.audio.explosion(true);
     this.bg.addShake(8, 0.65);
     this.vibrate([45, 35, 85]);
-    this.spawnFloatingText(bx, by, this.boss.archetype === 'omega_core' ? 'OMEGA DOWN!' : this.boss.archetype === 'hydra' ? 'HYDRA DOWN!' : this.boss.archetype === 'seraph' ? 'SERAPH DOWN!' : 'BOSS DOWN!', '#4ade80');
+    this.spawnFloatingText(bx, by, this.boss.archetype === 'omega_core' ? 'OVERLORD SLAIN!' : this.boss.archetype === 'hydra' ? 'HYDRA SLAIN!' : this.boss.archetype === 'seraph' ? 'PHOENIX SLAIN!' : 'KRAKEN SLAIN!', '#4ade80');
     this.waveClearDelay = 2.2;
   }
 

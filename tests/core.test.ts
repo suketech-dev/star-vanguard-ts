@@ -82,13 +82,13 @@ describe('getWaveScript & WaveDirector', () => {
     expect(w1.hpScale).toBe(1);
     expect(w3.events.some((e) => e.type === 'miniboss')).toBe(true);
     expect(w5.isBoss).toBe(true);
-    expect(w5.subtitle).toBe('IRON DREADNOUGHT');
+    expect(w5.subtitle).toBe('ABYSSAL KRAKEN');
     expect(w6.cycleWave).toBe(1);
     expect(w6.loopTier).toBe(1);
-    expect(w6.subtitle).toBe('ELITE SPIDER DRONES');
+    expect(w6.subtitle).toBe('ELITE VOID ARACHNIDS');
     expect(w6.hpScale).toBeCloseTo(1.55);
     expect(w6.speedScale).toBeCloseTo(1.14);
-    expect(w10.subtitle).toBe('SOLAR SERAPH');
+    expect(w10.subtitle).toBe('SOLAR PHOENIX');
   });
 
   it('schedules and emits spawns chronologically', () => {
@@ -313,7 +313,7 @@ describe('Boss state machine', () => {
     boss.spawn(1.45, 10);
     boss.y = boss.targetY;
     expect(boss.archetype).toBe('seraph');
-    expect(boss.name).toBe('SOLAR SERAPH');
+    expect(boss.name).toBe('SOLAR PHOENIX');
     expect(boss.subParts.length).toBe(2);
 
     boss.hp = Math.floor(boss.maxHp * 0.4);
@@ -413,7 +413,7 @@ describe('v1.4.0: 4 Distinct Stage Bosses & Sub-Parts', () => {
     expect(getBossConfig(15).archetype).toBe('hydra');
     expect(getBossConfig(20).archetype).toBe('omega_core');
     expect(getBossConfig(25).archetype).toBe('dreadnought');
-    expect(getBossConfig(25).displayName).toBe('IRON DREADNOUGHT MK-2');
+    expect(getBossConfig(25).displayName).toBe('ABYSSAL KRAKEN MK-2');
   });
 
   it('destroys Solar Seraph wing sub-part when taking lethal sub-part damage', () => {
