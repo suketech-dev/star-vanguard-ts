@@ -1,0 +1,110 @@
+name: Build Android APK (OTA Ready)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ota_url:
+        description: 'Vercel Production URL for Instant OTA (leave blank to use repo var VERCEL_OTA_URL or offline bundle)'
+        required: false
+        default: ''
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run unit tests & web production build
+        run: |
+          npm test
+          npm run build
+
+      - name: Initialize & sync Capacitor Android
+        env:
+          CAP_SERVER_URL: ${{ github.event.inputs.ota_url || vars.VERCEL_OTA_URL || '' }}
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Configure portrait lock & 16-bit launcher icon
+        run: |
+          python3 - << 'PY'
+          import os, re, shutil
+
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              xml = f.read()
+
+          if 'android:screenOrientation=' not in xml:
+              xml = xml.replace(
+                  'android:name=".MainActivity"',
+                  'android:name=".MainActivity"\n            android:screenOrientation="portrait"'
+              )
+              with open(manifest_path, "w", encoding="utf-8") as f:
+                  f.write(xml)
+
+          # Copy crisp 16-bit pixel icon into mipmap folders
+          src_icon = "public/icon-512.png"
+          if os.path.exists(src_icon):
+              for folder in ["mipmap-mdpi", "mipmap-hdpi", "mipmap-xhdpi", "mipmap-xxhdpi", "mipmap-xxxhdpi"]:
+                  dst_dir = os.path.join("android/app/src/main/res", folder)
+                  if os.path.isdir(dst_dir):
+                      for name in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+                          shutil.copyfile(src_icon, os.path.join(dst_dir, name))
+          PY
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Build Signed Release APK (when keystore secrets are configured)
+        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        working-directory: android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > app/release.keystore
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file="$(pwd)/app/release.keystore" \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: star-vanguard-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload Release APK artifact (if built)
+        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: star-vanguard-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk

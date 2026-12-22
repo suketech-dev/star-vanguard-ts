@@ -3,14 +3,21 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Pure 16-bit pixel art vertical arcade shoot 'em up built with Vite + TypeScript",
+  "description": "Pure 16-bit pixel art vertical arcade shoot 'em up built with Vite + TypeScript + Capacitor Android OTA",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "cap:sync": "npm run build && npx cap sync android",
+    "cap:android": "npx cap add android && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "^6.2.0",
     "typescript": "^5.6.3",
     "vite": "^5.4.10",
     "vitest": "^2.1.3"
