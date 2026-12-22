@@ -3,12 +3,23 @@ name: Build Android APK (OTA Ready)
 on:
   push:
     branches: [main]
+    paths:
+      - 'capacitor.config.ts'
+      - 'public/icon-*.png'
+      - 'android/**'
+      - '.github/workflows/android-apk.yml'
+    tags:
+      - 'v*'
   workflow_dispatch:
     inputs:
       ota_url:
         description: 'Vercel Production URL for Instant OTA (leave blank to use repo var VERCEL_OTA_URL or offline bundle)'
         required: false
         default: ''
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-android:
