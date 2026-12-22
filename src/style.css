@@ -1762,3 +1762,15 @@ button:focus-visible {
 .exp-fill.evo-3 {
   background: #fde047;
 }
+
+
+/* v2.2.0: 3-button Pause Settings Row (BGM, CRT, TOUCH) */
+.settings-box {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.setting-btn {
+  font-size: 7px;
+  padding: 0 4px;
+}

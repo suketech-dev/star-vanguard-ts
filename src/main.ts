@@ -230,6 +230,7 @@ function bootstrap(): void {
   const appEl = document.getElementById('app') as HTMLElement;
   const pauseBtn = document.getElementById('btn-pause') as HTMLButtonElement;
   const muteBtn = document.getElementById('btn-mute') as HTMLButtonElement;
+  const bgmBtn = document.getElementById('btn-bgm') as HTMLButtonElement;
   const crtBtn = document.getElementById('btn-crt') as HTMLButtonElement;
   const sensBtn = document.getElementById('btn-sens') as HTMLButtonElement;
 
@@ -693,6 +694,7 @@ function bootstrap(): void {
     muteBtn.style.opacity = s.muted ? '0.5' : '1';
 
     appEl.classList.toggle('crt-off', !s.crtScanlines);
+    bgmBtn.textContent = s.bgmEnabled ? 'BGM: ON' : 'BGM: OFF';
     crtBtn.textContent = s.crtScanlines ? 'CRT: ON' : 'CRT: OFF';
     const sensLabel =
       s.touchSensitivity <= 1.0 ? 'LOW' : s.touchSensitivity >= 1.35 ? 'HIGH' : 'MED';
@@ -794,6 +796,7 @@ function bootstrap(): void {
   document.getElementById('btn-restart')?.addEventListener('click', () => engine.startGame());
   pauseBtn.addEventListener('click', () => engine.togglePause());
   muteBtn.addEventListener('click', () => engine.toggleMute());
+  bgmBtn.addEventListener('click', () => engine.toggleBgm());
   crtBtn.addEventListener('click', () => engine.toggleCrtScanlines());
   sensBtn.addEventListener('click', () => engine.cycleTouchSensitivity());
   bombBtn.addEventListener('click', () => engine.triggerBomb());

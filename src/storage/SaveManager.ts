@@ -20,6 +20,7 @@ export interface SaveData {
   highScore: number;
   bestWave: number;
   muted: boolean;
+  bgmEnabled: boolean;
   crtScanlines: boolean;
   touchSensitivity: number;
   totalScrap: number;
@@ -34,6 +35,7 @@ const DEFAULT_SAVE: SaveData = {
   highScore: 0,
   bestWave: 1,
   muted: false,
+  bgmEnabled: true,
   crtScanlines: true,
   touchSensitivity: 1.15,
   totalScrap: 0,
@@ -117,6 +119,7 @@ export class SaveManager {
             ? Math.max(1, Math.floor(parsed.bestWave))
             : 1,
         muted: Boolean(parsed.muted),
+        bgmEnabled: typeof parsed.bgmEnabled === 'boolean' ? parsed.bgmEnabled : true,
         crtScanlines:
           typeof parsed.crtScanlines === 'boolean' ? parsed.crtScanlines : true,
         touchSensitivity: clampTouchSensitivity(parsed.touchSensitivity),
@@ -151,6 +154,7 @@ export class SaveManager {
           highScore: Math.max(0, Math.floor(data.highScore)),
           bestWave: Math.max(1, Math.floor(data.bestWave)),
           muted: Boolean(data.muted),
+          bgmEnabled: typeof data.bgmEnabled === 'boolean' ? data.bgmEnabled : true,
           crtScanlines: Boolean(data.crtScanlines),
           touchSensitivity: clampTouchSensitivity(data.touchSensitivity),
           totalScrap: Math.max(0, Math.floor(data.totalScrap)),

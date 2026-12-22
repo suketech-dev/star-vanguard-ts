@@ -31,6 +31,7 @@ import { createEnemyFromSpawn, rollEliteModifier } from '../src/entities/Enemy';
 import { Player } from '../src/entities/Player';
 import { createEnemyBullet, createPlayerBullet } from '../src/entities/Projectile';
 import { SaveManager } from '../src/storage/SaveManager';
+import { AudioSynth } from '../src/systems/AudioSynth';
 import { CollisionSystem } from '../src/systems/CollisionSystem';
 import { PixelFont } from '../src/systems/PixelFont';
 import { WaveDirector } from '../src/systems/WaveDirector';
@@ -147,6 +148,7 @@ describe('SaveManager', () => {
       highScore: 0,
       bestWave: 1,
       muted: false,
+      bgmEnabled: true,
       crtScanlines: true,
       touchSensitivity: 1.15,
       totalScrap: 0,
@@ -175,6 +177,7 @@ describe('SaveManager', () => {
       highScore: 12345.9,
       bestWave: 6,
       muted: true,
+      bgmEnabled: false,
       crtScanlines: false,
       touchSensitivity: 5,
       totalScrap: 42.8,
@@ -199,6 +202,7 @@ describe('SaveManager', () => {
       highScore: 12345,
       bestWave: 6,
       muted: true,
+      bgmEnabled: false,
       crtScanlines: false,
       touchSensitivity: 1.8,
       totalScrap: 42,
@@ -487,6 +491,7 @@ describe('v1.4.0: Per-Ship Mastery & Zero-Loss Save Migration', () => {
     expect(loaded.shipMastery).toEqual({ vanguard: 0, phantom: 0, titan: 0, nova: 0 });
     expect(loaded.upgrades.greed).toBe(0);
     expect(loaded.gear).toEqual(createDefaultGearState());
+    expect(loaded.bgmEnabled).toBe(true);
   });
 });
 
@@ -681,5 +686,32 @@ describe('v2.1.0: Upgraded 16-Bit Weapon & Enemy Power Styles', () => {
     boss.shootTimer = 0.01;
     boss.update(0.02, bullets);
     expect(bullets.items.some((b) => b.active && b.kind === 'void_star')).toBe(true);
+  });
+});
+
+
+describe('v2.2.0: 16-Bit Chiptune BGM Sequencer & Evolution Fanfare', () => {
+  it('switches BGM tracks cleanly and respects mute and bgmEnabled toggles', () => {
+    const audio = new AudioSynth(false, true);
+    expect(audio.getBgmTrack()).toBe('none');
+    expect(audio.isBgmEnabled()).toBe(true);
+
+    audio.setBgmTrack('stage');
+    expect(audio.getBgmTrack()).toBe('stage');
+
+    audio.setBgmTrack('boss');
+    expect(audio.getBgmTrack()).toBe('boss');
+
+    audio.setBgmTrack('boss2');
+    expect(audio.getBgmTrack()).toBe('boss2');
+
+    expect(audio.toggleBgm()).toBe(false);
+    expect(audio.isBgmEnabled()).toBe(false);
+
+    expect(audio.toggleMute()).toBe(true);
+    expect(audio.isMuted()).toBe(true);
+
+    audio.stopBgm();
+    expect(audio.getBgmTrack()).toBe('none');
   });
 });

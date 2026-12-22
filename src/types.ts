@@ -96,6 +96,7 @@ export interface HudSnapshot {
   shield: boolean;
   bombs: number;
   muted: boolean;
+  bgmEnabled: boolean;
   crtScanlines: boolean;
   touchSensitivity: number;
   boss: {

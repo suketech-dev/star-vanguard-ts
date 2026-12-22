@@ -158,7 +158,7 @@ export class GameEngine {
     this.callbacks = callbacks;
 
     this.save = this.saveManager.load();
-    this.audio = new AudioSynth(this.save.muted);
+    this.audio = new AudioSynth(this.save.muted, this.save.bgmEnabled);
 
     this.input = new InputManager(canvas, {
       onUnlockAudio: () => this.audio.unlock(),
@@ -257,6 +257,7 @@ export class GameEngine {
     this.texts.clear();
 
     this.loadWave(1);
+    this.syncBgm();
     this.callbacks.onPilotMood('normal');
     this.emitHud();
   }
@@ -267,16 +268,31 @@ export class GameEngine {
     this.saveDirty = false;
   }
 
+  private syncBgm(): void {
+    if (this.mode !== 'PLAYING') {
+      this.audio.setBgmTrack('none');
+      return;
+    }
+    if (this.boss.active) {
+      this.audio.setBgmTrack(this.boss.phase === 2 ? 'boss2' : 'boss');
+    } else {
+      this.audio.setBgmTrack('stage');
+    }
+  }
+
   togglePause(): void {
     if (this.mode === 'PLAYING') {
       this.mode = 'PAUSED';
       this.input.clearDrag();
+      this.syncBgm();
       this.flushSave();
       this.emitHud();
     } else if (this.mode === 'PAUSED') {
       this.mode = 'PLAYING';
+      this.audio.unlock();
       this.lastTs = performance.now();
       this.accumulator = 0;
+      this.syncBgm();
       this.emitHud();
     }
   }
@@ -285,6 +301,7 @@ export class GameEngine {
     if (this.mode === 'PLAYING') {
       this.mode = 'PAUSED';
       this.input.clearDrag();
+      this.syncBgm();
       this.flushSave();
       this.emitHud();
     }
@@ -293,6 +310,14 @@ export class GameEngine {
   toggleMute(): void {
     const muted = this.audio.toggleMute();
     this.save.muted = muted;
+    this.saveDirty = true;
+    this.flushSave();
+    this.emitHud();
+  }
+
+  toggleBgm(): void {
+    const enabled = this.audio.toggleBgm();
+    this.save.bgmEnabled = enabled;
     this.saveDirty = true;
     this.flushSave();
     this.emitHud();
@@ -879,7 +904,7 @@ export class GameEngine {
           b.active = false;
         }
       }
-      this.audio.powerUp();
+      this.audio.evolve(isApex);
       this.bg.addShake(isApex ? 6.5 : 4.5, isApex ? 0.35 : 0.24);
       this.vibrate(isApex ? [35, 25, 65] : [25, 20, 40]);
       this.spawnRingParticle(this.player.x, this.player.y, isApex ? '#fde047' : '#67e8f9', isApex ? 34 : 26);
@@ -1232,6 +1257,7 @@ export class GameEngine {
 
     // Boss
     this.boss.update(dt, this.enemyBullets, () => this.audio.bossWarn(), this.player.x, this.player.y);
+    this.syncBgm();
     if (this.boss.active && this.boss.phase === 2 && this.boss.laser.firing) {
       const hw = this.boss.laser.width * 0.5;
       if (this.player.y > this.boss.y + 16) {
@@ -1671,6 +1697,7 @@ export class GameEngine {
       shield: this.player.shield,
       bombs: this.player.bombs,
       muted: this.audio.isMuted(),
+      bgmEnabled: this.audio.isBgmEnabled(),
       crtScanlines: this.save.crtScanlines,
       touchSensitivity: this.save.touchSensitivity,
       boss: {
