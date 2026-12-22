@@ -1,4 +1,4 @@
-import { getShipConfig, type ShipId } from '../data/ships';
+import { getShipConfig, getShipMasteryBonus, type ShipId } from '../data/ships';
 import type { UpgradesState } from '../data/upgrades';
 import type { ObjectPool } from '../engine/ObjectPool';
 import { BackgroundFX } from '../systems/BackgroundFX';
@@ -18,6 +18,7 @@ export class Player {
   public readonly bodyR = 11;
 
   public shipId: ShipId = 'vanguard';
+  public masteryLevel = 0;
   public hp = 3;
   public maxHp = 3;
   public weaponLevel = 1;
@@ -29,10 +30,13 @@ export class Player {
   public overclockTimer = 0;
   public muzzleTimer = 0;
   public thrustTick = 0;
+  public bankTilt = 0;
+  private afterimages: Array<{ x: number; y: number }> = [];
 
-  reset(upgrades?: UpgradesState, shipId: ShipId = 'vanguard'): void {
+  reset(upgrades?: UpgradesState, shipId: ShipId = 'vanguard', masteryLevel = 0): void {
     const ship = getShipConfig(shipId);
     this.shipId = ship.id;
+    this.masteryLevel = Math.max(0, Math.min(5, Math.floor(masteryLevel)));
     this.hitboxR = ship.hitboxR;
     this.x = LOGICAL_W / 2;
     this.y = LOGICAL_H - 68;
@@ -47,11 +51,22 @@ export class Player {
     this.overclockTimer = 0;
     this.muzzleTimer = 0;
     this.thrustTick = 0;
+    this.bankTilt = 0;
+    this.afterimages = [];
   }
 
   move(dx: number, dy: number): void {
+    const prevX = this.x;
+    const prevY = this.y;
     this.x = Math.max(14, Math.min(LOGICAL_W - 14, this.x + dx));
     this.y = Math.max(44, Math.min(LOGICAL_H - 22, this.y + dy));
+    if (Math.abs(dx) > 0.35) {
+      this.bankTilt = Math.max(-1, Math.min(1, dx * 0.35));
+    }
+    if (this.shipId === 'phantom' && Math.hypot(this.x - prevX, this.y - prevY) > 2.2) {
+      this.afterimages.unshift({ x: prevX, y: prevY });
+      if (this.afterimages.length > 2) this.afterimages.pop();
+    }
   }
 
   updateTimers(dt: number): void {
@@ -64,11 +79,16 @@ export class Player {
       this.overclockTimer = Math.max(0, this.overclockTimer - dt);
     }
     if (this.muzzleTimer > 0) this.muzzleTimer = Math.max(0, this.muzzleTimer - dt);
+    this.bankTilt *= Math.max(0, 1 - dt * 10);
+    if (Math.abs(this.bankTilt) < 0.05) this.bankTilt = 0;
+    if (this.afterimages.length > 0 && Math.floor(this.thrustTick * 30) % 2 === 0) {
+      this.afterimages.pop();
+    }
     this.thrustTick += dt;
   }
 
   /**
-   * Fires weapon pattern according to selected ship, weapon tier (1..4), T5 Overclock & Graze Overdrive.
+   * Fires weapon pattern according to selected ship, mastery bonus, weapon tier (1..4), T5 Overclock & Graze Overdrive.
    */
   tryFire(pool: ObjectPool<PlayerBullet>, options?: FireOptions): boolean {
     if (this.fireCooldown > 0) return false;
@@ -76,16 +96,18 @@ export class Player {
     const overdrive = options?.overdrive === true;
     const pierce = Math.max(0, options?.pierce ?? 0);
     const overclock = lvl >= 4 && this.overclockTimer > 0;
+    const mastery = getShipMasteryBonus(this.shipId, this.masteryLevel);
 
     let baseCooldown =
       overclock ? 0.095 : lvl >= 4 ? 0.11 : lvl === 3 ? 0.125 : lvl === 2 ? 0.135 : 0.15;
     if (this.shipId === 'phantom') baseCooldown *= 0.92;
     else if (this.shipId === 'titan') baseCooldown *= 1.12;
+    baseCooldown *= mastery.rofMult;
     if (overdrive) baseCooldown *= 0.74;
     this.fireCooldown = baseCooldown;
     this.muzzleTimer = 0.06;
 
-    const dmgBonus = overdrive ? 0.25 : 0;
+    const dmgBonus = (overdrive ? 0.25 : 0) + mastery.dmgBonus;
 
     const spawnBullet = (
       x: number,
@@ -119,7 +141,6 @@ export class Player {
     const py = this.y - 10;
 
     if (this.shipId === 'phantom') {
-      // PHANTOM: High-velocity concentrated narrow laser streams
       if (lvl === 1) {
         spawnBullet(px, py - 2, 0, -410, 1.2, '#67e8f9', '#ffffff', 'laser', false, 2.8);
       } else if (lvl === 2) {
@@ -143,7 +164,6 @@ export class Player {
     }
 
     if (this.shipId === 'titan') {
-      // TITAN: Heavy wide twin cannons + early homing rockets
       if (lvl === 1) {
         spawnBullet(px - 5, py, -10, -300, 0.8, '#f59e0b', '#fef08a', 'plasma', false, 3.2);
         spawnBullet(px + 5, py, 10, -300, 0.8, '#f59e0b', '#fef08a', 'plasma', false, 3.2);
@@ -170,7 +190,6 @@ export class Player {
       return true;
     }
 
-    // VANGUARD (classic balanced)
     if (lvl === 1) {
       spawnBullet(px, py, 0, -320, 1.0, '#f59e0b', '#fef08a', 'plasma', false, 3);
     } else if (lvl === 2) {
@@ -195,9 +214,6 @@ export class Player {
     return true;
   }
 
-  /**
-   * Fires flanking micro-bolts when WING DRONES module is installed.
-   */
   tryFireDrones(
     pool: ObjectPool<PlayerBullet>,
     droneLevel: number,
@@ -211,8 +227,7 @@ export class Player {
 
     const dmg = (droneLevel >= 2 ? 1.15 : 0.85) + (overdrive ? 0.2 : 0);
     const color = overdrive ? '#fde047' : '#4ade80';
-    const offsets = [-17, 17];
-    for (const ox of offsets) {
+    for (const ox of [-17, 17]) {
       const b = pool.acquire();
       if (!b) break;
       b.x = this.x + ox;
@@ -243,21 +258,33 @@ export class Player {
 
     const px = Math.floor(this.x);
     const py = Math.floor(this.y);
+    const tilt = Math.round(this.bankTilt);
+    const skin = this.masteryLevel >= 5;
     const tier = WEAPON_TIERS[Math.min(3, Math.max(0, this.weaponLevel - 1))];
     const overclock = this.weaponLevel >= 4 && this.overclockTimer > 0;
     const flicker = Math.floor(this.thrustTick * 24) % 2 === 0;
 
+    // Phantom 2-frame neon pixel afterimage trail
+    if (this.shipId === 'phantom' && this.afterimages.length > 0) {
+      for (let i = 0; i < this.afterimages.length; i++) {
+        const ai = this.afterimages[i];
+        const ax = Math.floor(ai.x);
+        const ay = Math.floor(ai.y);
+        const c = i === 0 ? (skin ? '#e0f2fe' : '#38bdf8') : '#1e3a8a';
+        BackgroundFX.pRect(ctx, ax - 8, ay, 16, 3, c);
+        BackgroundFX.pRect(ctx, ax - 2, ay - 9, 4, 15, c);
+      }
+    }
+
     // Dithered ground shadow
     BackgroundFX.drawPixelShadow(ctx, px + 3, py + 12, this.shipId === 'titan' ? 12 : 10, 4);
 
-    // Overdrive golden aura ring
     if (overdriveActive) {
       const odR = 16 + (Math.floor(time * 14) % 2);
       BackgroundFX.drawPixelOutlineCircle(ctx, px, py, odR, '#fde047');
       BackgroundFX.drawPixelOutlineCircle(ctx, px, py, odR + 1, '#f59e0b');
     }
 
-    // Wing Drones flanking the ship
     if (droneLevel > 0) {
       const bob = Math.floor(Math.sin(time * 8) * 1.5);
       const droneAccent = droneLevel >= 2 ? '#fde047' : '#4ade80';
@@ -272,60 +299,64 @@ export class Player {
     }
 
     if (this.shipId === 'phantom') {
-      // PHANTOM: Sleek stealth indigo/cyan forward-swept delta fighter
+      const wingDark = skin ? '#0e7490' : '#312e81';
+      const wingMid = skin ? '#67e8f9' : '#6366f1';
+      const bodyDark = skin ? '#164e63' : '#1e1b4b';
+      const bodyMid = skin ? '#e0f2fe' : '#4338ca';
       BackgroundFX.pRect(ctx, px - 4, py + 9, 2, flicker ? 7 : 4, '#0284c7');
       BackgroundFX.pRect(ctx, px + 2, py + 9, 2, flicker ? 7 : 4, '#0284c7');
       BackgroundFX.pRect(ctx, px - 4, py + 9, 2, flicker ? 4 : 2, '#67e8f9');
       BackgroundFX.pRect(ctx, px + 2, py + 9, 2, flicker ? 4 : 2, '#67e8f9');
 
-      // Forward-swept stealth wings
-      BackgroundFX.pRect(ctx, px - 11, py - 1, 22, 6, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 10, py, 20, 4, '#312e81');
-      BackgroundFX.pRect(ctx, px - 9, py + 1, 18, 2, '#6366f1');
-      BackgroundFX.pRect(ctx, px - 11, py - 6, 3, 8, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 10, py - 5, 2, 6, overclock ? '#fde047' : '#67e8f9');
-      BackgroundFX.pRect(ctx, px + 8, py - 6, 3, 8, '#0a0816');
-      BackgroundFX.pRect(ctx, px + 8, py - 5, 2, 6, overclock ? '#fde047' : '#67e8f9');
+      BackgroundFX.pRect(ctx, px - 11 + tilt, py - 1, 22, 6, '#0a0816');
+      BackgroundFX.pRect(ctx, px - 10 + tilt, py, 20, 4, wingDark);
+      BackgroundFX.pRect(ctx, px - 9 + tilt, py + 1, 18, 2, wingMid);
+      BackgroundFX.pRect(ctx, px - 11 + tilt, py - 6, 3, 8, '#0a0816');
+      BackgroundFX.pRect(ctx, px - 10 + tilt, py - 5, 2, 6, overclock ? '#fde047' : '#67e8f9');
+      BackgroundFX.pRect(ctx, px + 8 + tilt, py - 6, 3, 8, '#0a0816');
+      BackgroundFX.pRect(ctx, px + 8 + tilt, py - 5, 2, 6, overclock ? '#fde047' : '#67e8f9');
 
-      // Razor needle fuselage
       BackgroundFX.pRect(ctx, px - 4, py - 12, 8, 21, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 3, py - 11, 6, 19, '#1e1b4b');
-      BackgroundFX.pRect(ctx, px - 2, py - 10, 4, 16, '#4338ca');
+      BackgroundFX.pRect(ctx, px - 3, py - 11, 6, 19, bodyDark);
+      BackgroundFX.pRect(ctx, px - 2, py - 10, 4, 16, bodyMid);
       BackgroundFX.pRect(ctx, px - 1, py - 13, 2, 5, '#67e8f9');
 
-      // Neon cyan canopy + tiny core dot
       BackgroundFX.pRect(ctx, px - 2, py - 4, 4, 6, '#0284c7');
       BackgroundFX.pRect(ctx, px - 1, py - 3, 2, 4, '#67e8f9');
       BackgroundFX.pRect(ctx, px - 1, py - 1, 2, 2, '#fde047');
     } else if (this.shipId === 'titan') {
-      // TITAN: Heavy armored olive-slate/gold gunship with twin shoulder pods
+      const hullDark = skin ? '#18181b' : '#334155';
+      const hullMid = skin ? '#27272a' : '#475569';
+      const coreMid = skin ? '#3f3f46' : '#64748b';
+      const coreLit = skin ? '#fde047' : '#94a3b8';
       BackgroundFX.pRect(ctx, px - 6, py + 10, 4, flicker ? 7 : 5, '#ea580c');
       BackgroundFX.pRect(ctx, px + 2, py + 10, 4, flicker ? 7 : 5, '#ea580c');
       BackgroundFX.pRect(ctx, px - 5, py + 10, 2, flicker ? 4 : 3, '#fde047');
       BackgroundFX.pRect(ctx, px + 3, py + 10, 2, flicker ? 4 : 3, '#fde047');
 
-      // Broad armored wing hull & rocket pods
-      BackgroundFX.pRect(ctx, px - 14, py - 1, 28, 9, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 13, py, 26, 7, '#334155');
-      BackgroundFX.pRect(ctx, px - 12, py + 1, 24, 5, '#475569');
-      BackgroundFX.pRect(ctx, px - 13, py - 4, 5, 11, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 12, py - 3, 3, 9, overclock ? '#67e8f9' : '#d97706');
-      BackgroundFX.pRect(ctx, px + 8, py - 4, 5, 11, '#0a0816');
-      BackgroundFX.pRect(ctx, px + 9, py - 3, 3, 9, overclock ? '#67e8f9' : '#d97706');
+      BackgroundFX.pRect(ctx, px - 14 + tilt, py - 1, 28, 9, '#0a0816');
+      BackgroundFX.pRect(ctx, px - 13 + tilt, py, 26, 7, hullDark);
+      BackgroundFX.pRect(ctx, px - 12 + tilt, py + 1, 24, 5, hullMid);
+      BackgroundFX.pRect(ctx, px - 13 + tilt, py - 4, 5, 11, '#0a0816');
+      BackgroundFX.pRect(ctx, px - 12 + tilt, py - 3, 3, 9, overclock ? '#67e8f9' : '#d97706');
+      BackgroundFX.pRect(ctx, px + 8 + tilt, py - 4, 5, 11, '#0a0816');
+      BackgroundFX.pRect(ctx, px + 9 + tilt, py - 3, 3, 9, overclock ? '#67e8f9' : '#d97706');
 
-      // Heavy center armored chassis
       BackgroundFX.pRect(ctx, px - 6, py - 10, 12, 20, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 5, py - 9, 10, 18, '#64748b');
-      BackgroundFX.pRect(ctx, px - 4, py - 8, 8, 15, '#94a3b8');
+      BackgroundFX.pRect(ctx, px - 5, py - 9, 10, 18, coreMid);
+      BackgroundFX.pRect(ctx, px - 4, py - 8, 8, 15, coreLit);
       BackgroundFX.pRect(ctx, px - 3, py - 10, 6, 3, '#f59e0b');
       BackgroundFX.pRect(ctx, px - 2, py - 9, 4, 2, '#fde047');
 
-      // Armored emerald visor + core dot
       BackgroundFX.pRect(ctx, px - 3, py - 4, 6, 5, '#0a0816');
       BackgroundFX.pRect(ctx, px - 2, py - 3, 4, 3, '#4ade80');
       BackgroundFX.pRect(ctx, px - 1, py - 1, 2, 2, '#f43f5e');
     } else {
-      // VANGUARD: Classic white/grey/red swept-wing fighter
+      const wingDark = skin ? '#991b1b' : '#94a3b8';
+      const wingLit = skin ? '#ef4444' : '#e2e8f0';
+      const bodyMid = skin ? '#dc2626' : '#e2e8f0';
+      const bodyLit = skin ? '#fde047' : '#f8fafc';
+      const accent = skin ? '#fde047' : '#dc2626';
       BackgroundFX.pRect(
         ctx,
         px - 2,
@@ -336,22 +367,22 @@ export class Player {
       );
       BackgroundFX.pRect(ctx, px - 1, py + 10, 2, flicker ? 5 : 3, '#fde047');
 
-      BackgroundFX.pRect(ctx, px - 12, py + 1, 24, 6, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 11, py + 2, 22, 4, '#94a3b8');
-      BackgroundFX.pRect(ctx, px - 10, py + 3, 20, 2, '#e2e8f0');
+      BackgroundFX.pRect(ctx, px - 12 + tilt, py + 1, 24, 6, '#0a0816');
+      BackgroundFX.pRect(ctx, px - 11 + tilt, py + 2, 22, 4, wingDark);
+      BackgroundFX.pRect(ctx, px - 10 + tilt, py + 3, 20, 2, wingLit);
 
-      BackgroundFX.pRect(ctx, px - 12, py - 2, 3, 8, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 11, py - 1, 2, 6, overclock ? '#67e8f9' : '#cbd5e1');
-      BackgroundFX.pRect(ctx, px + 9, py - 2, 3, 8, '#0a0816');
-      BackgroundFX.pRect(ctx, px + 9, py - 1, 2, 6, overclock ? '#67e8f9' : '#cbd5e1');
+      BackgroundFX.pRect(ctx, px - 12 + tilt, py - 2, 3, 8, '#0a0816');
+      BackgroundFX.pRect(ctx, px - 11 + tilt, py - 1, 2, 6, overclock ? '#67e8f9' : wingLit);
+      BackgroundFX.pRect(ctx, px + 9 + tilt, py - 2, 3, 8, '#0a0816');
+      BackgroundFX.pRect(ctx, px + 9 + tilt, py - 1, 2, 6, overclock ? '#67e8f9' : wingLit);
 
-      BackgroundFX.pRect(ctx, px - 7, py + 2, 3, 5, '#dc2626');
-      BackgroundFX.pRect(ctx, px + 4, py + 2, 3, 5, '#dc2626');
+      BackgroundFX.pRect(ctx, px - 7 + tilt, py + 2, 3, 5, accent);
+      BackgroundFX.pRect(ctx, px + 4 + tilt, py + 2, 3, 5, accent);
 
       BackgroundFX.pRect(ctx, px - 4, py - 11, 8, 21, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 3, py - 10, 6, 19, '#e2e8f0');
-      BackgroundFX.pRect(ctx, px - 2, py - 9, 4, 16, '#f8fafc');
-      BackgroundFX.pRect(ctx, px - 1, py - 12, 2, 4, '#dc2626');
+      BackgroundFX.pRect(ctx, px - 3, py - 10, 6, 19, bodyMid);
+      BackgroundFX.pRect(ctx, px - 2, py - 9, 4, 16, bodyLit);
+      BackgroundFX.pRect(ctx, px - 1, py - 12, 2, 4, accent);
 
       BackgroundFX.pRect(ctx, px - 2, py - 4, 4, 6, '#0284c7');
       BackgroundFX.pRect(ctx, px - 1, py - 3, 2, 4, '#67e8f9');
@@ -360,14 +391,12 @@ export class Player {
       BackgroundFX.pRect(ctx, px - 1, py - 1, 2, 2, '#f43f5e');
     }
 
-    // Shield ring
     if (this.shield) {
       const pulseR = 14 + (Math.floor(time * 8) % 2);
       BackgroundFX.drawPixelOutlineCircle(ctx, px, py, pulseR, '#67e8f9');
       BackgroundFX.drawPixelOutlineCircle(ctx, px, py, pulseR + 1, '#0284c7');
     }
 
-    // Color-coded 16-bit muzzle flash
     if (this.muzzleTimer > 0) {
       const mOuter = overdriveActive ? '#f59e0b' : overclock ? '#0284c7' : tier.outer;
       const mMid = overdriveActive ? '#fde047' : overclock ? '#67e8f9' : tier.mid;

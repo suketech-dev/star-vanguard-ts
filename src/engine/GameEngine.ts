@@ -14,7 +14,7 @@ import {
   type ModuleId,
   type RunModulesState,
 } from '../data/modules';
-import { getShipConfig, type ShipId } from '../data/ships';
+import { getMasteryCost, getShipConfig, getShipMasteryBonus, type ShipId } from '../data/ships';
 import { getUpgradeCost, type UpgradeKey } from '../data/upgrades';
 import { Boss } from '../entities/Boss';
 import {
@@ -104,6 +104,7 @@ export class GameEngine {
   private comboTimer = 0;
   private overdrive = 0;
   private overdriveTimer = 0;
+  private feverTimer = 0;
   private modules: RunModulesState = createDefaultModules();
   private draftChoices: ModuleId[] = [];
   private naniteKills = 0;
@@ -191,6 +192,7 @@ export class GameEngine {
     this.comboTimer = 0;
     this.overdrive = 0;
     this.overdriveTimer = 0;
+    this.feverTimer = 0;
     this.modules = createDefaultModules();
     this.draftChoices = [];
     this.naniteKills = 0;
@@ -213,7 +215,7 @@ export class GameEngine {
     this.accumulator = 0;
     this.pilotMoodTimer = 0;
 
-    this.player.reset(this.save.upgrades, this.save.selectedShip);
+    this.player.reset(this.save.upgrades, this.save.selectedShip, this.save.shipMastery[this.save.selectedShip] ?? 0);
     this.boss.reset();
     this.bg.reset();
     this.input.clearDrag();
@@ -326,6 +328,21 @@ export class GameEngine {
     return true;
   }
 
+  upgradeShipMastery(shipId: ShipId): boolean {
+    if (!this.save.unlockedShips.includes(shipId)) return false;
+    const current = this.save.shipMastery[shipId] ?? 0;
+    const cost = getMasteryCost(current);
+    if (cost === null || this.save.totalScrap < cost) return false;
+    this.audio.unlock();
+    this.save.totalScrap -= cost;
+    this.save.shipMastery[shipId] = current + 1;
+    this.saveDirty = true;
+    this.flushSave();
+    this.audio.powerUp();
+    this.emitHud();
+    return true;
+  }
+
   selectDraftModule(id: ModuleId): void {
     if (this.mode !== 'DRAFT' || !this.draftChoices.includes(id)) return;
     this.audio.unlock();
@@ -352,7 +369,8 @@ export class GameEngine {
 
   private addOverdrive(amount: number): void {
     if (this.overdriveTimer > 0) return;
-    const odRate = getShipConfig(this.player.shipId).overdriveRate;
+    const mastery = getShipMasteryBonus(this.player.shipId, this.player.masteryLevel);
+    const odRate = getShipConfig(this.player.shipId).overdriveRate + mastery.overdriveRateBonus;
     this.overdrive = Math.min(100, this.overdrive + amount * odRate);
     if (this.overdrive >= 100) {
       this.activateOverdrive();
@@ -506,7 +524,7 @@ export class GameEngine {
   }
 
   private spawnPowerUp(x: number, y: number, kind?: PowerUpKind): void {
-    const pool: PowerUpKind[] = ['P', 'S', 'B', 'H'];
+    const pool: PowerUpKind[] = ['P', 'S', 'B', 'H', 'M', 'X'];
     const chosen = kind ?? pool[Math.floor(Math.random() * pool.length)];
     this.powerUps.push({
       x,
@@ -532,7 +550,8 @@ export class GameEngine {
 
   private addScore(points: number): void {
     const odMult = this.overdriveTimer > 0 ? 2 : 1;
-    this.score += Math.round(points * this.combo * odMult);
+    const feverMult = this.feverTimer > 0 ? 2 : 1;
+    this.score += Math.round(points * this.combo * odMult * feverMult);
     if (this.score > this.save.highScore) {
       this.save.highScore = this.score;
       if (this.score > this.runStartHighScore) this.isNewBest = true;
@@ -678,7 +697,7 @@ export class GameEngine {
   private destroyBoss(): void {
     const bx = this.boss.x;
     const by = this.boss.y;
-    const bonus = this.boss.variant === 2 ? 5500 : 3500;
+    const bonus = this.boss.archetype === 'omega_core' ? 6000 : this.boss.archetype === 'hydra' ? 5000 : this.boss.archetype === 'seraph' ? 4500 : 3500;
     this.boss.active = false;
     this.pendingBossDraft = true;
     this.bossKills += 1;
@@ -698,7 +717,7 @@ export class GameEngine {
     this.audio.explosion(true);
     this.bg.addShake(8, 0.65);
     this.vibrate([45, 35, 85]);
-    this.spawnFloatingText(bx, by, this.boss.variant === 2 ? 'OMEGA DOWN!' : 'BOSS DOWN!', '#4ade80');
+    this.spawnFloatingText(bx, by, this.boss.archetype === 'omega_core' ? 'OMEGA DOWN!' : this.boss.archetype === 'hydra' ? 'HYDRA DOWN!' : this.boss.archetype === 'seraph' ? 'SERAPH DOWN!' : 'BOSS DOWN!', '#4ade80');
     this.waveClearDelay = 2.2;
   }
 
@@ -791,6 +810,9 @@ export class GameEngine {
     }
 
     if (this.empFlash > 0) this.empFlash = Math.max(0, this.empFlash - dt);
+    if (this.feverTimer > 0) {
+      this.feverTimer = Math.max(0, this.feverTimer - dt);
+    }
     if (this.overdriveTimer > 0) {
       this.overdriveTimer = Math.max(0, this.overdriveTimer - dt);
       this.overdrive = (this.overdriveTimer / OVERDRIVE_DURATION) * 100;
@@ -913,19 +935,29 @@ export class GameEngine {
       }
       if (hit && !b.active) continue;
 
-      // Hit boss
-      if (
-        b.active &&
-        this.boss.active &&
-        CollisionSystem.circleRectHit(b.x, b.y, b.r, this.boss.x, this.boss.y, 64, 40)
-      ) {
-        this.boss.hp -= b.dmg;
-        this.boss.hitFlash = 0.07;
-        b.active = false;
-        this.audio.hit();
-        this.triggerChainArc(this.boss.x, this.boss.y, null);
-        if (this.boss.hp <= 0) {
-          this.destroyBoss();
+      // Hit boss (supports destructible Seraph wings, Hydra heads & Omega Core armor rings)
+      if (b.active && this.boss.active) {
+        const res = this.boss.applyBulletHit(b.x, b.y, b.r, b.dmg);
+        if (res.hit) {
+          b.active = false;
+          this.audio.hit();
+          if (res.armorDeflected) {
+            this.spawnRingParticle(b.x, b.y, '#fde047', 7);
+          } else {
+            this.triggerChainArc(this.boss.x, this.boss.y, null);
+          }
+          if (res.destroyedSubPart) {
+            const sp = res.destroyedSubPart;
+            this.spawnExplosion(sp.x, sp.y, true);
+            this.spawnRingParticle(sp.x, sp.y, '#f59e0b', 18);
+            this.spawnScrap(sp.x, sp.y, 5);
+            this.addScore(400);
+            this.spawnFloatingText(sp.x, sp.y, sp.label, '#fde047');
+            this.audio.explosion();
+          }
+          if (this.boss.hp <= 0) {
+            this.destroyBoss();
+          }
         }
       }
     }
@@ -953,7 +985,7 @@ export class GameEngine {
     }
 
     // Boss
-    this.boss.update(dt, this.enemyBullets, () => this.audio.bossWarn());
+    this.boss.update(dt, this.enemyBullets, () => this.audio.bossWarn(), this.player.x, this.player.y);
     if (this.boss.active && this.boss.phase === 2 && this.boss.laser.firing) {
       const hw = this.boss.laser.width * 0.5;
       if (this.player.y > this.boss.y + 16) {
@@ -992,7 +1024,7 @@ export class GameEngine {
         CollisionSystem.circleHit(
           this.player.x,
           this.player.y,
-          this.player.hitboxR + 13 + getShipConfig(this.player.shipId).grazeBonus,
+          this.player.hitboxR + 13 + getShipConfig(this.player.shipId).grazeBonus + getShipMasteryBonus(this.player.shipId, this.player.masteryLevel).grazeBonus,
           b.x,
           b.y,
           b.r
@@ -1027,8 +1059,9 @@ export class GameEngine {
       }
       if (d < 14) {
         s.active = false;
-        this.scrapCount += 1;
-        this.save.totalScrap += 1;
+        const gain = this.feverTimer > 0 ? 2 : 1;
+        this.scrapCount += gain;
+        this.save.totalScrap += gain;
         this.saveDirty = true;
         this.addScore(s.value);
         this.audio.scrap();
@@ -1071,6 +1104,27 @@ export class GameEngine {
         } else if (pu.kind === 'B') {
           this.player.bombs = Math.min(7, this.player.bombs + 1);
           this.spawnFloatingText(pu.x, pu.y, 'EMP +1', '#fde047');
+        } else if (pu.kind === 'M') {
+          let pulled = 0;
+          const gain = this.feverTimer > 0 ? 2 : 1;
+          for (const s of this.scraps.items) {
+            if (!s.active) continue;
+            s.active = false;
+            pulled += gain;
+            this.addScore(s.value);
+          }
+          if (pulled > 0) {
+            this.scrapCount += pulled;
+            this.save.totalScrap += pulled;
+            this.saveDirty = true;
+          }
+          this.addOverdrive(35);
+          this.spawnRingParticle(this.player.x, this.player.y, '#67e8f9', 26);
+          this.spawnFloatingText(pu.x, pu.y, 'OD MAGNET!', '#67e8f9');
+        } else if (pu.kind === 'X') {
+          this.feverTimer = 6.0;
+          this.spawnRingParticle(this.player.x, this.player.y, '#f472b6', 24);
+          this.spawnFloatingText(pu.x, pu.y, 'FEVER x2!', '#f472b6');
         } else {
           this.player.hp = Math.min(this.player.maxHp, this.player.hp + 1);
           this.spawnFloatingText(pu.x, pu.y, 'REPAIR +1', '#4ade80');
@@ -1215,7 +1269,11 @@ export class GameEngine {
             ? '#38bdf8'
             : pu.kind === 'B'
               ? '#fde047'
-              : '#4ade80';
+              : pu.kind === 'M'
+                ? '#c084fc'
+                : pu.kind === 'X'
+                  ? '#f472b6'
+                  : '#4ade80';
       BackgroundFX.pRect(ctx, px - 7, py - 7, 14, 14, '#0a0816');
       BackgroundFX.pRect(ctx, px - 6, py - 6, 12, 12, c);
       BackgroundFX.pRect(ctx, px - 5, py - 5, 10, 10, '#1b1833');
@@ -1309,6 +1367,7 @@ export class GameEngine {
       upgrades: { ...this.save.upgrades },
       selectedShip: this.save.selectedShip,
       unlockedShips: [...this.save.unlockedShips],
+      shipMastery: { ...this.save.shipMastery },
       grazeCount: this.grazeCount,
       combo: this.combo,
       comboTimer: this.comboTimer,
@@ -1316,6 +1375,7 @@ export class GameEngine {
       overdriveActive: this.overdriveTimer > 0,
       overdriveTimer: this.overdriveTimer,
       overclockTimer: this.player.overclockTimer,
+      feverTimer: this.feverTimer,
       modules: { ...this.modules },
       draftChoices: [...this.draftChoices],
       runSummary: {

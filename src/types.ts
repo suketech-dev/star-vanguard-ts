@@ -1,6 +1,6 @@
 import type { MissionEvaluation, RunRankResult } from './data/missions';
 import type { ModuleId, RunModulesState } from './data/modules';
-import type { ShipId } from './data/ships';
+import type { ShipId, ShipMasteryState } from './data/ships';
 import type { UpgradesState } from './data/upgrades';
 
 export const LOGICAL_W = 225;
@@ -17,7 +17,7 @@ export type EnemyKind =
   | 'meteor';
 export type SpawnKind = EnemyKind | 'boss';
 export type EliteModifier = 'armored' | 'volatile' | 'frenzied';
-export type PowerUpKind = 'P' | 'S' | 'B' | 'H';
+export type PowerUpKind = 'P' | 'S' | 'B' | 'H' | 'M' | 'X';
 export type PilotMood = 'normal' | 'power' | 'hit';
 
 export interface WeaponTierConfig {
@@ -63,6 +63,7 @@ export interface HudSnapshot {
   upgrades: UpgradesState;
   selectedShip: ShipId;
   unlockedShips: ShipId[];
+  shipMastery: ShipMasteryState;
   grazeCount: number;
   combo: number;
   comboTimer: number;
@@ -70,6 +71,7 @@ export interface HudSnapshot {
   overdriveActive: boolean;
   overdriveTimer: number;
   overclockTimer: number;
+  feverTimer: number;
   modules: RunModulesState;
   draftChoices: ModuleId[];
   runSummary: {

@@ -1204,3 +1204,55 @@ button:focus-visible {
     transition: none !important;
   }
 }
+
+/* v1.4.0 Per-Ship Mastery & Fever Chip */
+.ship-card {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.ship-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mastery-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px solid var(--edge);
+}
+
+.mastery-row .upg-pips {
+  margin-top: 0;
+}
+
+.mastery-btn {
+  min-height: 36px;
+  padding: 4px 8px;
+  background: var(--panel);
+  color: var(--gold);
+  border: 2px solid var(--gold);
+  box-shadow: 2px 2px 0 #000000;
+  font-family: inherit;
+  font-size: 7px;
+  cursor: pointer;
+}
+
+.mastery-btn:disabled {
+  opacity: 0.55;
+  border-color: var(--edge);
+  color: var(--muted);
+  cursor: default;
+}
+
+.fever-chip {
+  color: #0a0816 !important;
+  background: #f472b6 !important;
+  border-color: #fde047 !important;
+}

@@ -1,4 +1,5 @@
 import type { SpawnKind } from '../types';
+import { getBossConfig } from './bosses';
 
 export interface WaveEventConfig {
   readonly t: number;
@@ -68,7 +69,7 @@ export const WAVE_BLUEPRINTS: Readonly<Record<number, WaveBlueprint>> = {
     ],
   },
   5: {
-    subtitle: 'DREADNOUGHT BOSS',
+    subtitle: 'IRON DREADNOUGHT',
     isBoss: true,
     events: [{ t: 1.3, type: 'boss', count: 1, interval: 0, pattern: 'boss' }],
   },
@@ -79,12 +80,11 @@ export function getWaveScript(waveNum: number): ScaledWaveScript {
   const cycleWave = ((safeWave - 1) % 5) + 1;
   const loopTier = Math.floor((safeWave - 1) / 5);
   const base = WAVE_BLUEPRINTS[cycleWave];
-  const subtitle =
-    base.isBoss && safeWave >= 10
-      ? 'OMEGA DREADNOUGHT'
-      : loopTier >= 1 && !base.isBoss
-        ? `ELITE ${base.subtitle}`
-        : base.subtitle;
+  const subtitle = base.isBoss
+    ? getBossConfig(safeWave).displayName
+    : loopTier >= 1
+      ? `ELITE ${base.subtitle}`
+      : base.subtitle;
   return {
     ...base,
     subtitle,

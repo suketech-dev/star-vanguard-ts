@@ -7,7 +7,8 @@ import {
   getNaniteKillThreshold,
   rollDraftChoices,
 } from '../src/data/modules';
-import { getShipConfig } from '../src/data/ships';
+import { getBossConfig } from '../src/data/bosses';
+import { getMasteryCost, getShipConfig, getShipMasteryBonus } from '../src/data/ships';
 import { getUpgradeCost } from '../src/data/upgrades';
 import { getWaveScript } from '../src/data/waves';
 import { ObjectPool } from '../src/engine/ObjectPool';
@@ -73,13 +74,13 @@ describe('getWaveScript & WaveDirector', () => {
     expect(w1.hpScale).toBe(1);
     expect(w3.events.some((e) => e.type === 'miniboss')).toBe(true);
     expect(w5.isBoss).toBe(true);
-    expect(w5.subtitle).toBe('DREADNOUGHT BOSS');
+    expect(w5.subtitle).toBe('IRON DREADNOUGHT');
     expect(w6.cycleWave).toBe(1);
     expect(w6.loopTier).toBe(1);
     expect(w6.subtitle).toBe('ELITE SPIDER DRONES');
     expect(w6.hpScale).toBeCloseTo(1.45);
     expect(w6.speedScale).toBeCloseTo(1.14);
-    expect(w10.subtitle).toBe('OMEGA DREADNOUGHT');
+    expect(w10.subtitle).toBe('SOLAR SERAPH');
   });
 
   it('schedules and emits spawns chronologically', () => {
@@ -138,6 +139,7 @@ describe('SaveManager', () => {
       upgrades: { hull: 0, weapon: 0, magnet: 0, emp: 0 },
       selectedShip: 'vanguard',
       unlockedShips: ['vanguard'],
+      shipMastery: { vanguard: 0, phantom: 0, titan: 0 },
     });
   });
 
@@ -164,6 +166,7 @@ describe('SaveManager', () => {
       upgrades: { hull: 2, weapon: 9, magnet: -1, emp: 1 },
       selectedShip: 'phantom',
       unlockedShips: ['vanguard', 'phantom'],
+      shipMastery: { vanguard: 5, phantom: 9, titan: -2 },
     });
     expect(mgr.load()).toEqual({
       highScore: 12345,
@@ -175,6 +178,7 @@ describe('SaveManager', () => {
       upgrades: { hull: 2, weapon: 3, magnet: 0, emp: 1 },
       selectedShip: 'phantom',
       unlockedShips: ['vanguard', 'phantom'],
+      shipMastery: { vanguard: 5, phantom: 5, titan: 0 },
     });
   });
 });
@@ -250,7 +254,7 @@ describe('Boss state machine', () => {
     const bullets = new ObjectPool(32, createEnemyBullet);
     boss.spawn(1, 5);
     boss.y = boss.targetY;
-    expect(boss.variant).toBe(1);
+    expect(boss.archetype).toBe('dreadnought');
     expect(boss.phase).toBe(1);
 
     boss.hp = Math.floor(boss.maxHp * 0.4);
@@ -270,13 +274,14 @@ describe('Boss state machine', () => {
     expect(boss.laser.firing).toBe(false);
   });
 
-  it('spawns Omega Variant 2 on W10+ with twin laser beams', () => {
+  it('spawns Solar Seraph on W10 with twin laser beams and destructible wings', () => {
     const boss = new Boss();
     const bullets = new ObjectPool(48, createEnemyBullet);
     boss.spawn(1.45, 10);
     boss.y = boss.targetY;
-    expect(boss.variant).toBe(2);
-    expect(boss.name).toBe('OMEGA MK-2');
+    expect(boss.archetype).toBe('seraph');
+    expect(boss.name).toBe('SOLAR SERAPH');
+    expect(boss.subParts.length).toBe(2);
 
     boss.hp = Math.floor(boss.maxHp * 0.4);
     boss.update(0.016, bullets);
@@ -364,5 +369,73 @@ describe('Run Rank & Micro-Missions', () => {
       score: 25000,
     });
     expect(evals.every((m) => m.completed)).toBe(true);
+  });
+});
+
+describe('v1.4.0: 4 Distinct Stage Bosses & Sub-Parts', () => {
+  it('rotates through 4 distinct boss archetypes on W5, W10, W15, W20 and MK-2 on W25', () => {
+    expect(getBossConfig(5).archetype).toBe('dreadnought');
+    expect(getBossConfig(10).archetype).toBe('seraph');
+    expect(getBossConfig(15).archetype).toBe('hydra');
+    expect(getBossConfig(20).archetype).toBe('omega_core');
+    expect(getBossConfig(25).archetype).toBe('dreadnought');
+    expect(getBossConfig(25).displayName).toBe('IRON DREADNOUGHT MK-2');
+  });
+
+  it('destroys Solar Seraph wing sub-part when taking lethal sub-part damage', () => {
+    const boss = new Boss();
+    boss.spawn(1, 10);
+    boss.y = boss.targetY;
+    const leftWing = boss.subParts[0];
+    const pos = boss.getSubPartWorldPos(leftWing);
+    const res = boss.applyBulletHit(pos.x, pos.y, 4, leftWing.maxHp + 10);
+    expect(res.hit).toBe(true);
+    expect(res.destroyedSubPart?.label).toBe('WING BREAK!');
+    expect(leftWing.alive).toBe(false);
+  });
+});
+
+describe('v1.4.0: Per-Ship Mastery & Zero-Loss Save Migration', () => {
+  it('computes mastery costs, Lv5 skin unlock, and ship-specific bonuses', () => {
+    expect(getMasteryCost(0)).toBe(40);
+    expect(getMasteryCost(4)).toBe(320);
+    expect(getMasteryCost(5)).toBeNull();
+
+    const van5 = getShipMasteryBonus('vanguard', 5);
+    expect(van5.rofMult).toBeCloseTo(0.8);
+    expect(van5.skinUnlocked).toBe(true);
+
+    const pha3 = getShipMasteryBonus('phantom', 3);
+    expect(pha3.grazeBonus).toBe(6);
+    expect(pha3.overdriveRateBonus).toBeCloseTo(0.18);
+    expect(pha3.skinUnlocked).toBe(false);
+
+    const tit5 = getShipMasteryBonus('titan', 5);
+    expect(tit5.dmgBonus).toBeCloseTo(0.4);
+    expect(tit5.skinUnlocked).toBe(true);
+  });
+
+  it('migrates legacy v1.3 saves without shipMastery without losing scrap or highScore', () => {
+    const legacy = JSON.stringify({
+      highScore: 9900,
+      bestWave: 7,
+      totalScrap: 165,
+      upgrades: { hull: 2, weapon: 1, magnet: 1, emp: 0 },
+      selectedShip: 'titan',
+      unlockedShips: ['vanguard', 'titan'],
+    });
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: {
+        getItem: () => legacy,
+        setItem: () => undefined,
+      },
+      configurable: true,
+    });
+    const mgr = new SaveManager('legacy_test');
+    const loaded = mgr.load();
+    expect(loaded.highScore).toBe(9900);
+    expect(loaded.totalScrap).toBe(165);
+    expect(loaded.selectedShip).toBe('titan');
+    expect(loaded.shipMastery).toEqual({ vanguard: 0, phantom: 0, titan: 0 });
   });
 });

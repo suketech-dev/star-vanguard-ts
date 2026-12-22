@@ -1,4 +1,10 @@
-import { isValidShipId, type ShipId } from '../data/ships';
+import {
+  clampMasteryLevel,
+  DEFAULT_SHIP_MASTERY,
+  isValidShipId,
+  type ShipId,
+  type ShipMasteryState,
+} from '../data/ships';
 import {
   clampUpgradeLevel,
   DEFAULT_UPGRADES,
@@ -15,6 +21,7 @@ export interface SaveData {
   upgrades: UpgradesState;
   selectedShip: ShipId;
   unlockedShips: ShipId[];
+  shipMastery: ShipMasteryState;
 }
 
 const DEFAULT_SAVE: SaveData = {
@@ -27,6 +34,7 @@ const DEFAULT_SAVE: SaveData = {
   upgrades: { ...DEFAULT_UPGRADES },
   selectedShip: 'vanguard',
   unlockedShips: ['vanguard'],
+  shipMastery: { ...DEFAULT_SHIP_MASTERY },
 };
 
 export function clampTouchSensitivity(value: unknown): number {
@@ -40,6 +48,16 @@ function normalizeUpgrades(raw: Partial<UpgradesState> | undefined): UpgradesSta
     weapon: clampUpgradeLevel(raw?.weapon),
     magnet: clampUpgradeLevel(raw?.magnet),
     emp: clampUpgradeLevel(raw?.emp),
+  };
+}
+
+function normalizeShipMastery(
+  raw: Partial<ShipMasteryState> | undefined
+): ShipMasteryState {
+  return {
+    vanguard: clampMasteryLevel(raw?.vanguard),
+    phantom: clampMasteryLevel(raw?.phantom),
+    titan: clampMasteryLevel(raw?.titan),
   };
 }
 
@@ -73,6 +91,7 @@ export class SaveManager {
           ...DEFAULT_SAVE,
           upgrades: { ...DEFAULT_UPGRADES },
           unlockedShips: ['vanguard'],
+          shipMastery: { ...DEFAULT_SHIP_MASTERY },
         };
       }
       const parsed = JSON.parse(raw) as Partial<SaveData>;
@@ -98,12 +117,14 @@ export class SaveManager {
         upgrades: normalizeUpgrades(parsed.upgrades),
         selectedShip,
         unlockedShips,
+        shipMastery: normalizeShipMastery(parsed.shipMastery),
       };
     } catch {
       return {
         ...DEFAULT_SAVE,
         upgrades: { ...DEFAULT_UPGRADES },
         unlockedShips: ['vanguard'],
+        shipMastery: { ...DEFAULT_SHIP_MASTERY },
       };
     }
   }
@@ -124,6 +145,7 @@ export class SaveManager {
           upgrades: normalizeUpgrades(data.upgrades),
           selectedShip,
           unlockedShips,
+          shipMastery: normalizeShipMastery(data.shipMastery),
         })
       );
     } catch {

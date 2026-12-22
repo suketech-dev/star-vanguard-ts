@@ -1,6 +1,6 @@
 import './style.css';
 import { getModuleConfig, MODULE_CONFIGS } from './data/modules';
-import { SHIP_CONFIGS } from './data/ships';
+import { getMasteryCost, MAX_MASTERY_LEVEL, SHIP_CONFIGS, type ShipId } from './data/ships';
 import { getUpgradeCost, UPGRADE_CONFIGS } from './data/upgrades';
 import { GameEngine } from './engine/GameEngine';
 import { PixelFont } from './systems/PixelFont';
@@ -12,7 +12,12 @@ import {
   type PilotMood,
 } from './types';
 
-function drawPilotPortrait(canvas: HTMLCanvasElement, mood: PilotMood): void {
+function drawPilotPortrait(
+  canvas: HTMLCanvasElement,
+  mood: PilotMood,
+  shipId: ShipId = 'vanguard',
+  masteryLv = 0
+): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.imageSmoothingEnabled = false;
@@ -24,38 +29,84 @@ function drawPilotPortrait(canvas: HTMLCanvasElement, mood: PilotMood): void {
   p(0, 0, 24, 24, mood === 'hit' ? '#450a0a' : '#1b1833');
   p(0, 0, 24, 2, mood === 'hit' ? '#7f1d1d' : '#2d2950');
 
-  p(2, 18, 20, 6, '#0a0816');
-  p(3, 19, 18, 5, '#475569');
-  p(5, 19, 14, 5, '#cbd5e1');
-  p(9, 20, 6, 4, '#dc2626');
+  if (shipId === 'phantom') {
+    // Cyber stealth pilot: dark indigo helmet + sleek neon cyan visor
+    p(2, 18, 20, 6, '#0a0816');
+    p(3, 19, 18, 5, '#1e1b4b');
+    p(5, 19, 14, 5, '#312e81');
+    p(9, 20, 6, 4, '#67e8f9');
 
-  p(4, 3, 16, 15, '#0a0816');
-  p(5, 4, 14, 13, '#94a3b8');
-  p(6, 4, 12, 11, '#e2e8f0');
+    p(4, 3, 16, 15, '#0a0816');
+    p(5, 4, 14, 13, '#1e1b4b');
+    p(6, 4, 12, 11, '#312e81');
+    p(7, 2, 10, 2, '#67e8f9');
 
-  p(10, 1, 4, 8, '#0a0816');
-  p(11, 2, 2, 6, '#dc2626');
-  p(11, 2, 1, 3, '#f87171');
+    p(5, 9, 14, 4, '#0a0816');
+    const vColor = mood === 'hit' ? '#ef4444' : mood === 'power' ? '#fde047' : '#67e8f9';
+    p(6, 10, 12, 2, vColor);
+    p(7, 10, 5, 1, '#ffffff');
+    p(8, 14, 8, 3, '#1e293b');
+    p(9, 15, 6, 1, '#38bdf8');
+  } else if (shipId === 'titan') {
+    // Heavy armor pilot: slate/gold tank helmet + crimson heavy visor
+    p(1, 18, 22, 6, '#0a0816');
+    p(2, 19, 20, 5, '#334155');
+    p(4, 19, 16, 5, '#64748b');
+    p(8, 20, 8, 4, '#f59e0b');
 
-  p(6, 9, 12, 5, '#0a0816');
-  if (mood === 'hit') {
-    p(7, 10, 10, 3, '#ef4444');
-    p(8, 10, 4, 1, '#fef08a');
-  } else if (mood === 'power') {
-    p(7, 10, 10, 3, '#38bdf8');
-    p(8, 10, 5, 1, '#ffffff');
+    p(3, 2, 18, 16, '#0a0816');
+    p(4, 3, 16, 14, '#475569');
+    p(5, 4, 14, 11, '#64748b');
+    p(7, 2, 10, 3, '#f59e0b');
+    p(8, 3, 8, 1, '#fde047');
+
+    p(6, 9, 12, 5, '#0a0816');
+    const vColor = mood === 'hit' ? '#fef08a' : mood === 'power' ? '#4ade80' : '#f43f5e';
+    p(7, 10, 10, 3, vColor);
+    p(8, 10, 4, 1, '#ffffff');
+    p(7, 14, 10, 4, '#334155');
+    p(9, 15, 6, 2, '#94a3b8');
   } else {
-    p(7, 10, 10, 3, '#f59e0b');
-    p(8, 10, 5, 1, '#fde047');
-    p(14, 10, 2, 3, '#b45309');
+    // Vanguard classic ace pilot: white/crimson helmet + gold visor
+    p(2, 18, 20, 6, '#0a0816');
+    p(3, 19, 18, 5, '#475569');
+    p(5, 19, 14, 5, '#cbd5e1');
+    p(9, 20, 6, 4, '#dc2626');
+
+    p(4, 3, 16, 15, '#0a0816');
+    p(5, 4, 14, 13, '#94a3b8');
+    p(6, 4, 12, 11, '#e2e8f0');
+
+    p(10, 1, 4, 8, '#0a0816');
+    p(11, 2, 2, 6, '#dc2626');
+    p(11, 2, 1, 3, '#f87171');
+
+    p(6, 9, 12, 5, '#0a0816');
+    if (mood === 'hit') {
+      p(7, 10, 10, 3, '#ef4444');
+      p(8, 10, 4, 1, '#fef08a');
+    } else if (mood === 'power') {
+      p(7, 10, 10, 3, '#38bdf8');
+      p(8, 10, 5, 1, '#ffffff');
+    } else {
+      p(7, 10, 10, 3, '#f59e0b');
+      p(8, 10, 5, 1, '#fde047');
+      p(14, 10, 2, 3, '#b45309');
+    }
+
+    p(8, 14, 8, 4, '#fed7aa');
+    p(9, 15, 6, 2, mood === 'hit' ? '#991b1b' : '#ffffff');
+    p(10, 16, 4, 1, '#7c2d12');
   }
 
-  p(8, 14, 8, 4, '#fed7aa');
-  p(9, 15, 6, 2, mood === 'hit' ? '#991b1b' : '#ffffff');
-  p(10, 16, 4, 1, '#7c2d12');
+  // Lv5 Mastery Ace Star Badge in top-right corner
+  if (masteryLv >= MAX_MASTERY_LEVEL) {
+    p(19, 1, 4, 4, '#0a0816');
+    p(20, 2, 2, 2, '#fde047');
+  }
 }
 
-function drawShipPreview(canvas: HTMLCanvasElement, shipId: 'vanguard' | 'phantom' | 'titan'): void {
+function drawShipPreview(canvas: HTMLCanvasElement, shipId: ShipId, skin = false): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.imageSmoothingEnabled = false;
@@ -63,7 +114,8 @@ function drawShipPreview(canvas: HTMLCanvasElement, shipId: 'vanguard' | 'phanto
     ctx.fillStyle = c;
     ctx.fillRect(x, y, w, h);
   };
-  p(0, 0, 28, 28, '#0a0816');
+  p(0, 0, 28, 28, skin ? '#1f1638' : '#0a0816');
+  if (skin) p(22, 2, 4, 4, '#fde047');
   const cx = 14;
   const cy = 14;
   if (shipId === 'phantom') {
@@ -195,6 +247,7 @@ function bootstrap(): void {
   let lastDraftKey = '';
   let lastModKey = '';
   let lastHangarKey = '';
+  let lastPilotKey = '';
   let lastMissionKey = '';
   let hangarTab: 'upgrades' | 'ships' = 'upgrades';
   let hangarOpen = false;
@@ -215,7 +268,7 @@ function bootstrap(): void {
   const pauseMissionsEl = document.getElementById('pause-missions') as HTMLElement;
 
   const renderHangar = (s: HudSnapshot) => {
-    const key = `${hangarTab}|${s.totalScrap}|${s.selectedShip}|${s.unlockedShips.join(',')}|${s.upgrades.hull},${s.upgrades.weapon},${s.upgrades.magnet},${s.upgrades.emp}`;
+    const key = `${hangarTab}|${s.totalScrap}|${s.selectedShip}|${s.unlockedShips.join(',')}|${s.shipMastery.vanguard},${s.shipMastery.phantom},${s.shipMastery.titan}|${s.upgrades.hull},${s.upgrades.weapon},${s.upgrades.magnet},${s.upgrades.emp}`;
     if (key === lastHangarKey) return;
     lastHangarKey = key;
     tabUpgradesBtn.classList.toggle('active', hangarTab === 'upgrades');
@@ -230,28 +283,36 @@ function bootstrap(): void {
     for (const ship of SHIP_CONFIGS) {
       const unlocked = s.unlockedShips.includes(ship.id);
       const equipped = s.selectedShip === ship.id;
+      const mLvl = s.shipMastery[ship.id] ?? 0;
+      const mCost = getMasteryCost(mLvl);
+      const skinOn = mLvl >= MAX_MASTERY_LEVEL;
+
       const row = document.createElement('div');
-      row.className = equipped ? 'upg-row ship-equipped' : 'upg-row';
+      row.className = equipped ? 'upg-row ship-card ship-equipped' : 'upg-row ship-card';
+
+      const topRow = document.createElement('div');
+      topRow.className = 'ship-card-top';
 
       const preview = document.createElement('canvas');
       preview.className = 'ship-preview';
       preview.width = 28;
       preview.height = 28;
-      preview.style.borderColor = ship.color;
-      drawShipPreview(preview, ship.id);
+      preview.style.borderColor = skinOn ? '#fde047' : ship.color;
+      drawShipPreview(preview, ship.id, skinOn);
 
       const info = document.createElement('div');
       info.className = 'upg-info';
       const name = document.createElement('div');
       name.className = 'upg-name';
       name.style.color = ship.color;
-      name.textContent = ship.name;
+      name.textContent = skinOn ? `${ship.name} [ACE]` : `${ship.name} M${mLvl}`;
       const desc = document.createElement('div');
       desc.className = 'upg-desc';
-      desc.textContent = ship.desc;
+      desc.textContent = unlocked ? ship.masteryDesc : ship.desc;
       info.append(name, desc);
 
       const btn = document.createElement('button');
+      btn.type = 'button';
       btn.className = 'upg-buy';
       if (equipped) {
         btn.textContent = 'ACTIVE';
@@ -271,7 +332,37 @@ function bootstrap(): void {
         });
       }
 
-      row.append(preview, info, btn);
+      topRow.append(preview, info, btn);
+      row.appendChild(topRow);
+
+      if (unlocked) {
+        const mRow = document.createElement('div');
+        mRow.className = 'mastery-row';
+        const pips = document.createElement('div');
+        pips.className = 'upg-pips';
+        for (let i = 0; i < MAX_MASTERY_LEVEL; i++) {
+          const pip = document.createElement('span');
+          pip.className = 'upg-pip';
+          if (i < mLvl) pip.style.background = i === MAX_MASTERY_LEVEL - 1 ? '#fde047' : ship.color;
+          pips.appendChild(pip);
+        }
+        const mBtn = document.createElement('button');
+        mBtn.type = 'button';
+        mBtn.className = 'mastery-btn';
+        if (mCost === null) {
+          mBtn.textContent = `SKIN: ${ship.skinName}`;
+          mBtn.disabled = true;
+        } else {
+          mBtn.textContent = `MASTERY +1 (${mCost})`;
+          mBtn.disabled = s.totalScrap < mCost;
+          mBtn.addEventListener('click', () => {
+            engine.upgradeShipMastery(ship.id);
+          });
+        }
+        mRow.append(pips, mBtn);
+        row.appendChild(mRow);
+      }
+
       shipListEl.appendChild(row);
     }
 
@@ -364,10 +455,17 @@ function bootstrap(): void {
   };
 
   const renderModChips = (s: HudSnapshot) => {
-    const key = MODULE_CONFIGS.map((m) => s.modules[m.id] ?? 0).join(',');
+    const feverSec = s.feverTimer > 0 ? Math.ceil(s.feverTimer) : 0;
+    const key = `${feverSec}|` + MODULE_CONFIGS.map((m) => s.modules[m.id] ?? 0).join(',');
     if (key === lastModKey) return;
     lastModKey = key;
     modChipsEl.innerHTML = '';
+    if (feverSec > 0) {
+      const fChip = document.createElement('span');
+      fChip.className = 'mod-chip fever-chip';
+      fChip.textContent = `FEVER x2 ${feverSec}S`;
+      modChipsEl.appendChild(fChip);
+    }
     for (const cfg of MODULE_CONFIGS) {
       const lvl = s.modules[cfg.id] ?? 0;
       if (lvl <= 0) continue;
@@ -436,6 +534,11 @@ function bootstrap(): void {
     });
 
     renderModChips(s);
+    const pKey = `${s.selectedShip}|${s.shipMastery[s.selectedShip] ?? 0}`;
+    if (pKey !== lastPilotKey) {
+      lastPilotKey = pKey;
+      drawPilotPortrait(pilotCanvas, 'normal', s.selectedShip, s.shipMastery[s.selectedShip] ?? 0);
+    }
 
     bombCountEl.textContent = String(s.bombs);
     bombBtn.disabled = s.mode !== 'PLAYING' || s.bombs <= 0;
@@ -499,7 +602,7 @@ function bootstrap(): void {
   const engine = new GameEngine(gameCanvas, {
     onHudUpdate: updateHud,
     onBanner: showBanner,
-    onPilotMood: (mood) => drawPilotPortrait(pilotCanvas, mood),
+    onPilotMood: (mood) => drawPilotPortrait(pilotCanvas, mood, lastHud?.selectedShip ?? 'vanguard', lastHud ? (lastHud.shipMastery[lastHud.selectedShip] ?? 0) : 0),
   });
 
   const openHangar = () => {
