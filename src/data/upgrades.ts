@@ -55,7 +55,7 @@ export const UPGRADE_CONFIGS: readonly UpgradeConfig[] = [
   {
     key: 'emp',
     label: 'EMP BAY',
-    desc: '+1 START EMP / LV',
+    desc: '+1 START EMP (MAX 5)',
     maxLevel: 5,
     costs: [15, 32, 55, 130, 270],
     color: '#4ade80',
@@ -63,7 +63,7 @@ export const UPGRADE_CONFIGS: readonly UpgradeConfig[] = [
   {
     key: 'greed',
     label: 'SCRAP MULT',
-    desc: '+10% SCRAP / LV',
+    desc: '+15% SCRAP / LV',
     maxLevel: 5,
     costs: [20, 45, 90, 170, 320],
     color: '#c084fc',
@@ -84,5 +84,5 @@ export function clampUpgradeLevel(value: unknown, maxLevel = MAX_UPGRADE_LEVEL):
 }
 
 export function getScrapMultiplier(greedLevel: number): number {
-  return 1 + clampUpgradeLevel(greedLevel) * 0.1;
+  return 1 + clampUpgradeLevel(greedLevel) * 0.15;
 }

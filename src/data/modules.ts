@@ -145,8 +145,13 @@ export function calcEmpBossDamage(
   empSurgeLevel: number,
   stormEmpEx = false
 ): number {
-  const mult = (1 + Math.max(0, empSurgeLevel) * 0.6) * (stormEmpEx ? 1.35 : 1);
-  return Math.round((28 * Math.max(1, hpScale) + Math.max(0, bossMaxHp) * 0.12) * mult);
+  const safeBossHp = Math.max(0, bossMaxHp);
+  if (safeBossHp <= 0) return 0;
+  const baseRatio = 0.15 + Math.max(0, empSurgeLevel) * 0.03;
+  const mult = stormEmpEx ? 1.15 : 1;
+  const raw = Math.round((16 * Math.max(1, hpScale) + safeBossHp * baseRatio) * mult);
+  const cap = Math.round(safeBossHp * 0.24);
+  return Math.min(cap, raw);
 }
 
 export function getNaniteKillThreshold(naniteLevel: number, repairPodEx = false): number {

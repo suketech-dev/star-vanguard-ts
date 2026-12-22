@@ -3,7 +3,7 @@ export type ShipId = 'vanguard' | 'phantom' | 'titan' | 'nova';
 export type ShipMasteryState = Record<ShipId, number>;
 
 export const MAX_MASTERY_LEVEL = 5;
-export const MASTERY_COSTS: readonly number[] = [40, 80, 140, 220, 320] as const;
+export const MASTERY_COSTS: readonly number[] = [35, 70, 120, 190, 280] as const;
 
 export const DEFAULT_SHIP_MASTERY: ShipMasteryState = {
   vanguard: 0,

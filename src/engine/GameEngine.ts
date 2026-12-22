@@ -1291,7 +1291,7 @@ export class GameEngine {
           this.player.shield = true;
           this.spawnFloatingText(pu.x, pu.y, 'SHIELD ON', '#67e8f9');
         } else if (pu.kind === 'B') {
-          this.player.bombs = Math.min(7, this.player.bombs + 1);
+          this.player.bombs = Math.min(5, this.player.bombs + 1);
           this.spawnFloatingText(pu.x, pu.y, 'EMP +1', '#fde047');
         } else if (pu.kind === 'M') {
           let pulled = 0;

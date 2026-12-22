@@ -47,8 +47,8 @@ export class Boss {
   public x = LOGICAL_W / 2;
   public y = -48;
   public targetY = 96;
-  public hp = 250;
-  public maxHp = 250;
+  public hp = 360;
+  public maxHp = 360;
   public r = 28;
   public phase: 1 | 2 = 1;
   public age = 0;
@@ -75,7 +75,8 @@ export class Boss {
     this.name = cfg.displayName;
     this.x = LOGICAL_W / 2;
     this.y = -48;
-    this.hp = Math.round(cfg.baseHp * hpScale);
+    const tierScale = 1 + Math.max(0, cfg.tier - 1) * 0.45;
+    this.hp = Math.round(cfg.baseHp * hpScale * tierScale);
     this.maxHp = this.hp;
     this.phase = 1;
     this.age = 0;

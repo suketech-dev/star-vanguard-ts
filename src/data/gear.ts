@@ -4,7 +4,7 @@ export type CharmGearId = 'lucky_magnet' | 'bounty_tag' | 'emergency_emp';
 export type GearId = CoreGearId | CharmGearId;
 
 export const MAX_GEAR_RANK = 4; // 0=locked, 1=C, 2=B, 3=A, 4=S
-export const GEAR_COSTS: readonly number[] = [80, 140, 240, 420] as const;
+export const GEAR_COSTS: readonly number[] = [60, 110, 190, 320] as const;
 export const GEAR_RANK_LABELS: readonly string[] = ['LOCKED', 'C', 'B', 'A', 'S'] as const;
 export const GEAR_RANK_COLORS: readonly string[] = [
   '#cbd5e1',
@@ -44,7 +44,7 @@ export const GEAR_CONFIGS: readonly GearConfig[] = [
     id: 'glass_cannon',
     slot: 'core',
     name: 'GLASS CANNON',
-    desc: '+20-35% DMG, -1 MAX HP',
+    desc: '+20-35% DMG, -2 MAX HP',
     color: '#f43f5e',
   },
   {
@@ -159,7 +159,7 @@ export function getGearEffectBonus(gear: GearState): GearEffectBonus {
 
   return {
     dmgMult: core === 'glass_cannon' && coreRank > 0 ? 1.2 + (coreRank - 1) * 0.05 : 1.0,
-    hpDelta: core === 'glass_cannon' && coreRank > 0 ? -1 : 0,
+    hpDelta: core === 'glass_cannon' && coreRank > 0 ? -2 : 0,
     odDurationMult: core === 'od_coil' && coreRank > 0 ? 1.2 + (coreRank - 1) * 0.1 : 1.0,
     bossStartShield: core === 'auto_shield' && coreRank > 0,
     wave1Shield: core === 'auto_shield' && coreRank >= 3,

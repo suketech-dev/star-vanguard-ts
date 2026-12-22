@@ -274,8 +274,10 @@ describe('Post-Boss Module Draft & EMP Scaling', () => {
   it('scales EMP damage with hpScale, bossMaxHp, and EMP Surge level', () => {
     expect(calcEmpEnemyDamage(1, 0)).toBe(12);
     expect(calcEmpEnemyDamage(2, 1)).toBe(38);
-    expect(calcEmpBossDamage(1, 100, 0)).toBe(40);
-    expect(calcEmpBossDamage(2, 200, 1)).toBe(128);
+    expect(calcEmpBossDamage(1, 100, 0)).toBe(24);
+    expect(calcEmpBossDamage(2, 200, 1)).toBe(48);
+    expect(calcEmpBossDamage(1, 360, 0)).toBe(70);
+    expect(calcEmpBossDamage(2.95, 1829, 2, true)).toBe(439);
     expect(getNaniteKillThreshold(1)).toBe(18);
     expect(getNaniteKillThreshold(2)).toBe(12);
   });
@@ -414,6 +416,12 @@ describe('v1.4.0: 4 Distinct Stage Bosses & Sub-Parts', () => {
     expect(getBossConfig(20).archetype).toBe('omega_core');
     expect(getBossConfig(25).archetype).toBe('dreadnought');
     expect(getBossConfig(25).displayName).toBe('ABYSSAL KRAKEN MK-2');
+
+    const w20 = new Boss();
+    w20.spawn(getWaveScript(20).hpScale, 20);
+    const w25 = new Boss();
+    w25.spawn(getWaveScript(25).hpScale, 25);
+    expect(w25.maxHp).toBeGreaterThan(w20.maxHp);
   });
 
   it('destroys Solar Seraph wing sub-part when taking lethal sub-part damage', () => {
@@ -431,8 +439,8 @@ describe('v1.4.0: 4 Distinct Stage Bosses & Sub-Parts', () => {
 
 describe('v1.4.0: Per-Ship Mastery & Zero-Loss Save Migration', () => {
   it('computes mastery costs, Lv5 skin unlock, and ship-specific bonuses', () => {
-    expect(getMasteryCost(0)).toBe(40);
-    expect(getMasteryCost(4)).toBe(320);
+    expect(getMasteryCost(0)).toBe(35);
+    expect(getMasteryCost(4)).toBe(280);
     expect(getMasteryCost(5)).toBeNull();
 
     const van5 = getShipMasteryBonus('vanguard', 5);
@@ -491,17 +499,17 @@ describe('v1.5.0: Module Synergies (EX), Overclock Upgrades & New Enemies', () =
 
   it('computes Greed scrap multiplier and Lv4-5 Weapon Overclock damage bonus', () => {
     expect(getScrapMultiplier(0)).toBe(1);
-    expect(getScrapMultiplier(3)).toBeCloseTo(1.3);
-    expect(getScrapMultiplier(5)).toBeCloseTo(1.5);
+    expect(getScrapMultiplier(3)).toBeCloseTo(1.45);
+    expect(getScrapMultiplier(5)).toBeCloseTo(1.75);
 
     const p = new Player();
     const pool = new ObjectPool(16, createPlayerBullet);
     p.reset({ hull: 0, weapon: 5, magnet: 0, emp: 5, greed: 2 }, 'vanguard');
     expect(p.weaponLevel).toBe(4);
     expect(p.weaponUpgradeLevel).toBe(5);
-    expect(p.bombs).toBe(7); // capped at 7
+    expect(p.bombs).toBe(5); // capped at 5
     expect(p.tryFire(pool)).toBe(true);
-    expect(pool.items[0].dmg).toBeCloseTo(1.65); // 1.35 base + 0.30 Lv5 overclock
+    expect(pool.items[0].dmg).toBeCloseTo(1.5); // 1.20 base + 0.30 Lv5 overclock
   });
 
   it('spawns Shielder, Carrier, and distinct W3 vs W8 Mini-Boss variants', () => {
@@ -541,15 +549,15 @@ describe('v1.6.0: NOVA Endgame Ship, Pilot Gear & Loop 3+ Scaling', () => {
 
     const p = new Player();
     const pool = new ObjectPool(24, createPlayerBullet);
-    p.reset({ hull: 0, weapon: 3, magnet: 0, emp: 0, greed: 0 }, 'nova', 5, -1, 1.35);
-    expect(p.maxHp).toBe(2); // 3 - 1 from Glass Cannon
+    p.reset({ hull: 0, weapon: 3, magnet: 0, emp: 0, greed: 0 }, 'nova', 5, -2, 1.35);
+    expect(p.maxHp).toBe(1); // 3 - 2 from Glass Cannon
     expect(p.tryFire(pool)).toBe(true);
     expect(pool.activeCount()).toBe(6); // NOVA T4 fires 6 projectiles
   });
 
   it('computes Pilot Gear Rank C-S costs and equipped Core + Charm bonuses', () => {
-    expect(getGearUpgradeCost(0)).toBe(80);
-    expect(getGearUpgradeCost(3)).toBe(420);
+    expect(getGearUpgradeCost(0)).toBe(60);
+    expect(getGearUpgradeCost(3)).toBe(320);
     expect(getGearUpgradeCost(4)).toBeNull();
     expect(getGearRankLabel(1)).toBe('C');
     expect(getGearRankLabel(4)).toBe('S');
@@ -562,7 +570,7 @@ describe('v1.6.0: NOVA Endgame Ship, Pilot Gear & Loop 3+ Scaling', () => {
 
     const fx = getGearEffectBonus(gear);
     expect(fx.dmgMult).toBeCloseTo(1.35);
-    expect(fx.hpDelta).toBe(-1);
+    expect(fx.hpDelta).toBe(-2);
     expect(fx.emergencyEmpCharges).toBe(2);
   });
 

@@ -56,7 +56,7 @@ export class Player {
     this.weaponUpgradeLevel = Math.max(0, Math.floor(upgrades?.weapon ?? 0));
     this.weaponLevel = Math.min(4, 1 + this.weaponUpgradeLevel);
     this.shield = false;
-    this.bombs = Math.min(7, 2 + (upgrades?.emp ?? 0) + ship.empBonus);
+    this.bombs = Math.min(5, 2 + (upgrades?.emp ?? 0) + ship.empBonus);
     this.invulnTimer = 0;
     this.fireCooldown = 0;
     this.droneFireCooldown = 0;
@@ -156,28 +156,28 @@ export class Player {
 
     if (this.shipId === 'nova') {
       if (lvl === 1) {
-        spawnBullet(px - 4, py - 2, -14, -360, 1.05, '#c084fc', '#ffffff', 'plasma', false, 3.0);
-        spawnBullet(px + 4, py - 2, 14, -360, 1.05, '#c084fc', '#ffffff', 'plasma', false, 3.0);
+        spawnBullet(px - 4, py - 2, -14, -360, 0.85, '#c084fc', '#ffffff', 'plasma', false, 3.0);
+        spawnBullet(px + 4, py - 2, 14, -360, 0.85, '#c084fc', '#ffffff', 'plasma', false, 3.0);
       } else if (lvl === 2) {
-        spawnBullet(px, py - 4, 0, -400, 1.3, '#f472b6', '#ffffff', 'laser', false, 3.1);
+        spawnBullet(px, py - 4, 0, -400, 1.2, '#f472b6', '#ffffff', 'laser', false, 3.1);
         spawnBullet(px - 8, py, -34, -350, 0.95, '#c084fc', '#f5d0fe', 'plasma', false, 2.8);
         spawnBullet(px + 8, py, 34, -350, 0.95, '#c084fc', '#f5d0fe', 'plasma', false, 2.8);
       } else if (lvl === 3) {
-        spawnBullet(px - 3, py - 4, 0, -420, 1.35, '#f472b6', '#ffffff', 'laser', false, 3.2);
-        spawnBullet(px + 3, py - 4, 0, -420, 1.35, '#f472b6', '#ffffff', 'laser', false, 3.2);
+        spawnBullet(px - 3, py - 4, 0, -420, 1.25, '#f472b6', '#ffffff', 'laser', false, 3.2);
+        spawnBullet(px + 3, py - 4, 0, -420, 1.25, '#f472b6', '#ffffff', 'laser', false, 3.2);
         spawnBullet(px - 10, py + 2, -52, -350, 1.0, '#c084fc', '#f5d0fe', 'plasma', false, 2.8);
         spawnBullet(px + 10, py + 2, 52, -350, 1.0, '#c084fc', '#f5d0fe', 'plasma', false, 2.8);
       } else {
-        spawnBullet(px - 4, py - 5, 0, -440, 1.45, '#f472b6', '#ffffff', 'laser', false, 3.3);
-        spawnBullet(px + 4, py - 5, 0, -440, 1.45, '#f472b6', '#ffffff', 'laser', false, 3.3);
-        spawnBullet(px - 10, py + 1, -48, -370, 1.1, '#c084fc', '#ffffff', 'plasma', false, 2.9);
-        spawnBullet(px + 10, py + 1, 48, -370, 1.1, '#c084fc', '#ffffff', 'plasma', false, 2.9);
-        spawnBullet(px - 14, py + 5, -86, -210, 1.55, '#e879f9', '#ffffff', 'missile', true, 3.4);
-        spawnBullet(px + 14, py + 5, 86, -210, 1.55, '#e879f9', '#ffffff', 'missile', true, 3.4);
+        spawnBullet(px - 4, py - 5, 0, -440, 1.35, '#f472b6', '#ffffff', 'laser', false, 3.3);
+        spawnBullet(px + 4, py - 5, 0, -440, 1.35, '#f472b6', '#ffffff', 'laser', false, 3.3);
+        spawnBullet(px - 10, py + 1, -48, -370, 1.0, '#c084fc', '#ffffff', 'plasma', false, 2.9);
+        spawnBullet(px + 10, py + 1, 48, -370, 1.0, '#c084fc', '#ffffff', 'plasma', false, 2.9);
+        spawnBullet(px - 14, py + 5, -86, -210, 1.35, '#e879f9', '#ffffff', 'missile', true, 3.4);
+        spawnBullet(px + 14, py + 5, 86, -210, 1.35, '#e879f9', '#ffffff', 'missile', true, 3.4);
         if (overclock) {
-          spawnBullet(px, py - 8, 0, -460, 1.8, '#fde047', '#ffffff', 'laser', false, 3.5);
-          spawnBullet(px - 15, py - 1, -24, -410, 1.25, '#67e8f9', '#ffffff', 'laser', false, 2.8);
-          spawnBullet(px + 15, py - 1, 24, -410, 1.25, '#67e8f9', '#ffffff', 'laser', false, 2.8);
+          spawnBullet(px, py - 8, 0, -460, 1.6, '#fde047', '#ffffff', 'laser', false, 3.5);
+          spawnBullet(px - 15, py - 1, -24, -410, 1.15, '#67e8f9', '#ffffff', 'laser', false, 2.8);
+          spawnBullet(px + 15, py - 1, 24, -410, 1.15, '#67e8f9', '#ffffff', 'laser', false, 2.8);
         }
       }
       return true;
@@ -185,22 +185,22 @@ export class Player {
 
     if (this.shipId === 'phantom') {
       if (lvl === 1) {
-        spawnBullet(px, py - 2, 0, -410, 1.2, '#67e8f9', '#ffffff', 'laser', false, 2.8);
+        spawnBullet(px, py - 2, 0, -410, 1.3, '#67e8f9', '#ffffff', 'laser', false, 2.8);
       } else if (lvl === 2) {
-        spawnBullet(px - 3, py - 2, 0, -420, 1.15, '#67e8f9', '#ffffff', 'laser', false, 2.8);
-        spawnBullet(px + 3, py - 2, 0, -420, 1.15, '#67e8f9', '#ffffff', 'laser', false, 2.8);
+        spawnBullet(px - 3, py - 2, 0, -420, 1.25, '#67e8f9', '#ffffff', 'laser', false, 2.8);
+        spawnBullet(px + 3, py - 2, 0, -420, 1.25, '#67e8f9', '#ffffff', 'laser', false, 2.8);
       } else if (lvl === 3) {
-        spawnBullet(px, py - 4, 0, -440, 1.35, '#a855f7', '#ffffff', 'laser', false, 3.0);
-        spawnBullet(px - 5, py, 0, -420, 1.05, '#67e8f9', '#e0f2fe', 'laser', false, 2.6);
-        spawnBullet(px + 5, py, 0, -420, 1.05, '#67e8f9', '#e0f2fe', 'laser', false, 2.6);
+        spawnBullet(px, py - 4, 0, -440, 1.6, '#a855f7', '#ffffff', 'laser', false, 3.0);
+        spawnBullet(px - 5, py, 0, -420, 1.15, '#67e8f9', '#e0f2fe', 'laser', false, 2.6);
+        spawnBullet(px + 5, py, 0, -420, 1.15, '#67e8f9', '#e0f2fe', 'laser', false, 2.6);
       } else {
-        spawnBullet(px - 3, py - 4, 0, -450, 1.5, '#c084fc', '#ffffff', 'laser', false, 3.2);
-        spawnBullet(px + 3, py - 4, 0, -450, 1.5, '#c084fc', '#ffffff', 'laser', false, 3.2);
-        spawnBullet(px - 8, py, -16, -420, 1.1, '#67e8f9', '#ffffff', 'laser', false, 2.6);
-        spawnBullet(px + 8, py, 16, -420, 1.1, '#67e8f9', '#ffffff', 'laser', false, 2.6);
+        spawnBullet(px - 3, py - 4, 0, -450, 2.0, '#c084fc', '#ffffff', 'laser', false, 3.2);
+        spawnBullet(px + 3, py - 4, 0, -450, 2.0, '#c084fc', '#ffffff', 'laser', false, 3.2);
+        spawnBullet(px - 8, py, -16, -420, 1.25, '#67e8f9', '#ffffff', 'laser', false, 2.6);
+        spawnBullet(px + 8, py, 16, -420, 1.25, '#67e8f9', '#ffffff', 'laser', false, 2.6);
         if (overclock) {
-          spawnBullet(px - 12, py + 2, -28, -430, 1.25, '#fde047', '#ffffff', 'laser', false, 2.8);
-          spawnBullet(px + 12, py + 2, 28, -430, 1.25, '#fde047', '#ffffff', 'laser', false, 2.8);
+          spawnBullet(px - 12, py + 2, -28, -430, 1.4, '#fde047', '#ffffff', 'laser', false, 2.8);
+          spawnBullet(px + 12, py + 2, 28, -430, 1.4, '#fde047', '#ffffff', 'laser', false, 2.8);
         }
       }
       return true;
@@ -208,23 +208,23 @@ export class Player {
 
     if (this.shipId === 'titan') {
       if (lvl === 1) {
-        spawnBullet(px - 5, py, -10, -300, 0.8, '#f59e0b', '#fef08a', 'plasma', false, 3.2);
-        spawnBullet(px + 5, py, 10, -300, 0.8, '#f59e0b', '#fef08a', 'plasma', false, 3.2);
+        spawnBullet(px - 5, py, -10, -300, 0.85, '#f59e0b', '#fef08a', 'plasma', false, 3.2);
+        spawnBullet(px + 5, py, 10, -300, 0.85, '#f59e0b', '#fef08a', 'plasma', false, 3.2);
       } else if (lvl === 2) {
-        spawnBullet(px - 7, py, -14, -310, 0.95, '#f59e0b', '#fef08a', 'plasma', false, 3.2);
-        spawnBullet(px + 7, py, 14, -310, 0.95, '#f59e0b', '#fef08a', 'plasma', false, 3.2);
-        spawnBullet(px, py - 2, 0, -210, 1.4, '#4ade80', '#ffffff', 'missile', true, 3.5);
+        spawnBullet(px - 7, py, -14, -310, 1.0, '#f59e0b', '#fef08a', 'plasma', false, 3.2);
+        spawnBullet(px + 7, py, 14, -310, 1.0, '#f59e0b', '#fef08a', 'plasma', false, 3.2);
+        spawnBullet(px, py - 2, 0, -210, 1.5, '#4ade80', '#ffffff', 'missile', true, 3.5);
       } else if (lvl === 3) {
-        spawnBullet(px - 6, py, -18, -320, 1.05, '#fde047', '#ffffff', 'plasma', false, 3.2);
-        spawnBullet(px + 6, py, 18, -320, 1.05, '#fde047', '#ffffff', 'plasma', false, 3.2);
+        spawnBullet(px - 6, py, -18, -320, 1.15, '#fde047', '#ffffff', 'plasma', false, 3.2);
+        spawnBullet(px + 6, py, 18, -320, 1.15, '#fde047', '#ffffff', 'plasma', false, 3.2);
         spawnBullet(px - 13, py + 4, -84, -200, 1.45, '#4ade80', '#ffffff', 'missile', true, 3.5);
         spawnBullet(px + 13, py + 4, 84, -200, 1.45, '#4ade80', '#ffffff', 'missile', true, 3.5);
       } else {
-        spawnBullet(px, py - 3, 0, -350, 1.5, '#fde047', '#ffffff', 'laser', false, 3.4);
-        spawnBullet(px - 9, py + 2, -48, -320, 1.05, '#f59e0b', '#fef08a', 'plasma', false, 3.0);
-        spawnBullet(px + 9, py + 2, 48, -320, 1.05, '#f59e0b', '#fef08a', 'plasma', false, 3.0);
-        spawnBullet(px - 14, py + 5, -95, -195, 1.85, '#4ade80', '#ffffff', 'missile', true, 3.6);
-        spawnBullet(px + 14, py + 5, 95, -195, 1.85, '#4ade80', '#ffffff', 'missile', true, 3.6);
+        spawnBullet(px, py - 3, 0, -350, 1.65, '#fde047', '#ffffff', 'laser', false, 3.4);
+        spawnBullet(px - 9, py + 2, -48, -320, 1.15, '#f59e0b', '#fef08a', 'plasma', false, 3.0);
+        spawnBullet(px + 9, py + 2, 48, -320, 1.15, '#f59e0b', '#fef08a', 'plasma', false, 3.0);
+        spawnBullet(px - 14, py + 5, -95, -195, 1.9, '#4ade80', '#ffffff', 'missile', true, 3.6);
+        spawnBullet(px + 14, py + 5, 95, -195, 1.9, '#4ade80', '#ffffff', 'missile', true, 3.6);
         if (overclock) {
           spawnBullet(px - 15, py, -42, -230, 1.65, '#67e8f9', '#fef08a', 'missile', true, 3.4);
           spawnBullet(px + 15, py, 42, -230, 1.65, '#67e8f9', '#fef08a', 'missile', true, 3.4);
@@ -234,24 +234,24 @@ export class Player {
     }
 
     if (lvl === 1) {
-      spawnBullet(px, py, 0, -320, 1.0, '#f59e0b', '#fef08a', 'plasma', false, 3);
+      spawnBullet(px, py, 0, -320, 1.2, '#f59e0b', '#fef08a', 'plasma', false, 3);
     } else if (lvl === 2) {
-      spawnBullet(px - 6, py + 2, 0, -340, 1.0, '#38bdf8', '#e0f2fe', 'laser', false, 3);
-      spawnBullet(px + 6, py + 2, 0, -340, 1.0, '#38bdf8', '#e0f2fe', 'laser', false, 3);
+      spawnBullet(px - 6, py + 2, 0, -340, 1.1, '#38bdf8', '#e0f2fe', 'laser', false, 3);
+      spawnBullet(px + 6, py + 2, 0, -340, 1.1, '#38bdf8', '#e0f2fe', 'laser', false, 3);
     } else if (lvl === 3) {
-      spawnBullet(px, py - 2, 0, -360, 1.25, '#4ade80', '#f0fdf4', 'laser', false, 3);
-      spawnBullet(px - 8, py + 4, -46, -330, 0.9, '#22c55e', '#dcfce7', 'plasma', false, 2.5);
-      spawnBullet(px + 8, py + 4, 46, -330, 0.9, '#22c55e', '#dcfce7', 'plasma', false, 2.5);
+      spawnBullet(px, py - 2, 0, -360, 1.4, '#4ade80', '#f0fdf4', 'laser', false, 3);
+      spawnBullet(px - 8, py + 4, -46, -330, 1.05, '#22c55e', '#dcfce7', 'plasma', false, 2.5);
+      spawnBullet(px + 8, py + 4, 46, -330, 1.05, '#22c55e', '#dcfce7', 'plasma', false, 2.5);
     } else {
-      spawnBullet(px - 4, py - 2, 0, -380, 1.35, '#f472b6', '#ffffff', 'laser', false, 3.2);
-      spawnBullet(px + 4, py - 2, 0, -380, 1.35, '#f472b6', '#ffffff', 'laser', false, 3.2);
-      spawnBullet(px - 10, py + 4, -68, -320, 0.95, '#c084fc', '#f5d0fe', 'plasma', false, 2.5);
-      spawnBullet(px + 10, py + 4, 68, -320, 0.95, '#c084fc', '#f5d0fe', 'plasma', false, 2.5);
-      spawnBullet(px - 13, py + 6, -90, -200, 1.6, '#4ade80', '#ffffff', 'missile', true, 3.5);
-      spawnBullet(px + 13, py + 6, 90, -200, 1.6, '#4ade80', '#ffffff', 'missile', true, 3.5);
+      spawnBullet(px - 4, py - 2, 0, -380, 1.2, '#f472b6', '#ffffff', 'laser', false, 3.2);
+      spawnBullet(px + 4, py - 2, 0, -380, 1.2, '#f472b6', '#ffffff', 'laser', false, 3.2);
+      spawnBullet(px - 10, py + 4, -68, -320, 0.85, '#c084fc', '#f5d0fe', 'plasma', false, 2.5);
+      spawnBullet(px + 10, py + 4, 68, -320, 0.85, '#c084fc', '#f5d0fe', 'plasma', false, 2.5);
+      spawnBullet(px - 13, py + 6, -90, -200, 1.15, '#4ade80', '#ffffff', 'missile', true, 3.5);
+      spawnBullet(px + 13, py + 6, 90, -200, 1.15, '#4ade80', '#ffffff', 'missile', true, 3.5);
       if (overclock) {
-        spawnBullet(px - 14, py, -24, -400, 1.2, '#67e8f9', '#fef08a', 'laser', false, 2.8);
-        spawnBullet(px + 14, py, 24, -400, 1.2, '#67e8f9', '#fef08a', 'laser', false, 2.8);
+        spawnBullet(px - 14, py, -24, -400, 1.15, '#67e8f9', '#fef08a', 'laser', false, 2.8);
+        spawnBullet(px + 14, py, 24, -400, 1.15, '#67e8f9', '#fef08a', 'laser', false, 2.8);
       }
     }
     return true;
