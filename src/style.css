@@ -113,29 +113,38 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  padding: 0;
+}
+
+.hud-top-bar {
+  background: rgba(7, 6, 20, 0.80);
+  border-bottom: 2px solid var(--edge);
+  box-shadow: 0 2px 0 #000000;
   padding:
-    max(8px, env(safe-area-inset-top))
-    max(8px, env(safe-area-inset-right))
-    max(8px, env(safe-area-inset-bottom))
-    max(8px, env(safe-area-inset-left));
+    max(6px, env(safe-area-inset-top))
+    max(6px, env(safe-area-inset-right))
+    6px
+    max(6px, env(safe-area-inset-left));
 }
 
 .hud-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: 84px 1fr 84px;
+  align-items: center;
+  gap: 4px;
 }
 
 .pilot-box {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  justify-self: start;
   gap: 3px;
 }
 
 .portrait-frame {
-  width: 52px;
-  height: 52px;
+  width: 40px;
+  height: 40px;
   background: var(--panel);
   border: 2px solid var(--edge-hi);
   box-shadow:
@@ -153,8 +162,8 @@ body {
 
 /* Stepped 16-bit segmented HP bar */
 .hp-wrap {
-  width: 52px;
-  height: 10px;
+  width: 40px;
+  height: 8px;
   background: var(--ink);
   border: 2px solid var(--edge);
   box-shadow: 2px 2px 0 var(--ink);
@@ -175,11 +184,11 @@ body {
 }
 
 .score-box {
-  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
 }
 
 .orbs {
@@ -201,9 +210,9 @@ body {
 .orb.on-4 { background: #f472b6; box-shadow: inset 1px 1px 0 #ffffff; }
 
 .score-val {
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 400;
-  letter-spacing: 1px;
+  letter-spacing: 0.5px;
   color: var(--gold);
   text-shadow: 2px 2px 0 var(--ink), -1px 0 0 var(--ink), 0 -1px 0 var(--ink);
   line-height: 1;
@@ -250,14 +259,16 @@ body {
 
 .hud-actions {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
+  justify-self: end;
   gap: 4px;
   pointer-events: auto;
 }
 
 .px-btn {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   background: var(--panel);
   border: 2px solid var(--edge-hi);
   box-shadow:
@@ -281,7 +292,42 @@ body {
 .hud-footer {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
+  padding:
+    0
+    max(8px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
+}
+
+.weapon-dock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  background: rgba(7, 6, 20, 0.80);
+  border: 2px solid var(--edge);
+  box-shadow: 2px 2px 0 #000000;
+  padding: 5px 7px;
+}
+
+.weapon-dock .tier-chip {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+.weapon-dock .tier-chip.overclock {
+  color: var(--gold);
+  background: transparent;
+}
+
+.wave-tag {
+  color: var(--cyan);
+  background: var(--ink);
+  border: 1px solid var(--edge);
+  padding: 1px 3px;
 }
 
 .hud-bottom {
@@ -387,7 +433,7 @@ body {
 
 .panel {
   width: 100%;
-  max-width: 274px;
+  max-width: min(296px, calc(100% - 12px));
   background: var(--panel);
   border: 3px solid var(--edge-hi);
   box-shadow:
@@ -507,7 +553,9 @@ body {
 
 /* Hangar / Scrap Shop */
 .hangar-panel {
-  max-width: 286px;
+  max-width: min(296px, calc(100% - 12px));
+  max-height: 88dvh;
+  overflow-y: auto;
 }
 
 .scrap-bank {
@@ -672,7 +720,7 @@ body {
 
 /* Post-Boss 1-of-3 Pixel Module Draft */
 .draft-panel {
-  max-width: 292px;
+  max-width: min(296px, calc(100% - 12px));
 }
 
 .draft-list {
@@ -748,12 +796,6 @@ body {
   margin-top: 4px;
 }
 
-/* Hangar Ship Bay & Scrollable Mobile Panel */
-.hangar-panel {
-  max-height: 88dvh;
-  overflow-y: auto;
-}
-
 .hangar-sec-label {
   font-size: 7px;
   color: var(--cyan);
@@ -768,7 +810,7 @@ body {
 
 /* Run Rank & Micro-Missions */
 .go-panel {
-  max-width: 288px;
+  max-width: min(296px, calc(100% - 12px));
   max-height: 88dvh;
   overflow-y: auto;
 }
@@ -911,8 +953,14 @@ body {
 
 /* v1.1.0 Polish: Version Badge, Ship Preview, NEW BEST & OTA Toast */
 .ver-badge {
+  display: inline-block;
+  margin: 5px 0 0;
+  padding: 2px 6px;
+  font-size: 7px;
   color: var(--gold);
-  margin-left: 4px;
+  background: var(--ink);
+  border: 1px solid var(--gold);
+  box-shadow: 1px 1px 0 #000000;
 }
 
 .ship-preview {
@@ -955,103 +1003,9 @@ body {
   cursor: pointer;
 }
 
-/* v1.2.0 Layout Overhaul: Compact Top Header Bar + Bottom Weapon Dock */
-#hud {
-  padding: 0;
-}
-
-.hud-top-bar {
-  background: rgba(7, 6, 20, 0.78);
-  border-bottom: 2px solid var(--edge);
-  box-shadow: 0 2px 0 #000000;
-  padding:
-    max(6px, env(safe-area-inset-top))
-    max(6px, env(safe-area-inset-right))
-    6px
-    max(6px, env(safe-area-inset-left));
-}
-
-.hud-top {
-  align-items: center;
-  gap: 6px;
-}
-
-.portrait-frame {
-  width: 42px;
-  height: 42px;
-}
-
-.hp-wrap {
-  width: 42px;
-  height: 8px;
-}
-
-.hud-actions {
-  flex-direction: row;
-  align-items: center;
-  gap: 4px;
-}
-
-.px-btn {
-  width: 38px;
-  height: 38px;
-}
-
-.score-box {
-  align-items: center;
-  gap: 3px;
-}
-
-.score-val {
-  font-size: 13px;
-  letter-spacing: 0.5px;
-}
-
-.wave-tag {
-  color: var(--cyan);
-  background: var(--ink);
-  border: 1px solid var(--edge);
-  padding: 1px 3px;
-}
-
-.hud-footer {
-  padding:
-    0
-    max(8px, env(safe-area-inset-right))
-    max(8px, env(safe-area-inset-bottom))
-    max(8px, env(safe-area-inset-left));
-  gap: 4px;
-}
-
-.weapon-dock {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  background: rgba(7, 6, 20, 0.78);
-  border: 2px solid var(--edge);
-  box-shadow: 2px 2px 0 #000000;
-  padding: 5px 7px;
-}
-
-.weapon-dock .tier-chip {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  padding: 0;
-}
-
-.weapon-dock .tier-chip.overclock {
-  color: var(--gold);
-  background: transparent;
-}
-
-/* v1.2.1 Mobile Full-Bleed + Clean Title Screen + Version Pill */
+/* v1.2.2 Strict 9:16 Pixel Aspect Ratio (Zero Stretch) + Clean Title Screen */
 @media (max-width: 560px) {
   #stage {
-    width: 100vw;
-    height: 100dvh;
-    aspect-ratio: auto;
     border: 0;
     box-shadow: none;
   }
@@ -1068,15 +1022,4 @@ body {
 
 #overlay-menu .title-sub {
   line-height: 1.6;
-}
-
-.ver-badge {
-  display: inline-block;
-  margin: 5px 0 0;
-  padding: 2px 6px;
-  font-size: 7px;
-  color: var(--gold);
-  background: var(--ink);
-  border: 1px solid var(--gold);
-  box-shadow: 1px 1px 0 #000000;
 }
