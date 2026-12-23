@@ -1,7 +1,24 @@
-export type ModuleId = 'pierce' | 'drones' | 'chain' | 'nanite' | 'emp_charge';
-export type SynergyId = 'rail_arc' | 'repair_pod' | 'storm_emp';
+export type ModuleId =
+  | 'pierce'
+  | 'drones'
+  | 'chain'
+  | 'nanite'
+  | 'emp_charge'
+  | 'missiles'
+  | 'rapid_core'
+  | 'blast_nova';
+
+export type SynergyId =
+  | 'rail_arc'
+  | 'repair_pod'
+  | 'storm_emp'
+  | 'salvo_storm'
+  | 'hyper_rail'
+  | 'supernova';
 
 export type RunModulesState = Record<ModuleId, number>;
+
+export const DEFAULT_DRAFT_REROLLS = 2;
 
 export interface ModuleConfig {
   readonly id: ModuleId;
@@ -18,6 +35,11 @@ export interface SynergyConfig {
   readonly badge: string;
   readonly requires: readonly [ModuleId, ModuleId];
   readonly color: string;
+}
+
+export interface SynergyHint {
+  readonly synergy: SynergyConfig;
+  readonly unlocksNow: boolean;
 }
 
 export const MODULE_CONFIGS: readonly ModuleConfig[] = [
@@ -61,6 +83,30 @@ export const MODULE_CONFIGS: readonly ModuleConfig[] = [
     maxLevel: 2,
     color: '#c084fc',
   },
+  {
+    id: 'missiles',
+    label: 'SEEKER POD',
+    badge: 'MSL',
+    desc: 'AUTO HOMING MICRO-MISSILES',
+    maxLevel: 2,
+    color: '#fb923c',
+  },
+  {
+    id: 'rapid_core',
+    label: 'OVERCLOCK CORE',
+    badge: 'ROF',
+    desc: '+16% FIRE RATE & +20% OD',
+    maxLevel: 2,
+    color: '#38bdf8',
+  },
+  {
+    id: 'blast_nova',
+    label: 'NOVA SHATTER',
+    badge: 'BMB',
+    desc: 'FOES EXPLODE ON DEATH (AOE)',
+    maxLevel: 2,
+    color: '#fb7185',
+  },
 ] as const;
 
 export const SYNERGY_CONFIGS: readonly SynergyConfig[] = [
@@ -85,6 +131,27 @@ export const SYNERGY_CONFIGS: readonly SynergyConfig[] = [
     requires: ['emp_charge', 'chain'],
     color: '#fde047',
   },
+  {
+    id: 'salvo_storm',
+    label: 'SALVO STORM EX',
+    badge: 'SALVO EX',
+    requires: ['missiles', 'drones'],
+    color: '#fb923c',
+  },
+  {
+    id: 'hyper_rail',
+    label: 'HYPER RAIL EX',
+    badge: 'HYPER EX',
+    requires: ['rapid_core', 'pierce'],
+    color: '#38bdf8',
+  },
+  {
+    id: 'supernova',
+    label: 'SUPERNOVA EX',
+    badge: 'NOVA EX',
+    requires: ['blast_nova', 'emp_charge'],
+    color: '#fb7185',
+  },
 ] as const;
 
 export function createDefaultModules(): RunModulesState {
@@ -94,6 +161,9 @@ export function createDefaultModules(): RunModulesState {
     chain: 0,
     nanite: 0,
     emp_charge: 0,
+    missiles: 0,
+    rapid_core: 0,
+    blast_nova: 0,
   };
 }
 
@@ -114,20 +184,100 @@ export function hasSynergy(modules: RunModulesState, id: SynergyId): boolean {
   return (modules[cfg.requires[0]] ?? 0) >= 2 && (modules[cfg.requires[1]] ?? 0) >= 2;
 }
 
+/**
+ * Returns the highest-priority synergy hint if picking `candidateId` would unlock or advance a synergy.
+ */
+export function getSynergyHintForModule(
+  current: RunModulesState,
+  candidateId: ModuleId
+): SynergyHint | null {
+  const nextLvl = (current[candidateId] ?? 0) + 1;
+  let partialMatch: SynergyHint | null = null;
+  for (const syn of SYNERGY_CONFIGS) {
+    const [a, b] = syn.requires;
+    if (a !== candidateId && b !== candidateId) continue;
+    const partner = a === candidateId ? b : a;
+    const partnerLvl = current[partner] ?? 0;
+    if (partnerLvl >= 2 && nextLvl >= 2) {
+      return { synergy: syn, unlocksNow: true };
+    }
+    if (partnerLvl >= 1 && !partialMatch) {
+      partialMatch = { synergy: syn, unlocksNow: false };
+    }
+  }
+  return partialMatch;
+}
+
+function pickWeighted(
+  pool: ModuleConfig[],
+  current: RunModulesState,
+  count: number,
+  rng: () => number
+): ModuleConfig[] {
+  const remaining = [...pool];
+  const picked: ModuleConfig[] = [];
+  while (picked.length < count && remaining.length > 0) {
+    const weights = remaining.map((m) => {
+      const hint = getSynergyHintForModule(current, m.id);
+      if (hint?.unlocksNow) return 2.1;
+      if (hint) return 1.5;
+      return 1.0;
+    });
+    const total = weights.reduce((sum, w) => sum + w, 0);
+    let roll = rng() * total;
+    let chosenIdx = remaining.length - 1;
+    for (let i = 0; i < remaining.length; i++) {
+      roll -= weights[i];
+      if (roll <= 0) {
+        chosenIdx = i;
+        break;
+      }
+    }
+    picked.push(remaining.splice(chosenIdx, 1)[0]);
+  }
+  return picked;
+}
+
 export function rollDraftChoices(
   current: RunModulesState,
   count = 3,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  excludeIds?: readonly ModuleId[]
 ): ModuleConfig[] {
+  const targetCount = Math.max(0, count);
+  if (targetCount === 0) return [];
   const available = MODULE_CONFIGS.filter((m) => (current[m.id] ?? 0) < m.maxLevel);
-  const pool = [...available];
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    const tmp = pool[i];
-    pool[i] = pool[j];
-    pool[j] = tmp;
+  if (available.length === 0) return [];
+
+  const excluded = excludeIds && excludeIds.length > 0 ? new Set(excludeIds) : null;
+  if (!excluded) {
+    return pickWeighted(available, current, targetCount, rng);
   }
-  return pool.slice(0, Math.max(0, count));
+
+  const fresh = available.filter((m) => !excluded.has(m.id));
+  const picked = pickWeighted(fresh, current, targetCount, rng);
+  if (picked.length < targetCount) {
+    const pickedSet = new Set(picked.map((m) => m.id));
+    const fallback = available.filter((m) => !pickedSet.has(m.id));
+    picked.push(...pickWeighted(fallback, current, targetCount - picked.length, rng));
+  }
+  return picked;
+}
+
+export function calcDraftSkipScrap(waveNum: number): number {
+  return Math.min(45, 14 + Math.floor(Math.max(1, waveNum) * 1.5));
+}
+
+export function getRapidCoreRofMult(level: number): number {
+  if (level >= 2) return 0.74;
+  if (level === 1) return 0.86;
+  return 1.0;
+}
+
+export function getRapidCoreOdMult(level: number): number {
+  if (level >= 2) return 1.4;
+  if (level === 1) return 1.2;
+  return 1.0;
 }
 
 export function calcEmpEnemyDamage(

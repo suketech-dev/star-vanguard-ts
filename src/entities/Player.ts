@@ -17,6 +17,8 @@ export interface FireOptions {
   overdrive?: boolean;
   pierce?: number;
   repairPodEx?: boolean;
+  rofMult?: number;
+  hyperRailEx?: boolean;
 }
 
 export interface ExpGainResult {
@@ -51,6 +53,7 @@ export class Player {
   public invulnTimer = 0;
   public fireCooldown = 0;
   public droneFireCooldown = 0;
+  public missileCooldown = 0;
   public overclockTimer = 0;
   public muzzleTimer = 0;
   public thrustTick = 0;
@@ -84,6 +87,7 @@ export class Player {
     this.invulnTimer = 0;
     this.fireCooldown = 0;
     this.droneFireCooldown = 0;
+    this.missileCooldown = 0;
     this.overclockTimer = 0;
     this.muzzleTimer = 0;
     this.thrustTick = 0;
@@ -110,6 +114,9 @@ export class Player {
     if (this.fireCooldown > 0) this.fireCooldown = Math.max(0, this.fireCooldown - dt);
     if (this.droneFireCooldown > 0) {
       this.droneFireCooldown = Math.max(0, this.droneFireCooldown - dt);
+    }
+    if (this.missileCooldown > 0) {
+      this.missileCooldown = Math.max(0, this.missileCooldown - dt);
     }
     if (this.overclockTimer > 0) {
       this.overclockTimer = Math.max(0, this.overclockTimer - dt);
@@ -187,16 +194,18 @@ export class Player {
     else if (this.shipId === 'titan') baseCooldown *= 1.12;
     else if (this.shipId === 'nova') baseCooldown *= 0.96;
     const evoCfg = getEvoFormConfig(this.evoForm);
-    baseCooldown *= mastery.rofMult * evoCfg.rofMult;
+    const modRofMult = options?.rofMult ?? 1;
+    const hyperRailEx = options?.hyperRailEx === true;
+    baseCooldown *= mastery.rofMult * evoCfg.rofMult * modRofMult;
     if (overdrive) baseCooldown *= 0.74;
     this.fireCooldown = baseCooldown;
     this.muzzleTimer = 0.06;
 
     const weaponOverclockBonus = Math.max(0, this.weaponUpgradeLevel - 3) * 0.15;
     const dmgBonus = (overdrive ? 0.25 : 0) + mastery.dmgBonus + weaponOverclockBonus;
-    const totalDmgMult = this.gearDmgMult * evoCfg.dmgMult;
+    const totalDmgMult = this.gearDmgMult * evoCfg.dmgMult * (hyperRailEx ? 1.2 : 1);
     const evoRadiusBonus = this.evoForm >= 3 ? 0.55 : this.evoForm === 2 ? 0.3 : 0;
-    const evoPierceBonus = this.evoForm >= 3 ? 1 : 0;
+    const evoPierceBonus = (this.evoForm >= 3 ? 1 : 0) + (hyperRailEx ? 1 : 0);
 
     const spawnBullet = (
       x: number,
@@ -356,6 +365,42 @@ export class Player {
     } else if (this.evoForm >= 3) {
       spawnBullet(px - 15, py - 2, -14, -425, 1.05, '#67e8f9', '#ffffff', 'lance', false, 2.9);
       spawnBullet(px + 15, py - 2, 14, -425, 1.05, '#67e8f9', '#ffffff', 'lance', false, 2.9);
+    }
+    return true;
+  }
+
+  /**
+   * Fires homing micro-missiles from the SEEKER POD module (upgraded to 4-missile salvo with SALVO STORM EX).
+   */
+  tryFireMissiles(
+    pool: ObjectPool<PlayerBullet>,
+    missileLevel: number,
+    salvoStormEx = false,
+    options?: FireOptions
+  ): boolean {
+    if (missileLevel <= 0 || this.missileCooldown > 0) return false;
+    const overdrive = options?.overdrive === true;
+    const baseCd = salvoStormEx ? 0.62 : missileLevel >= 2 ? 0.78 : 1.15;
+    this.missileCooldown = overdrive ? baseCd * 0.78 : baseCd;
+
+    const dmg = (missileLevel >= 2 ? 1.55 : 1.15) * (salvoStormEx ? 1.15 : 1) * this.gearDmgMult;
+    const offsets = salvoStormEx ? [-15, -7, 7, 15] : [-12, 12];
+    const vxSpread = salvoStormEx ? [-96, -42, 42, 96] : [-72, 72];
+    for (let i = 0; i < offsets.length; i++) {
+      const b = pool.acquire();
+      if (!b) break;
+      b.x = this.x + offsets[i];
+      b.y = this.y - 4;
+      b.vx = vxSpread[i];
+      b.vy = -195;
+      b.dmg = dmg;
+      b.color = salvoStormEx ? '#fde047' : '#fb923c';
+      b.core = '#ffffff';
+      b.kind = 'missile';
+      b.homing = true;
+      b.r = salvoStormEx ? 3.4 : 3.1;
+      b.pierceLeft = 0;
+      b.lastHitEnemy = null;
     }
     return true;
   }

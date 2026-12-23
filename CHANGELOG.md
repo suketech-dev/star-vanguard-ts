@@ -3,6 +3,20 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.0.0] - 2026-12-23
+### Added (v4.0.0 Phase 1 — Module Draft 2.0)
+- Expanded roguelite Module Draft from 5 to **8 Modules** (`src/data/modules.ts`, `src/entities/Player.ts`, `src/engine/GameEngine.ts`):
+  - **SEEKER POD (`missiles`)**: Auto-fires twin homing micro-missiles alongside primary fire.
+  - **OVERCLOCK CORE (`rapid_core`)**: Boosts primary fire rate (`-14%`/`-26%` cooldown) and extends Overdrive duration (`+20%`/`+40%`).
+  - **NOVA SHATTER (`blast_nova`)**: Enemies detonate on death into AOE shockwaves (`38px`/`54px`, 1-hop recursion cap).
+- Expanded Synergies from 3 to **6 EX Synergies**:
+  - **SALVO STORM EX** (`missiles` + `drones`): 4-missile homing salvo on faster cooldown.
+  - **HYPER RAIL EX** (`rapid_core` + `pierce`): +1 extra pierce and +20% primary damage.
+  - **SUPERNOVA EX** (`blast_nova` + `emp_charge`): `72px` death shatter that also cancels enemy bullets within `32px`.
+- Added **Reroll (`2/run`)** and **Skip for Scrap** (`+14..45` base Scrap scaled by Wave) to `#overlay-draft` with 44px mobile touch targets (`index.html`, `src/style.css`, `src/main.ts`, `src/engine/GameEngine.ts`), plus OTA checkpoint persistence (`draftRerollsLeft`).
+- Added synergy-weighted draft rolls and real-time **`* UNLOCKS <SYNERGY>!`** / **`SYNERGY: <NAME>`** preview badges on Draft cards (`src/ui/HudView.ts`).
+- Added 3 unit tests in `tests/combat.test.ts` (total 64 unit tests across 6 files).
+
 ## [3.9.3] - 2026-12-23
 ### Fixed & Optimized (Batch 2 SW Hygiene, State Sync & Mobile Perf)
 - Guarded navigation caching in `public/sw.js` with `if (res.ok)` and normalized cache key to `'/index.html'` so OTA query URLs never pollute SW cache or store error responses.

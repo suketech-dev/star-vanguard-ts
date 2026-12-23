@@ -6,10 +6,14 @@ import {
   type RunStats,
 } from '../data/missions';
 import {
+  calcDraftSkipScrap,
   calcEmpBossDamage,
   calcEmpEnemyDamage,
   createDefaultModules,
+  DEFAULT_DRAFT_REROLLS,
   getNaniteKillThreshold,
+  getRapidCoreOdMult,
+  getRapidCoreRofMult,
   hasSynergy,
   rollDraftChoices,
   type ModuleId,
@@ -139,6 +143,8 @@ export class GameEngine {
   private emergencyEmpLeft = 0;
   private modules: RunModulesState = createDefaultModules();
   private draftChoices: ModuleId[] = [];
+  private draftRerollsLeft = DEFAULT_DRAFT_REROLLS;
+  private inNovaShatter = false;
   private naniteKills = 0;
   private pendingBossDraft = false;
   private maxCombo = 1;
@@ -245,6 +251,8 @@ export class GameEngine {
     this.emergencyEmpLeft = gearFx.emergencyEmpCharges;
     this.modules = createDefaultModules();
     this.draftChoices = [];
+    this.draftRerollsLeft = DEFAULT_DRAFT_REROLLS;
+    this.inNovaShatter = false;
     this.naniteKills = 0;
     this.pendingBossDraft = false;
     this.maxCombo = 1;
@@ -379,6 +387,7 @@ export class GameEngine {
       pendingBossDraft: this.pendingBossDraft,
       modules: { ...this.modules },
       draftChoices: [...this.draftChoices],
+      draftRerollsLeft: this.draftRerollsLeft,
       runMissions: this.runMissions.map((m) => ({ ...m })),
       player: {
         shipId: this.player.shipId,
@@ -431,6 +440,10 @@ export class GameEngine {
     this.pendingBossDraft = Boolean(cp.pendingBossDraft);
     this.modules = { ...createDefaultModules(), ...cp.modules };
     this.draftChoices = Array.isArray(cp.draftChoices) ? [...cp.draftChoices] : [];
+    this.draftRerollsLeft =
+      typeof cp.draftRerollsLeft === 'number' && Number.isFinite(cp.draftRerollsLeft)
+        ? Math.max(0, Math.floor(cp.draftRerollsLeft))
+        : DEFAULT_DRAFT_REROLLS;
     this.runMissions =
       Array.isArray(cp.runMissions) && cp.runMissions.length > 0
         ? cp.runMissions.map((m) => ({ ...m }))
@@ -614,6 +627,47 @@ export class GameEngine {
     this.emitHud();
   }
 
+  rerollDraft(): boolean {
+    if (this.mode !== 'DRAFT' || this.draftRerollsLeft <= 0) return false;
+    const rolled = rollDraftChoices(
+      this.modules,
+      3,
+      this.dailyRng ?? Math.random,
+      this.draftChoices
+    );
+    if (rolled.length === 0) return false;
+    this.audio.unlock();
+    this.draftRerollsLeft -= 1;
+    this.draftChoices = rolled.map((m) => m.id);
+    this.audio.powerUp();
+    this.vibrate(20);
+    this.emitHud();
+    return true;
+  }
+
+  skipDraft(): void {
+    if (this.mode !== 'DRAFT') return;
+    this.audio.unlock();
+    const baseScrap = calcDraftSkipScrap(this.waveDirector.currentWave);
+    const gained = this.grantScrap(baseScrap);
+    this.draftChoices = [];
+    this.mode = 'PLAYING';
+    this.lastTs = performance.now();
+    this.accumulator = 0;
+    this.audio.scrap();
+    this.vibrate(20);
+    this.spawnFloatingText(
+      this.player.x,
+      this.player.y - 20,
+      `SKIP +${Math.max(baseScrap, gained)} SCR`,
+      '#fde047'
+    );
+    this.flushSave();
+    this.loadWave(this.waveDirector.currentWave + 1);
+    this.syncBgm();
+    this.emitHud();
+  }
+
   private vibrate(pattern: number | number[]): void {
     try {
       globalThis.navigator?.vibrate?.(pattern);
@@ -653,7 +707,7 @@ export class GameEngine {
     this.activatingOverdrive = true;
     try {
       const gearFx = getGearEffectBonus(this.save.gear);
-      this.overdriveDuration = OVERDRIVE_DURATION * gearFx.odDurationMult;
+      this.overdriveDuration = OVERDRIVE_DURATION * gearFx.odDurationMult * getRapidCoreOdMult(this.modules.rapid_core);
       this.overdrive = 100;
       this.overdriveTimer = this.overdriveDuration;
       this.overdriveTriggers += 1;
@@ -918,6 +972,31 @@ export class GameEngine {
     // In-run Ship EXP & Evolution reward
     this.grantExp(getEnemyExpReward(e.kind, Boolean(e.elite)), e.x, e.y);
 
+    // NOVA SHATTER module: enemies explode into AOE shockwaves on death (1-hop cap)
+    if (this.modules.blast_nova > 0 && !this.inNovaShatter) {
+      this.inNovaShatter = true;
+      try {
+        const superNovaEx = hasSynergy(this.modules, 'supernova');
+        const radius = superNovaEx ? 72 : this.modules.blast_nova >= 2 ? 54 : 38;
+        const shatterDmg =
+          (2.6 + this.modules.blast_nova * 1.4) *
+          Math.max(1, this.waveDirector.currentScript.hpScale * 0.75) *
+          (superNovaEx ? 1.35 : 1);
+        this.spawnRingParticle(e.x, e.y, superNovaEx ? '#fde047' : '#fb7185', superNovaEx ? 24 : 16);
+        this.damageEnemiesSafely(
+          shatterDmg,
+          (other) => Math.hypot(other.x - e.x, other.y - e.y) <= radius
+        );
+        if (superNovaEx) {
+          clearBulletsInRadius(this.enemyBullets, e.x, e.y, 32, (bx, by) => {
+            this.spawnRingParticle(bx, by, '#fb7185', 5);
+          });
+        }
+      } finally {
+        this.inNovaShatter = false;
+      }
+    }
+
     // NANITE HULL module repair trigger (accelerated by REPAIR POD EX)
     if (this.modules.nanite > 0) {
       this.naniteKills += 1;
@@ -1133,11 +1212,19 @@ export class GameEngine {
       overdrive: this.overdriveTimer > 0,
       pierce: this.modules.pierce,
       repairPodEx: hasSynergy(this.modules, 'repair_pod'),
+      rofMult: getRapidCoreRofMult(this.modules.rapid_core),
+      hyperRailEx: hasSynergy(this.modules, 'hyper_rail'),
     };
     if (this.player.tryFire(this.playerBullets, fireOpts)) {
       this.audio.shoot(this.player.weaponLevel + (this.overdriveTimer > 0 ? 1 : 0));
     }
     this.player.tryFireDrones(this.playerBullets, this.modules.drones, fireOpts);
+    this.player.tryFireMissiles(
+      this.playerBullets,
+      this.modules.missiles,
+      hasSynergy(this.modules, 'salvo_storm'),
+      fireOpts
+    );
 
     // Wave spawning
     const spawns = this.waveDirector.update(dt);
@@ -1570,6 +1657,8 @@ export class GameEngine {
       feverTimer: this.feverTimer,
       modules: { ...this.modules },
       draftChoices: [...this.draftChoices],
+      draftRerollsLeft: this.draftRerollsLeft,
+      draftSkipScrap: calcDraftSkipScrap(this.waveDirector.currentWave),
       runSummary: {
         rank,
         missions,

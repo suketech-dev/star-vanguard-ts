@@ -32,6 +32,7 @@ export interface RunCheckpoint {
   pendingBossDraft: boolean;
   modules: RunModulesState;
   draftChoices: ModuleId[];
+  draftRerollsLeft?: number;
   runMissions: RunMission[];
   player: {
     shipId: ShipId;

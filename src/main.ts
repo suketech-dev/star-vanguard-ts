@@ -102,6 +102,8 @@ function bootstrap(): void {
   const pauseOverlay = document.getElementById('overlay-pause') as HTMLElement;
   const draftOverlay = document.getElementById('overlay-draft') as HTMLElement;
   const draftListEl = document.getElementById('draft-list') as HTMLElement;
+  const draftRerollBtn = document.getElementById('btn-draft-reroll') as HTMLButtonElement;
+  const draftSkipBtn = document.getElementById('btn-draft-skip') as HTMLButtonElement;
   const gameoverOverlay = document.getElementById('overlay-gameover') as HTMLElement;
   const hangarOverlay = document.getElementById('overlay-hangar') as HTMLElement;
   const hangarScrapEl = document.getElementById('hangar-scrap') as HTMLElement;
@@ -260,6 +262,9 @@ function bootstrap(): void {
       draftOverlay.classList.toggle('show', s.mode === 'DRAFT');
       if (s.mode === 'DRAFT') {
         renderDraft(s);
+        draftRerollBtn.textContent = `REROLL (${s.draftRerollsLeft})`;
+        draftRerollBtn.disabled = s.draftRerollsLeft <= 0;
+        draftSkipBtn.textContent = `SKIP (+${s.draftSkipScrap} SCR)`;
       } else {
         resetDraftCache();
       }
@@ -351,6 +356,8 @@ function bootstrap(): void {
   document.getElementById('btn-hangar-menu')?.addEventListener('click', openHangar);
   document.getElementById('btn-hangar-go')?.addEventListener('click', openHangar);
   document.getElementById('btn-hangar-close')?.addEventListener('click', closeHangar);
+  draftRerollBtn.addEventListener('click', () => engine.rerollDraft());
+  draftSkipBtn.addEventListener('click', () => engine.skipDraft());
   tabUpgradesBtn.addEventListener('click', () => {
     hangarTab = 'upgrades';
     if (lastHud) renderHangar(lastHud);

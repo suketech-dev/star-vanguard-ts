@@ -88,6 +88,8 @@ export interface HudSnapshot {
   feverTimer: number;
   modules: RunModulesState;
   draftChoices: ModuleId[];
+  draftRerollsLeft: number;
+  draftSkipScrap: number;
   runSummary: {
     rank: RunRankResult;
     missions: MissionEvaluation[];

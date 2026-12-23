@@ -303,7 +303,7 @@ describe('Post-Boss Module Draft & EMP Scaling', () => {
     expect(firstRoll.length).toBe(3);
     expect(new Set(firstRoll.map((m) => m.id)).size).toBe(3);
 
-    const allMaxed = { pierce: 2, drones: 2, chain: 2, nanite: 2, emp_charge: 2 };
+    const allMaxed = { pierce: 2, drones: 2, chain: 2, nanite: 2, emp_charge: 2, missiles: 2, rapid_core: 2, blast_nova: 2 };
     expect(rollDraftChoices(allMaxed, 3)).toEqual([]);
   });
 

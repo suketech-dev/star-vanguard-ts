@@ -1,4 +1,4 @@
-import { getActiveSynergies, getModuleConfig, MODULE_CONFIGS, type ModuleId } from '../data/modules';
+import { getActiveSynergies, getModuleConfig, getSynergyHintForModule, MODULE_CONFIGS, type ModuleId } from '../data/modules';
 import type { HudSnapshot } from '../types';
 
 let lastDraftKey = '';
@@ -14,7 +14,7 @@ export function renderDraftView(
   container: HTMLElement,
   onSelect: (id: ModuleId) => void
 ): void {
-    const key = s.draftChoices.join(',');
+    const key = `${s.draftChoices.join(',')}|${s.draftRerollsLeft}|${MODULE_CONFIGS.map((m) => s.modules[m.id] ?? 0).join(',')}`;
     if (key === lastDraftKey) return;
     lastDraftKey = key;
     container.innerHTML = '';
@@ -48,6 +48,17 @@ export function renderDraftView(
       desc.className = 'draft-desc';
       desc.textContent = cfg.desc;
       body.append(head, desc);
+
+      const synHint = getSynergyHintForModule(s.modules, modId);
+      if (synHint) {
+        const synEl = document.createElement('div');
+        synEl.className = synHint.unlocksNow ? 'draft-syn-tag unlock' : 'draft-syn-tag';
+        synEl.style.color = synHint.unlocksNow ? '#fde047' : synHint.synergy.color;
+        synEl.textContent = synHint.unlocksNow
+          ? `* UNLOCKS ${synHint.synergy.label}!`
+          : `SYNERGY: ${synHint.synergy.label}`;
+        body.appendChild(synEl);
+      }
 
       card.append(badge, body);
       card.addEventListener('click', () => {

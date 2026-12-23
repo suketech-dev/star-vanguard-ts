@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ObjectPool } from '../src/engine/ObjectPool';
 import { Boss } from '../src/entities/Boss';
 import { Player } from '../src/entities/Player';
-import { createEnemyBullet, createScrap } from '../src/entities/Projectile';
+import { createEnemyBullet, createPlayerBullet, createScrap } from '../src/entities/Projectile';
 import {
   checkBossLaserHit,
   updateEnemyBulletsCombat,
@@ -106,5 +106,61 @@ describe('v2.8.0: Phase 4 CombatSystem', () => {
     expect(collectedGain).toBe(2);
     expect(collectedValue).toBe(50);
     expect(s.active).toBe(false);
+  });
+});
+
+import {
+  calcDraftSkipScrap,
+  createDefaultModules,
+  getRapidCoreOdMult,
+  getRapidCoreRofMult,
+  getSynergyHintForModule,
+  hasSynergy,
+  MODULE_CONFIGS,
+  rollDraftChoices,
+  SYNERGY_CONFIGS,
+} from '../src/data/modules';
+
+describe('v4.0.0: Module Draft 2.0 (8 Modules, 6 Synergies, Reroll & Skip)', () => {
+  it('exposes 8 modules and 6 synergies including Salvo Storm, Hyper Rail, and Supernova', () => {
+    expect(MODULE_CONFIGS.length).toBe(8);
+    expect(SYNERGY_CONFIGS.length).toBe(6);
+
+    const base = createDefaultModules();
+    expect(hasSynergy({ ...base, missiles: 2, drones: 2 }, 'salvo_storm')).toBe(true);
+    expect(hasSynergy({ ...base, rapid_core: 2, pierce: 2 }, 'hyper_rail')).toBe(true);
+    expect(hasSynergy({ ...base, blast_nova: 2, emp_charge: 2 }, 'supernova')).toBe(true);
+    expect(getRapidCoreRofMult(1)).toBeLessThan(1);
+    expect(getRapidCoreRofMult(2)).toBeLessThan(getRapidCoreRofMult(1));
+    expect(getRapidCoreOdMult(2)).toBeGreaterThan(1);
+  });
+
+  it('detects synergy unlock hints, rerolls distinct choices, and scales skip scrap', () => {
+    const mods = { ...createDefaultModules(), pierce: 2, rapid_core: 1 };
+    const hint = getSynergyHintForModule(mods, 'rapid_core');
+    expect(hint?.synergy.id).toBe('hyper_rail');
+    expect(hint?.unlocksNow).toBe(true);
+
+    const first = rollDraftChoices(createDefaultModules(), 3, () => 0.25).map((m) => m.id);
+    const rerolled = rollDraftChoices(createDefaultModules(), 3, () => 0.25, first).map((m) => m.id);
+    expect(rerolled.length).toBe(3);
+    expect(rerolled.every((id) => !first.includes(id))).toBe(true);
+
+    expect(calcDraftSkipScrap(5)).toBeGreaterThanOrEqual(20);
+    expect(calcDraftSkipScrap(40)).toBe(45);
+  });
+
+  it('fires 2 homing missiles with Seeker Pod and 4 with Salvo Storm EX', () => {
+    const p = new Player();
+    const pool = new ObjectPool(16, createPlayerBullet);
+    p.reset({ hull: 0, weapon: 0, magnet: 0, emp: 0, greed: 0 }, 'vanguard');
+
+    expect(p.tryFireMissiles(pool, 1, false)).toBe(true);
+    expect(pool.activeCount()).toBe(2);
+
+    pool.clear();
+    p.missileCooldown = 0;
+    expect(p.tryFireMissiles(pool, 2, true)).toBe(true);
+    expect(pool.activeCount()).toBe(4);
   });
 });
