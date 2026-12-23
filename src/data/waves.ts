@@ -103,3 +103,24 @@ export function getWaveScript(waveNum: number): ScaledWaveScript {
     speedScale: 1 + loopTier * 0.14,
   };
 }
+
+
+/**
+ * Generates a back-to-back Boss Rush gauntlet stage (Stage 1=Kraken, 2=Phoenix, 3=Hydra, 4=Overlord, 5+=MK-2+).
+ */
+export function getBossRushScript(stageNum: number): ScaledWaveScript {
+  const safeStage = Math.max(1, Math.floor(stageNum));
+  const bossWave = safeStage * 5;
+  const bossCfg = getBossConfig(bossWave);
+  const loopTier = Math.max(0, safeStage - 1);
+  return {
+    subtitle: bossCfg.displayName,
+    isBoss: true,
+    events: [{ t: 1.4, type: 'boss', count: 1, interval: 0, pattern: 'center' }],
+    waveNum: safeStage,
+    cycleWave: 5,
+    loopTier,
+    hpScale: 1 + loopTier * 0.48,
+    speedScale: 1 + loopTier * 0.1,
+  };
+}

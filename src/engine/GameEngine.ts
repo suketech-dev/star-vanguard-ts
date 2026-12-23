@@ -60,6 +60,7 @@ import {
   LOGICAL_H,
   LOGICAL_W,
   type GameMode,
+  type RunMode,
   type HudSnapshot,
   type MeteorWarning,
   type PilotMood,
@@ -106,6 +107,7 @@ export class GameEngine {
   private arcs: LightningArc[] = [];
 
   private mode: GameMode = 'MENU';
+  private runMode: RunMode = 'arcade';
   private score = 0;
   private kills = 0;
   private scrapCount = 0;
@@ -192,10 +194,13 @@ export class GameEngine {
     this.input.destroy();
   }
 
-  startGame(): void {
+  startGame(runMode?: RunMode): void {
     this.audio.unlock();
     this.audio.start();
 
+    if (runMode) {
+      this.runMode = runMode;
+    }
     this.mode = 'PLAYING';
     this.score = 0;
     this.kills = 0;
@@ -241,6 +246,12 @@ export class GameEngine {
     );
     if (gearFx.wave1Shield) {
       this.player.shield = true;
+    }
+    if (this.runMode === 'boss_rush') {
+      // Combat-ready Boss Rush start: Lv.4 MK-II STRIKER + min Weapon T3
+      this.player.addExp(140);
+      this.player.evoFlashTimer = 0;
+      this.player.weaponLevel = Math.max(3, this.player.weaponLevel);
     }
     this.boss.reset();
     this.bg.reset();
@@ -590,13 +601,19 @@ export class GameEngine {
 
   private loadWave(waveNum: number): void {
     this.usedEmpThisWave = false;
-    const script = this.waveDirector.loadWave(waveNum);
-    if (waveNum > this.save.bestWave) {
+    const isRush = this.runMode === 'boss_rush';
+    const script = isRush
+      ? this.waveDirector.loadBossRushStage(waveNum)
+      : this.waveDirector.loadWave(waveNum);
+    if (!isRush && waveNum > this.save.bestWave) {
       this.save.bestWave = waveNum;
       this.saveDirty = true;
       this.flushSave();
     }
-    this.callbacks.onBanner(`WAVE ${script.waveNum}`, script.subtitle);
+    this.callbacks.onBanner(
+      isRush ? `BOSS RUSH ${script.waveNum}` : `WAVE ${script.waveNum}`,
+      script.subtitle
+    );
     if (script.isBoss) {
       this.audio.bossWarn();
       const gearFx = getGearEffectBonus(this.save.gear);
@@ -874,7 +891,14 @@ export class GameEngine {
     this.bossDeathX = bx;
     this.bossDeathY = by;
     this.spawnExplosion(bx, by, true);
-    const bossScrap = Math.round(8 * getGearEffectBonus(this.save.gear).bossScrapMult);
+    const isRush = this.runMode === 'boss_rush';
+    if (isRush && this.bossKills > this.save.bestBossRush) {
+      this.save.bestBossRush = this.bossKills;
+      this.saveDirty = true;
+      this.flushSave();
+    }
+    const baseBossScrap = isRush ? 12 : 8;
+    const bossScrap = Math.round(baseBossScrap * getGearEffectBonus(this.save.gear).bossScrapMult);
     this.spawnScrap(bx, by, bossScrap);
     this.spawnPowerUp(bx - 12, by, 'P');
     this.spawnPowerUp(bx + 12, by, 'H');
@@ -882,7 +906,7 @@ export class GameEngine {
     this.bg.addShake(8, 0.65);
     this.vibrate([45, 35, 85]);
     this.spawnFloatingText(bx, by, this.boss.archetype === 'omega_core' ? 'OVERLORD SLAIN!' : this.boss.archetype === 'hydra' ? 'HYDRA SLAIN!' : this.boss.archetype === 'seraph' ? 'PHOENIX SLAIN!' : 'KRAKEN SLAIN!', '#4ade80');
-    this.grantExp(getEnemyExpReward('boss', false), bx, by);
+    this.grantExp(isRush ? 220 : getEnemyExpReward('boss', false), bx, by);
     this.waveClearDelay = 2.2;
   }
 
@@ -1082,7 +1106,11 @@ export class GameEngine {
     const spawns = this.waveDirector.update(dt);
     for (const sp of spawns) {
       if (sp.type === 'boss') {
-        this.boss.spawn(sp.hpScale, this.waveDirector.currentWave);
+        const bossWave =
+          this.runMode === 'boss_rush'
+            ? this.waveDirector.currentWave * 5
+            : this.waveDirector.currentWave;
+        this.boss.spawn(sp.hpScale, bossWave);
       } else if (sp.type === 'meteor') {
         const mx =
           sp.pattern === 'aimed'
@@ -1654,9 +1682,11 @@ export class GameEngine {
     const missions = evaluateRunMissions(this.runMissions, stats);
     this.callbacks.onHudUpdate({
       mode: this.mode,
+      runMode: this.runMode,
       score: this.score,
       highScore: this.save.highScore,
       bestWave: this.save.bestWave,
+      bestBossRush: this.save.bestBossRush,
       wave: this.waveDirector.currentWave,
       kills: this.kills,
       scrapCount: this.scrapCount,

@@ -19,6 +19,7 @@ import {
 export interface SaveData {
   highScore: number;
   bestWave: number;
+  bestBossRush: number;
   muted: boolean;
   bgmEnabled: boolean;
   crtScanlines: boolean;
@@ -34,6 +35,7 @@ export interface SaveData {
 const DEFAULT_SAVE: SaveData = {
   highScore: 0,
   bestWave: 1,
+  bestBossRush: 0,
   muted: false,
   bgmEnabled: true,
   crtScanlines: true,
@@ -118,6 +120,10 @@ export class SaveManager {
           typeof parsed.bestWave === 'number' && Number.isFinite(parsed.bestWave)
             ? Math.max(1, Math.floor(parsed.bestWave))
             : 1,
+        bestBossRush:
+          typeof parsed.bestBossRush === 'number' && Number.isFinite(parsed.bestBossRush)
+            ? Math.max(0, Math.floor(parsed.bestBossRush))
+            : 0,
         muted: Boolean(parsed.muted),
         bgmEnabled: typeof parsed.bgmEnabled === 'boolean' ? parsed.bgmEnabled : true,
         crtScanlines:
@@ -153,6 +159,7 @@ export class SaveManager {
         JSON.stringify({
           highScore: Math.max(0, Math.floor(data.highScore)),
           bestWave: Math.max(1, Math.floor(data.bestWave)),
+          bestBossRush: Math.max(0, Math.floor(data.bestBossRush ?? 0)),
           muted: Boolean(data.muted),
           bgmEnabled: typeof data.bgmEnabled === 'boolean' ? data.bgmEnabled : true,
           crtScanlines: Boolean(data.crtScanlines),

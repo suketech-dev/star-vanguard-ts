@@ -268,6 +268,7 @@ function bootstrap(): void {
   const menuShipName = document.getElementById('menu-ship-name') as HTMLElement;
   const menuScrapEl = document.getElementById('menu-scrap') as HTMLElement;
   const hangarBadgeMenu = document.getElementById('hangar-badge-menu') as HTMLElement;
+  const rushBadge = document.getElementById('rush-badge') as HTMLElement;
   const hangarBadgeGo = document.getElementById('hangar-badge-go') as HTMLElement;
   const menuBestWave = document.getElementById('menu-best-wave') as HTMLElement;
   const goScore = document.getElementById('go-score') as HTMLElement;
@@ -630,7 +631,8 @@ function bootstrap(): void {
   const updateHud = (s: HudSnapshot) => {
     lastHud = s;
     scoreEl.textContent = String(s.score).padStart(6, '0');
-    waveEl.textContent = `W${s.wave}`;
+    waveEl.textContent = s.runMode === 'boss_rush' ? `BR${s.wave}` : `W${s.wave}`;
+    waveEl.classList.toggle('rush', s.runMode === 'boss_rush');
     killsEl.textContent = String(s.kills);
     scrapEl.textContent = String(s.scrapCount);
     comboEl.textContent = s.overdriveActive ? `x${s.combo * 2}` : `x${s.combo}`;
@@ -725,10 +727,12 @@ function bootstrap(): void {
       return cost !== null && s.totalScrap >= cost;
     });
     hangarBadgeMenu.classList.toggle('hidden', !canAffordUpg);
+    rushBadge.textContent = `BR ${s.bestBossRush}`;
+    rushBadge.classList.toggle('hidden', s.bestBossRush <= 0);
     hangarBadgeGo.classList.toggle('hidden', !canAffordUpg);
     goScore.textContent = String(s.score);
     goHigh.textContent = String(s.highScore);
-    goWave.textContent = `W${s.wave}`;
+    goWave.textContent = s.runMode === 'boss_rush' ? `BR ${s.wave}` : `W${s.wave}`;
     goKills.textContent = String(s.kills);
     goGraze.textContent = String(s.grazeCount);
     goMaxCombo.textContent = `x${s.runSummary.maxCombo}`;
@@ -771,7 +775,11 @@ function bootstrap(): void {
 
   document.getElementById('btn-start')?.addEventListener('click', () => {
     hangarOpen = false;
-    engine.startGame();
+    engine.startGame('arcade');
+  });
+  document.getElementById('btn-boss-rush')?.addEventListener('click', () => {
+    hangarOpen = false;
+    engine.startGame('boss_rush');
   });
   document.getElementById('btn-retry')?.addEventListener('click', () => {
     hangarOpen = false;

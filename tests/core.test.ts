@@ -24,7 +24,7 @@ import {
 } from '../src/data/gear';
 import { getMasteryCost, getShipConfig, getShipMasteryBonus } from '../src/data/ships';
 import { getScrapMultiplier, getUpgradeCost } from '../src/data/upgrades';
-import { getWaveScript } from '../src/data/waves';
+import { getBossRushScript, getWaveScript } from '../src/data/waves';
 import { ObjectPool } from '../src/engine/ObjectPool';
 import { Boss } from '../src/entities/Boss';
 import { createEnemyFromSpawn, rollEliteModifier } from '../src/entities/Enemy';
@@ -147,6 +147,7 @@ describe('SaveManager', () => {
     expect(mgr.load()).toEqual({
       highScore: 0,
       bestWave: 1,
+      bestBossRush: 0,
       muted: false,
       bgmEnabled: true,
       crtScanlines: true,
@@ -176,6 +177,7 @@ describe('SaveManager', () => {
     mgr.save({
       highScore: 12345.9,
       bestWave: 6,
+      bestBossRush: 4.7,
       muted: true,
       bgmEnabled: false,
       crtScanlines: false,
@@ -201,6 +203,7 @@ describe('SaveManager', () => {
     expect(mgr.load()).toEqual({
       highScore: 12345,
       bestWave: 6,
+      bestBossRush: 4,
       muted: true,
       bgmEnabled: false,
       crtScanlines: false,
@@ -263,7 +266,7 @@ describe('Player ships, weapon tiers, T5 Overclock & Wing Drones', () => {
     expect(player.tryFire(pool, { overdrive: true, pierce: 2 })).toBe(true);
     expect(pool.activeCount()).toBe(8);
     expect(pool.items[0].pierceLeft).toBe(2);
-    expect(pool.items[0].color).toBe('#fde047');
+    expect(pool.items[0].core).toBe('#fef08a');
 
     expect(player.tryFireDrones(pool, 1, { pierce: 1 })).toBe(true);
     expect(pool.activeCount()).toBe(10);
@@ -489,6 +492,7 @@ describe('v1.4.0: Per-Ship Mastery & Zero-Loss Save Migration', () => {
     expect(loaded.totalScrap).toBe(165);
     expect(loaded.selectedShip).toBe('titan');
     expect(loaded.shipMastery).toEqual({ vanguard: 0, phantom: 0, titan: 0, nova: 0 });
+    expect(loaded.bestBossRush).toBe(0);
     expect(loaded.upgrades.greed).toBe(0);
     expect(loaded.gear).toEqual(createDefaultGearState());
     expect(loaded.bgmEnabled).toBe(true);
@@ -713,5 +717,37 @@ describe('v2.2.0: 16-Bit Chiptune BGM Sequencer & Evolution Fanfare', () => {
 
     audio.stopBgm();
     expect(audio.getBgmTrack()).toBe('none');
+  });
+});
+
+
+describe('v2.3.0: Boss Rush Mode Gauntlet', () => {
+  it('generates immediate back-to-back boss stages cycling all 4 bosses into MK-2+', () => {
+    const s1 = getBossRushScript(1);
+    const s2 = getBossRushScript(2);
+    const s3 = getBossRushScript(3);
+    const s4 = getBossRushScript(4);
+    const s5 = getBossRushScript(5);
+
+    expect(s1.isBoss).toBe(true);
+    expect(s1.events).toHaveLength(1);
+    expect(s1.events[0].type).toBe('boss');
+    expect(s1.subtitle).toContain('ABYSSAL KRAKEN');
+    expect(s2.subtitle).toContain('SOLAR PHOENIX');
+    expect(s3.subtitle).toContain('VOID HYDRA');
+    expect(s4.subtitle).toContain('ELDRITCH OVERLORD');
+    expect(s5.subtitle).toContain('ABYSSAL KRAKEN');
+    expect(s5.subtitle).toContain('MK-2');
+    expect(getBossConfig(5 * 5).displayName).toContain('ABYSSAL KRAKEN');
+  });
+
+  it('WaveDirector loads Boss Rush stages and emits the boss spawn immediately after 1.4s', () => {
+    const dir = new WaveDirector();
+    const script = dir.loadBossRushStage(2);
+    expect(script.isBoss).toBe(true);
+    expect(dir.update(1.0)).toHaveLength(0);
+    const spawns = dir.update(0.5);
+    expect(spawns).toHaveLength(1);
+    expect(spawns[0].type).toBe('boss');
   });
 });

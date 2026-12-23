@@ -217,8 +217,8 @@ export class Player {
       b.vx = vx;
       b.vy = vy;
       b.dmg = (dmg + dmgBonus) * totalDmgMult;
-      b.color = overdrive ? '#fde047' : color;
-      b.core = overdrive || this.evoForm >= 3 ? '#ffffff' : core;
+      b.color = color;
+      b.core = overdrive ? '#fef08a' : this.evoForm >= 3 ? '#f1f5f9' : core;
       b.kind = kind;
       b.homing = homing;
       b.r = r + evoRadiusBonus;
@@ -373,7 +373,7 @@ export class Player {
     this.droneFireCooldown = overdrive ? baseCd * 0.78 : baseCd;
 
     const dmg = (repairPodEx ? 1.35 : droneLevel >= 2 ? 1.15 : 0.85) + (overdrive ? 0.2 : 0);
-    const color = overdrive ? '#fde047' : repairPodEx ? '#67e8f9' : '#4ade80';
+    const color = repairPodEx ? '#67e8f9' : '#4ade80';
     for (const ox of [-17, 17]) {
       const b = pool.acquire();
       if (!b) break;
@@ -383,7 +383,7 @@ export class Player {
       b.vy = -360;
       b.dmg = dmg;
       b.color = color;
-      b.core = '#ffffff';
+      b.core = overdrive ? '#fef08a' : '#dcfce7';
       b.kind = 'plasma';
       b.homing = false;
       b.r = 2.5;

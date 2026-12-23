@@ -1774,3 +1774,34 @@ button:focus-visible {
   font-size: 7px;
   padding: 0 4px;
 }
+
+
+/* v2.3.0: Boss Rush Mode CTA, Badge & HUD Tag */
+.cta-btn.rush {
+  background: #b91c1c;
+  color: #fff7ed;
+  border-color: #fbbf24;
+  box-shadow: 0 3px 0 #7f1d1d, inset 0 2px 0 rgba(255, 255, 255, 0.22);
+}
+
+.cta-btn.rush:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #7f1d1d;
+}
+
+.rush-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 5px;
+  font-size: 7px;
+  background: #140f24;
+  color: #fde047;
+  border: 1px solid #fbbf24;
+  vertical-align: middle;
+}
+
+.wave-tag.rush {
+  background: #7f1d1d;
+  color: #fde047;
+  border-color: #fbbf24;
+}

@@ -1,4 +1,4 @@
-import { getWaveScript, type ScaledWaveScript } from '../data/waves';
+import { getBossRushScript, getWaveScript, type ScaledWaveScript } from '../data/waves';
 import type { SpawnKind } from '../types';
 
 export interface PendingSpawn {
@@ -32,8 +32,16 @@ export class WaveDirector {
     return this.pending.length;
   }
 
+  loadBossRushStage(stageNum: number): ScaledWaveScript {
+    return this.loadScript(getBossRushScript(stageNum));
+  }
+
   loadWave(waveNum: number): ScaledWaveScript {
-    this.script = getWaveScript(waveNum);
+    return this.loadScript(getWaveScript(waveNum));
+  }
+
+  private loadScript(script: ScaledWaveScript): ScaledWaveScript {
+    this.script = script;
     this.waveTime = 0;
     this.pending = [];
 

@@ -178,91 +178,61 @@ export function renderPlayerBullet(
 ): void {
   const x = Math.floor(b.x);
   const y = Math.floor(b.y);
-  const f = Math.floor(time * 20) % 2;
+  const f = Math.floor(time * 8) % 2;
   const big = b.r >= 3.4;
 
+  // Ultra-clean arcade shmup clarity (v2.3.2):
+  // All 4 ships use slim, low-glare translucent beams (alpha 0.38–0.62)
+  // so 100%-opacity outlined enemy bullets always pop instantly.
+  ctx.save();
+
   if (b.kind === 'lance' || (b.kind === 'laser' && b.pierceLeft > 0)) {
-    // 16-bit APEX / Piercing Rail-Lance: twin energy fins + razor spearhead + surge trail
-    BackgroundFX.pRect(ctx, x - 2, y - 9, 4, 17, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 4, y - 3, 8, 5, '#0a0816');
-    // Outer wing-prongs
-    BackgroundFX.pRect(ctx, x - 3, y - 2, 6, 3, b.color);
-    BackgroundFX.pRect(ctx, x - 1, y - 8, 2, 15, b.color);
-    // Hot white core lance
-    BackgroundFX.pRect(ctx, x - 1, y - 7, 2, 10, b.core);
-    BackgroundFX.pRect(ctx, x, y - 9, 1, 4, '#ffffff');
-    // Animated trailing energy spark
-    BackgroundFX.pRect(ctx, x - 1, y + 6 + f, 2, 2, b.color);
-    if (f === 0) {
-      BackgroundFX.pRect(ctx, x - 3, y + 2, 1, 2, '#ffffff');
-      BackgroundFX.pRect(ctx, x + 2, y + 2, 1, 2, '#ffffff');
-    }
+    // Slim piercing rail-lance (2x12 outer, 1x9 filament)
+    ctx.globalAlpha = 0.44;
+    BackgroundFX.pRect(ctx, x - 1, y - 6, 2, 12, b.color);
+    ctx.globalAlpha = 0.62;
+    BackgroundFX.pRect(ctx, x, y - 5, 1, 9, b.core);
+    ctx.globalAlpha = 0.2;
+    BackgroundFX.pRect(ctx, x, y + 6, 1, 2 + f, b.color);
   } else if (b.kind === 'crystal') {
-    // 16-bit NOVA Starlight Crystal Shard: rotating 2-frame 4-point star gem
-    if (f === 0) {
-      BackgroundFX.pRect(ctx, x - 2, y - 6, 4, 12, '#0a0816');
-      BackgroundFX.pRect(ctx, x - 5, y - 2, 10, 4, '#0a0816');
-      BackgroundFX.pRect(ctx, x - 1, y - 5, 2, 10, b.color);
-      BackgroundFX.pRect(ctx, x - 4, y - 1, 8, 2, b.color);
-      BackgroundFX.pRect(ctx, x - 2, y - 2, 4, 4, b.core);
-      BackgroundFX.pRect(ctx, x - 1, y - 1, 2, 2, '#ffffff');
-    } else {
-      BackgroundFX.pRect(ctx, x - 4, y - 4, 8, 8, '#0a0816');
-      BackgroundFX.pRect(ctx, x - 3, y - 3, 6, 6, b.color);
-      BackgroundFX.pRect(ctx, x - 2, y - 2, 4, 4, b.core);
-      BackgroundFX.pRect(ctx, x - 1, y - 1, 2, 2, '#ffffff');
-      // Corner star glints
-      BackgroundFX.pRect(ctx, x - 4, y - 4, 1, 1, b.core);
-      BackgroundFX.pRect(ctx, x + 3, y - 4, 1, 1, b.core);
-      BackgroundFX.pRect(ctx, x - 4, y + 3, 1, 1, b.core);
-      BackgroundFX.pRect(ctx, x + 3, y + 3, 1, 1, b.core);
-    }
-    BackgroundFX.pRect(ctx, x, y + 5, 1, 2 + f, b.color);
+    // Ultra-slim vertical prism needle (2x8)
+    ctx.globalAlpha = 0.38;
+    BackgroundFX.pRect(ctx, x, y - 4, 1, 8, b.color);
+    BackgroundFX.pRect(ctx, x - 1, y - 2, 2, 4, b.color);
+    ctx.globalAlpha = 0.52;
+    BackgroundFX.pRect(ctx, x, y - 2, 1, 3, b.core);
+    ctx.globalAlpha = 0.18;
+    BackgroundFX.pRect(ctx, x, y + 4, 1, 2, b.color);
   } else if (b.kind === 'laser') {
-    // Upgraded 16-bit tapered plasma beam with pulsing energy collar & after-spark
-    const w = big ? 5 : 4;
-    const hw = Math.floor(w / 2);
-    BackgroundFX.pRect(ctx, x - hw - 1, y - 7, w + 2, 15, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 1, y - 8, 2, 16, b.color);
-    BackgroundFX.pRect(ctx, x - hw, y - 4, w, 8, b.color);
-    BackgroundFX.pRect(ctx, x - 1, y - 6, 2, 9, b.core);
-    BackgroundFX.pRect(ctx, x, y - 8, 1, 4, '#ffffff');
-    // Pulsing energy collar node
-    BackgroundFX.pRect(ctx, x - hw, y - 1 + f, w, 2, '#ffffff');
-    BackgroundFX.pRect(ctx, x, y + 8, 1, 2, b.color);
+    // Razor-thin vertical laser streak (2x10 / 2x11)
+    const h = big ? 11 : 9;
+    ctx.globalAlpha = 0.42;
+    BackgroundFX.pRect(ctx, x - 1, y - Math.floor(h / 2), 2, h, b.color);
+    ctx.globalAlpha = 0.58;
+    BackgroundFX.pRect(ctx, x, y - Math.floor(h / 2) + 1, 1, h - 2, b.core);
+    ctx.globalAlpha = 0.18;
+    BackgroundFX.pRect(ctx, x, y + Math.ceil(h / 2), 1, 2, b.color);
   } else if (b.kind === 'missile') {
-    // Detailed 16-bit homing warhead with metallic cap, fins, and 2-frame thruster plume
-    BackgroundFX.pRect(ctx, x - 2, y - 6, 4, 10, '#0a0816');
-    BackgroundFX.pRect(ctx, x - 4, y, 8, 4, '#0a0816');
-    // Warhead body & fins
-    BackgroundFX.pRect(ctx, x - 1, y - 5, 2, 8, b.color);
-    BackgroundFX.pRect(ctx, x - 3, y + 1, 6, 2, b.color);
-    BackgroundFX.pRect(ctx, x - 1, y - 5, 2, 2, '#ffffff');
-    BackgroundFX.pRect(ctx, x - 1, y - 3, 2, 2, b.core);
-    // Animated 2-frame thruster flame + pixel smoke dot
-    const plumeH = f === 0 ? 4 : 3;
-    BackgroundFX.pRect(ctx, x - 1, y + 3, 2, plumeH, '#ea580c');
-    BackgroundFX.pRect(ctx, x, y + 3, 1, plumeH - 1, '#fde047');
-    BackgroundFX.pRect(ctx, x - (f === 0 ? 1 : 0), y + 4 + plumeH, 1, 1, '#94a3b8');
+    // Compact micro homing dart (2x5 body, soft thruster)
+    ctx.globalAlpha = 0.46;
+    BackgroundFX.pRect(ctx, x - 1, y - 3, 2, 5, b.color);
+    BackgroundFX.pRect(ctx, x - 2, y + 1, 4, 1, b.color);
+    ctx.globalAlpha = 0.6;
+    BackgroundFX.pRect(ctx, x, y - 3, 1, 2, b.core);
+    ctx.globalAlpha = 0.36;
+    BackgroundFX.pRect(ctx, x, y + 2, 1, 1 + f, '#fb923c');
   } else {
-    // Faceted 16-bit diamond plasma bolt with animated tail & MK-II/APEX outer aura
-    if (big) {
-      BackgroundFX.pRect(ctx, x - 3, y - 6, 6, 12, '#0a0816');
-      BackgroundFX.pRect(ctx, x - 4, y - 3, 8, 6, '#0a0816');
-      BackgroundFX.pRect(ctx, x - 3, y - 3, 6, 6, b.color);
-      BackgroundFX.pRect(ctx, x - 2, y - 5, 4, 10, b.color);
-      BackgroundFX.pRect(ctx, x - 1, y - 4, 2, 7, b.core);
-      BackgroundFX.pRect(ctx, x, y - 5, 1, 3, '#ffffff');
-      BackgroundFX.pRect(ctx, x - 1, y + 5, 2, 2 + f, b.color);
-    } else {
-      BackgroundFX.pRect(ctx, x - 2, y - 5, 4, 10, '#0a0816');
-      BackgroundFX.pRect(ctx, x - 3, y - 3, 6, 6, '#0a0816');
-      BackgroundFX.pRect(ctx, x - 2, y - 3, 4, 6, b.color);
-      BackgroundFX.pRect(ctx, x - 1, y - 4, 2, 8, b.color);
-      BackgroundFX.pRect(ctx, x - 1, y - 3, 2, 5, b.core);
-      BackgroundFX.pRect(ctx, x, y + 4, 1, 1 + f, b.color);
-    }
+    // Compact tapered plasma bolt (2x5 / 2x6)
+    const h = big ? 6 : 5;
+    ctx.globalAlpha = 0.4;
+    BackgroundFX.pRect(ctx, x - 1, y - Math.floor(h / 2), 2, h, b.color);
+    ctx.globalAlpha = 0.54;
+    BackgroundFX.pRect(ctx, x, y - Math.floor(h / 2) + 1, 1, h - 2, b.core);
+    ctx.globalAlpha = 0.16;
+    BackgroundFX.pRect(ctx, x, y + Math.ceil(h / 2), 1, 1 + f, b.color);
   }
+
+  ctx.restore();
 }
 
 export function renderEnemyBullet(

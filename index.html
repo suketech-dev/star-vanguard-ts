@@ -17,7 +17,7 @@
   <body style="background:#070614;">
     <div id="app">
       <main id="stage">
-        <!-- App Loading / Boot Splash Screen (v2.2.0) -->
+        <!-- App Loading / Boot Splash Screen (v2.3.2) -->
         <div id="load-screen" class="load-screen" role="status" aria-live="polite" aria-label="Loading Star Vanguard">
           <div class="load-card">
             <img src="/icon-192.png" alt="Star Vanguard icon" class="load-icon" width="64" height="64" />
@@ -148,7 +148,7 @@
         <div id="overlay-menu" class="overlay show" role="dialog" aria-modal="true" aria-label="Main menu">
           <div class="panel">
             <canvas id="title-menu" class="px-title-canvas" aria-label="STAR VANGUARD"></canvas>
-            <div class="title-sub">16-BIT VERTICAL SHMUP<br /><span class="ver-badge">v2.2.0</span></div>
+            <div class="title-sub">16-BIT VERTICAL SHMUP<br /><span class="ver-badge">v2.3.0</span></div>
             <div class="stat-grid">
               <div class="stat-cell">
                 <div class="stat-k">HIGH SCORE</div>
@@ -166,7 +166,8 @@
                 <div class="menu-scrap-row">SCRAP: <b id="menu-scrap">0</b></div>
               </div>
             </div>
-            <button type="button" id="btn-start" class="cta-btn">PLAY</button>
+            <button type="button" id="btn-start" class="cta-btn">PLAY ARCADE</button>
+            <button type="button" id="btn-boss-rush" class="cta-btn rush">BOSS RUSH <span id="rush-badge" class="rush-badge hidden">BR 0</span></button>
             <button type="button" id="btn-hangar-menu" class="cta-btn secondary">HANGAR SHOP <span id="hangar-badge-menu" class="hangar-badge hidden">UPG!</span></button>
             <div class="hint">
               DRAG ANYWHERE TO MOVE<br />
