@@ -1,162 +1,14 @@
 import './style.css';
 import { getEvoFormConfig } from './data/evolution';
-import {
-  GEAR_CONFIGS,
-  getGearRankColor,
-  getGearRankLabel,
-  getGearUpgradeCost,
-  MAX_GEAR_RANK,
-} from './data/gear';
-import { getActiveSynergies, getModuleConfig, MODULE_CONFIGS } from './data/modules';
-import { getMasteryCost, getShipConfig, MAX_MASTERY_LEVEL, SHIP_CONFIGS, type ShipId } from './data/ships';
+import { getShipConfig } from './data/ships';
 import { getUpgradeCost, UPGRADE_CONFIGS } from './data/upgrades';
 import { GameEngine } from './engine/GameEngine';
-import { APP_VERSION, applyHardUpdate, checkForRemoteUpdate } from './systems/UpdateChecker';
 import { PixelFont } from './systems/PixelFont';
-import { drawPlayerShipSprite } from './systems/ShipSprites';
-import {
-  LOGICAL_H,
-  LOGICAL_W,
-  WEAPON_TIERS,
-  type HudSnapshot,
-  type PilotMood,
-} from './types';
-
-function drawPilotPortrait(
-  canvas: HTMLCanvasElement,
-  mood: PilotMood,
-  shipId: ShipId = 'vanguard',
-  masteryLv = 0
-): void {
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  ctx.imageSmoothingEnabled = false;
-  const p = (x: number, y: number, w: number, h: number, c: string) => {
-    ctx.fillStyle = c;
-    ctx.fillRect(x, y, w, h);
-  };
-
-  p(0, 0, 24, 24, mood === 'hit' ? '#450a0a' : '#1b1833');
-  p(0, 0, 24, 2, mood === 'hit' ? '#7f1d1d' : '#2d2950');
-
-  if (shipId === 'nova') {
-    // Android pilot: sleek silver-violet chassis + glowing pink pixel eyes
-    p(2, 18, 20, 6, '#0a0816');
-    p(3, 19, 18, 5, '#581c87');
-    p(5, 19, 14, 5, '#a855f7');
-    p(9, 20, 6, 4, '#f472b6');
-
-    p(4, 3, 16, 15, '#0a0816');
-    p(5, 4, 14, 13, '#cbd5e1');
-    p(6, 4, 12, 11, '#f8fafc');
-    p(6, 2, 12, 2, '#c084fc');
-    p(3, 8, 2, 5, '#c084fc');
-    p(19, 8, 2, 5, '#c084fc');
-
-    p(6, 9, 12, 5, '#0a0816');
-    const eyeCol = mood === 'hit' ? '#ef4444' : mood === 'power' ? '#fde047' : '#f472b6';
-    p(8, 10, 3, 2, eyeCol);
-    p(13, 10, 3, 2, eyeCol);
-    p(8, 10, 1, 1, '#ffffff');
-    p(13, 10, 1, 1, '#ffffff');
-    p(9, 15, 6, 1, '#a855f7');
-  } else if (shipId === 'phantom') {
-    // Cyber stealth pilot: dark indigo helmet + sleek neon cyan visor
-    p(2, 18, 20, 6, '#0a0816');
-    p(3, 19, 18, 5, '#1e1b4b');
-    p(5, 19, 14, 5, '#312e81');
-    p(9, 20, 6, 4, '#67e8f9');
-
-    p(4, 3, 16, 15, '#0a0816');
-    p(5, 4, 14, 13, '#1e1b4b');
-    p(6, 4, 12, 11, '#312e81');
-    p(7, 2, 10, 2, '#67e8f9');
-
-    p(5, 9, 14, 4, '#0a0816');
-    const vColor = mood === 'hit' ? '#ef4444' : mood === 'power' ? '#fde047' : '#67e8f9';
-    p(6, 10, 12, 2, vColor);
-    p(7, 10, 5, 1, '#ffffff');
-    p(8, 14, 8, 3, '#1e293b');
-    p(9, 15, 6, 1, '#38bdf8');
-  } else if (shipId === 'titan') {
-    // Heavy armor pilot: slate/gold tank helmet + crimson heavy visor
-    p(1, 18, 22, 6, '#0a0816');
-    p(2, 19, 20, 5, '#334155');
-    p(4, 19, 16, 5, '#64748b');
-    p(8, 20, 8, 4, '#f59e0b');
-
-    p(3, 2, 18, 16, '#0a0816');
-    p(4, 3, 16, 14, '#475569');
-    p(5, 4, 14, 11, '#64748b');
-    p(7, 2, 10, 3, '#f59e0b');
-    p(8, 3, 8, 1, '#fde047');
-
-    p(6, 9, 12, 5, '#0a0816');
-    const vColor = mood === 'hit' ? '#fef08a' : mood === 'power' ? '#4ade80' : '#f43f5e';
-    p(7, 10, 10, 3, vColor);
-    p(8, 10, 4, 1, '#ffffff');
-    p(7, 14, 10, 4, '#334155');
-    p(9, 15, 6, 2, '#94a3b8');
-  } else {
-    // Vanguard classic ace pilot: white/crimson helmet + gold visor
-    p(2, 18, 20, 6, '#0a0816');
-    p(3, 19, 18, 5, '#475569');
-    p(5, 19, 14, 5, '#cbd5e1');
-    p(9, 20, 6, 4, '#dc2626');
-
-    p(4, 3, 16, 15, '#0a0816');
-    p(5, 4, 14, 13, '#94a3b8');
-    p(6, 4, 12, 11, '#e2e8f0');
-
-    p(10, 1, 4, 8, '#0a0816');
-    p(11, 2, 2, 6, '#dc2626');
-    p(11, 2, 1, 3, '#f87171');
-
-    p(6, 9, 12, 5, '#0a0816');
-    if (mood === 'hit') {
-      p(7, 10, 10, 3, '#ef4444');
-      p(8, 10, 4, 1, '#fef08a');
-    } else if (mood === 'power') {
-      p(7, 10, 10, 3, '#38bdf8');
-      p(8, 10, 5, 1, '#ffffff');
-    } else {
-      p(7, 10, 10, 3, '#f59e0b');
-      p(8, 10, 5, 1, '#fde047');
-      p(14, 10, 2, 3, '#b45309');
-    }
-
-    p(8, 14, 8, 4, '#fed7aa');
-    p(9, 15, 6, 2, mood === 'hit' ? '#991b1b' : '#ffffff');
-    p(10, 16, 4, 1, '#7c2d12');
-  }
-
-  // Lv5 Mastery Ace Star Badge in top-right corner
-  if (masteryLv >= MAX_MASTERY_LEVEL) {
-    p(19, 1, 4, 4, '#0a0816');
-    p(20, 2, 2, 2, '#fde047');
-  }
-}
-
-function drawShipPreview(canvas: HTMLCanvasElement, shipId: ShipId, skin = false): void {
-  canvas.width = 32;
-  canvas.height = 32;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = skin ? '#1f1638' : '#0c091e';
-  ctx.fillRect(0, 0, 32, 32);
-  // Subtle 16-bit starfield dots inside ship icon
-  ctx.fillStyle = '#312e81';
-  ctx.fillRect(4, 5, 1, 1);
-  ctx.fillRect(26, 7, 1, 1);
-  ctx.fillRect(6, 25, 1, 1);
-  ctx.fillRect(24, 24, 1, 1);
-  if (skin) {
-    ctx.fillStyle = '#fde047';
-    ctx.fillRect(26, 2, 4, 4);
-  }
-  drawPlayerShipSprite(ctx, shipId, 16, 16, skin);
-}
+import { APP_VERSION, applyHardUpdate, checkForRemoteUpdate } from './systems/UpdateChecker';
+import { LOGICAL_H, LOGICAL_W, WEAPON_TIERS, type HudSnapshot } from './types';
+import { renderHangarView, resetHangarCache } from './ui/HangarView';
+import { renderDraftView, renderMissionsView, renderModChipsView, resetDraftCache } from './ui/HudView';
+import { drawPilotPortrait, drawShipPreview } from './ui/PortraitCanvas';
 
 function bootstrap(): void {
   const gameCanvas = document.getElementById('game') as HTMLCanvasElement;
@@ -256,11 +108,7 @@ function bootstrap(): void {
   const gearListEl = document.getElementById('gear-list') as HTMLElement;
   const hangarListEl = document.getElementById('hangar-list') as HTMLElement;
   let lastHud: HudSnapshot | null = null;
-  let lastDraftKey = '';
-  let lastModKey = '';
-  let lastHangarKey = '';
   let lastPilotKey = '';
-  let lastMissionKey = '';
   let hangarTab: 'upgrades' | 'ships' | 'gear' = 'upgrades';
   let hangarOpen = false;
 
@@ -285,349 +133,29 @@ function bootstrap(): void {
   const goMissionsEl = document.getElementById('go-missions') as HTMLElement;
   const pauseMissionsEl = document.getElementById('pause-missions') as HTMLElement;
 
-  const renderHangar = (s: HudSnapshot) => {
-    const gearKey = `${s.gear.equippedCore ?? '-'},${s.gear.equippedCharm ?? '-'}|${GEAR_CONFIGS.map((g) => s.gear.ranks[g.id] ?? 0).join(',')}`;
-    const key = `${hangarTab}|${s.totalScrap}|${s.selectedShip}|${s.unlockedShips.join(',')}|${s.shipMastery.vanguard},${s.shipMastery.phantom},${s.shipMastery.titan},${s.shipMastery.nova}|${s.upgrades.hull},${s.upgrades.weapon},${s.upgrades.magnet},${s.upgrades.emp},${s.upgrades.greed}|${gearKey}`;
-    if (key === lastHangarKey) return;
-    lastHangarKey = key;
-    tabUpgradesBtn.classList.toggle('active', hangarTab === 'upgrades');
-    tabUpgradesBtn.setAttribute('aria-selected', String(hangarTab === 'upgrades'));
-    tabShipsBtn.classList.toggle('active', hangarTab === 'ships');
-    tabShipsBtn.setAttribute('aria-selected', String(hangarTab === 'ships'));
-    tabGearBtn.classList.toggle('active', hangarTab === 'gear');
-    tabGearBtn.setAttribute('aria-selected', String(hangarTab === 'gear'));
-    hangarListEl.classList.toggle('hidden', hangarTab !== 'upgrades');
-    shipListEl.classList.toggle('hidden', hangarTab !== 'ships');
-    gearListEl.classList.toggle('hidden', hangarTab !== 'gear');
 
-    hangarScrapEl.textContent = String(s.totalScrap);
-    shipListEl.innerHTML = '';
-    for (const ship of SHIP_CONFIGS) {
-      const unlocked = s.unlockedShips.includes(ship.id);
-      const equipped = s.selectedShip === ship.id;
-      const mLvl = s.shipMastery[ship.id] ?? 0;
-      const mCost = getMasteryCost(mLvl);
-      const skinOn = mLvl >= MAX_MASTERY_LEVEL;
+  const renderHangar = (s: HudSnapshot) =>
+    renderHangarView(s, {
+      engine,
+      hangarTab,
+      tabShipsBtn,
+      tabUpgradesBtn,
+      tabGearBtn,
+      shipListEl,
+      hangarListEl,
+      gearListEl,
+      hangarScrapEl,
+    });
 
-      const row = document.createElement('div');
-      row.className = equipped ? 'upg-row ship-card ship-equipped' : 'upg-row ship-card';
+  const renderDraft = (s: HudSnapshot) =>
+    renderDraftView(s, draftListEl, (id) => engine.selectDraftModule(id));
 
-      const topRow = document.createElement('div');
-      topRow.className = 'ship-card-top';
-
-      const preview = document.createElement('canvas');
-      preview.className = 'ship-preview';
-      preview.width = 28;
-      preview.height = 28;
-      preview.style.borderColor = skinOn ? '#fde047' : ship.color;
-      drawShipPreview(preview, ship.id, skinOn);
-
-      const info = document.createElement('div');
-      info.className = 'upg-info';
-      const name = document.createElement('div');
-      name.className = 'upg-name';
-      name.style.color = ship.color;
-      name.textContent = skinOn ? `${ship.name} [ACE]` : `${ship.name} M${mLvl}`;
-      const desc = document.createElement('div');
-      desc.className = 'upg-desc';
-      desc.textContent = unlocked ? ship.masteryDesc : ship.desc;
-      info.append(name, desc);
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'upg-buy';
-      if (equipped) {
-        btn.textContent = 'ACTIVE';
-        btn.disabled = true;
-      } else if (unlocked) {
-        btn.textContent = 'SELECT';
-        btn.style.borderColor = '#4ade80';
-        btn.style.color = '#4ade80';
-        btn.addEventListener('click', () => {
-          engine.selectOrBuyShip(ship.id);
-        });
-      } else {
-        btn.textContent = `${ship.cost} SCR`;
-        btn.disabled = s.totalScrap < ship.cost;
-        btn.addEventListener('click', () => {
-          engine.selectOrBuyShip(ship.id);
-        });
-      }
-
-      topRow.append(preview, info, btn);
-      row.appendChild(topRow);
-
-      if (unlocked) {
-        const mRow = document.createElement('div');
-        mRow.className = 'mastery-row';
-        const pips = document.createElement('div');
-        pips.className = 'upg-pips';
-        for (let i = 0; i < MAX_MASTERY_LEVEL; i++) {
-          const pip = document.createElement('span');
-          pip.className = 'upg-pip';
-          if (i < mLvl) pip.style.background = i === MAX_MASTERY_LEVEL - 1 ? '#fde047' : ship.color;
-          pips.appendChild(pip);
-        }
-        const mBtn = document.createElement('button');
-        mBtn.type = 'button';
-        mBtn.className = 'mastery-btn';
-        if (mCost === null) {
-          mBtn.textContent = `ACE SKIN: ${ship.skinName}`;
-          mBtn.classList.add('is-max');
-          mBtn.disabled = true;
-        } else {
-          mBtn.textContent = `MASTERY +1 (${mCost})`;
-          mBtn.disabled = s.totalScrap < mCost;
-          mBtn.addEventListener('click', () => {
-            engine.upgradeShipMastery(ship.id);
-          });
-        }
-        mRow.append(pips, mBtn);
-        row.appendChild(mRow);
-      }
-
-      shipListEl.appendChild(row);
-    }
-
-    hangarListEl.innerHTML = '';
-    for (const cfg of UPGRADE_CONFIGS) {
-      const lvl = s.upgrades[cfg.key];
-      const cost = getUpgradeCost(cfg.key, lvl);
-      const row = document.createElement('div');
-      row.className = 'upg-row';
-
-      const info = document.createElement('div');
-      info.className = 'upg-info';
-      const name = document.createElement('div');
-      name.className = 'upg-name';
-      name.style.color = cfg.color;
-      name.textContent = cfg.label;
-      const desc = document.createElement('div');
-      desc.className = 'upg-desc';
-      desc.textContent = cfg.desc;
-      const pips = document.createElement('div');
-      pips.className = 'upg-pips';
-      for (let i = 0; i < cfg.maxLevel; i++) {
-        const pip = document.createElement('span');
-        pip.className = 'upg-pip';
-        if (i < lvl) pip.style.background = cfg.color;
-        pips.appendChild(pip);
-      }
-      info.append(name, desc, pips);
-
-      const btn = document.createElement('button');
-      btn.className = 'upg-buy';
-      if (cost === null) {
-        btn.textContent = 'MAX';
-        btn.disabled = true;
-      } else {
-        btn.textContent = `${cost} SCR`;
-        btn.disabled = s.totalScrap < cost;
-        btn.addEventListener('click', () => {
-          engine.buyUpgrade(cfg.key);
-        });
-      }
-
-      row.append(info, btn);
-      hangarListEl.appendChild(row);
-    }
-
-    gearListEl.innerHTML = '';
-    for (const slot of ['core', 'charm'] as const) {
-      const heading = document.createElement('div');
-      heading.className = 'gear-section-title';
-      heading.textContent = slot === 'core' ? 'CORE SLOT (1 ACTIVE)' : 'CHARM SLOT (1 ACTIVE)';
-      gearListEl.appendChild(heading);
-
-      for (const cfg of GEAR_CONFIGS.filter((g) => g.slot === slot)) {
-        const rank = s.gear.ranks[cfg.id] ?? 0;
-        const equipped =
-          slot === 'core' ? s.gear.equippedCore === cfg.id : s.gear.equippedCharm === cfg.id;
-        const nextCost = getGearUpgradeCost(rank);
-
-        const row = document.createElement('div');
-        row.className = equipped ? 'upg-row ship-card ship-equipped' : 'upg-row ship-card';
-
-        const topRow = document.createElement('div');
-        topRow.className = 'ship-card-top';
-
-        const info = document.createElement('div');
-        info.className = 'upg-info';
-        const headRow = document.createElement('div');
-        headRow.className = 'gear-head-row';
-        const name = document.createElement('span');
-        name.className = 'upg-name';
-        name.style.color = cfg.color;
-        name.textContent = cfg.name;
-        const rankTag = document.createElement('span');
-        rankTag.className = 'gear-rank-badge';
-        rankTag.style.borderColor = getGearRankColor(rank);
-        rankTag.style.color = getGearRankColor(rank);
-        rankTag.textContent = rank > 0 ? `RANK ${getGearRankLabel(rank)}` : 'LOCKED';
-        headRow.append(name, rankTag);
-
-        const desc = document.createElement('div');
-        desc.className = 'upg-desc';
-        desc.textContent = cfg.desc;
-        info.append(headRow, desc);
-
-        const eqBtn = document.createElement('button');
-        eqBtn.type = 'button';
-        eqBtn.className = 'upg-buy';
-        if (rank <= 0) {
-          eqBtn.textContent = `${nextCost} SCR`;
-          eqBtn.disabled = nextCost === null || s.totalScrap < nextCost;
-          eqBtn.addEventListener('click', () => {
-            engine.buyOrEquipGear(cfg.id);
-          });
-        } else if (equipped) {
-          eqBtn.textContent = 'EQUIPPED';
-          eqBtn.style.borderColor = '#fde047';
-          eqBtn.style.color = '#fde047';
-          eqBtn.addEventListener('click', () => {
-            engine.buyOrEquipGear(cfg.id);
-          });
-        } else {
-          eqBtn.textContent = 'EQUIP';
-          eqBtn.style.borderColor = '#4ade80';
-          eqBtn.style.color = '#4ade80';
-          eqBtn.addEventListener('click', () => {
-            engine.buyOrEquipGear(cfg.id);
-          });
-        }
-
-        topRow.append(info, eqBtn);
-        row.appendChild(topRow);
-
-        if (rank > 0) {
-          const mRow = document.createElement('div');
-          mRow.className = 'mastery-row';
-          const pips = document.createElement('div');
-          pips.className = 'upg-pips';
-          for (let i = 0; i < MAX_GEAR_RANK; i++) {
-            const pip = document.createElement('span');
-            pip.className = 'upg-pip';
-            if (i < rank) pip.style.background = getGearRankColor(rank);
-            pips.appendChild(pip);
-          }
-          const upBtn = document.createElement('button');
-          upBtn.type = 'button';
-          upBtn.className = 'mastery-btn';
-          if (nextCost === null) {
-            upBtn.textContent = 'RANK S MAX';
-            upBtn.classList.add('is-max');
-            upBtn.disabled = true;
-          } else {
-            upBtn.textContent = `RANK ${getGearRankLabel(rank + 1)} (${nextCost})`;
-            upBtn.disabled = s.totalScrap < nextCost;
-            upBtn.addEventListener('click', () => {
-              engine.upgradeGear(cfg.id);
-            });
-          }
-          mRow.append(pips, upBtn);
-          row.appendChild(mRow);
-        }
-
-        gearListEl.appendChild(row);
-      }
-    }
-  };
-
-  const renderDraft = (s: HudSnapshot) => {
-    const key = s.draftChoices.join(',');
-    if (key === lastDraftKey) return;
-    lastDraftKey = key;
-    draftListEl.innerHTML = '';
-
-    for (const modId of s.draftChoices) {
-      const cfg = getModuleConfig(modId);
-      const nextLvl = (s.modules[modId] ?? 0) + 1;
-      const card = document.createElement('button');
-      card.className = 'draft-card';
-      card.style.borderColor = cfg.color;
-
-      const badge = document.createElement('span');
-      badge.className = 'draft-badge';
-      badge.style.background = cfg.color;
-      badge.textContent = cfg.badge;
-
-      const body = document.createElement('div');
-      body.className = 'draft-body';
-      const head = document.createElement('div');
-      head.className = 'draft-head';
-      const title = document.createElement('span');
-      title.className = 'draft-name';
-      title.style.color = cfg.color;
-      title.textContent = cfg.label;
-      const lv = document.createElement('span');
-      lv.className = 'draft-lv';
-      lv.textContent = `LV${nextLvl}`;
-      head.append(title, lv);
-
-      const desc = document.createElement('div');
-      desc.className = 'draft-desc';
-      desc.textContent = cfg.desc;
-      body.append(head, desc);
-
-      card.append(badge, body);
-      card.addEventListener('click', () => {
-        engine.selectDraftModule(modId);
-      });
-      draftListEl.appendChild(card);
-    }
-  };
-
-  const renderModChips = (s: HudSnapshot) => {
-    const feverSec = s.feverTimer > 0 ? Math.ceil(s.feverTimer) : 0;
-    const key = `${feverSec}|` + MODULE_CONFIGS.map((m) => s.modules[m.id] ?? 0).join(',');
-    if (key === lastModKey) return;
-    lastModKey = key;
-    modChipsEl.innerHTML = '';
-    if (feverSec > 0) {
-      const fChip = document.createElement('span');
-      fChip.className = 'mod-chip fever-chip';
-      fChip.textContent = `FEVER x2 ${feverSec}S`;
-      modChipsEl.appendChild(fChip);
-    }
-    for (const syn of getActiveSynergies(s.modules)) {
-      const sChip = document.createElement('span');
-      sChip.className = 'mod-chip synergy-chip';
-      sChip.textContent = syn.badge;
-      modChipsEl.appendChild(sChip);
-    }
-    for (const cfg of MODULE_CONFIGS) {
-      const lvl = s.modules[cfg.id] ?? 0;
-      if (lvl <= 0) continue;
-      const chip = document.createElement('span');
-      chip.className = 'mod-chip';
-      chip.style.borderColor = cfg.color;
-      chip.style.color = cfg.color;
-      chip.textContent = `${cfg.badge}${lvl}`;
-      modChipsEl.appendChild(chip);
-    }
-  };
+  const renderModChips = (s: HudSnapshot) => renderModChipsView(s, modChipsEl);
 
   const renderMissions = (
     container: HTMLElement,
     missions: HudSnapshot['runSummary']['missions']
-  ) => {
-    const key = `${container.id}|${missions.map((m) => `${m.id}:${m.progress}:${m.completed ? 1 : 0}`).join(',')}`;
-    if (key === lastMissionKey) return;
-    lastMissionKey = key;
-    container.innerHTML = '';
-    for (const m of missions) {
-      const row = document.createElement('div');
-      row.className = m.completed ? 'mission-row done' : 'mission-row';
-      const left = document.createElement('span');
-      left.className = 'mission-name';
-      left.textContent = `${m.completed ? '[OK]' : `[${m.progress}/${m.target}]`} ${m.label}`;
-      const right = document.createElement('span');
-      right.className = 'mission-rew';
-      right.textContent = `+${m.reward}`;
-      row.append(left, right);
-      container.appendChild(row);
-    }
-  };
+  ) => renderMissionsView(container, missions);
 
   const updateHud = (s: HudSnapshot) => {
     lastHud = s;
@@ -709,14 +237,14 @@ function bootstrap(): void {
     if (s.mode === 'DRAFT') {
       renderDraft(s);
     } else {
-      lastDraftKey = '';
+      resetDraftCache();
     }
     gameoverOverlay.classList.toggle('show', s.mode === 'GAMEOVER' && !hangarOpen);
     hangarOverlay.classList.toggle('show', hangarOpen);
     if (hangarOpen) {
       renderHangar(s);
     } else {
-      lastHangarKey = '';
+      resetHangarCache();
     }
 
     menuHigh.textContent = String(s.highScore);
