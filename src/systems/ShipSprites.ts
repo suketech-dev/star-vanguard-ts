@@ -1,5 +1,5 @@
 /**
- * Hand-crafted 16-Bit SNES/Arcade Pixel Art Player Starfighter Sprite Atlas
+ * Hand-crafted 16-Bit SNES/Arcade Pixel Art Player Starfighter Sprite Atlas (v3.7.0 Overhaul)
  * Covers all 4 ships (Vanguard, Phantom, Titan, Nova) x Lv5 Ace Skins x 3 Evolution Forms (MK-I, MK-II, MK-III APEX)
  * + Wingman Drones. Uses mirrored half-width pixel matrices with OffscreenCanvas pre-baking for crisp 60 FPS.
  */
@@ -23,83 +23,88 @@ function expandMirrored(rows: readonly string[]): string[] {
 }
 
 export const SHIP_SPRITES: Record<ShipId, ShipSpriteDef> = {
-  // 1. VANGUARD (26x24) — Classic 16-bit delta-wing starfighter (Standard White/Red -> Lv5 Crimson Ace Gold)
+  // 1. VANGUARD (28x26) — Razor Delta-Wing Ace Starfighter (Classic White/Crimson -> Lv5 Crimson Gold Ace)
   vanguard: {
     evoAccent2: '#38bdf8',
     evoAccent3: '#67e8f9',
     evoCore3: '#fde047',
     palette: {
-      k: '#0a0816', // ink outline
-      d: '#475569', // slate shadow
-      b: '#94a3b8', // hull mid
-      m: '#cbd5e1', // hull bright
-      l: '#f8fafc', // specular white
-      a: '#b91c1c', // crimson stripe dark
+      k: '#0a0816', // deep ink outline
+      d: '#334155', // panel shadow / recess
+      b: '#64748b', // hull shade
+      m: '#cbd5e1', // hull mid bright
+      l: '#f1f5f9', // hull highlight
+      w: '#ffffff', // pure specular glint
+      a: '#991b1b', // crimson stripe dark
       r: '#ef4444', // crimson stripe bright
-      c: '#0284c7', // canopy dark
-      g: '#38bdf8', // canopy mid
-      s: '#bae6fd', // canopy glint
-      w: '#ffffff', // pure shine
-      e: '#f59e0b', // thruster housing
+      c: '#0369a1', // canopy deep sapphire
+      g: '#38bdf8', // canopy mid cyan
+      s: '#bae6fd', // canopy highlight
+      e: '#f59e0b', // thruster housing amber
+      y: '#fde047', // nozzle glow
     },
     skinPalette: {
       k: '#0a0816',
       d: '#450a0a',
-      b: '#991b1b',
+      b: '#7f1d1d',
       m: '#dc2626',
       l: '#f87171',
-      a: '#d97706',
+      w: '#ffffff',
+      a: '#b45309',
       r: '#fde047',
       c: '#0369a1',
       g: '#67e8f9',
       s: '#e0f2fe',
-      w: '#ffffff',
-      e: '#fde047',
+      e: '#f59e0b',
+      y: '#fef08a',
     },
     rows: [
-      '...........kk',
-      '..........krr',
-      '..........kar',
-      '.........kmml',
-      '.........kmll',
-      '........kbmll',
-      '........kbmll',
-      '.......kbbmll',
-      '.......kbcggs',
-      '......kbbcgsw',
-      '......kbbcgss',
-      '.kk...kbbccgg',
-      'kllk.kdbbmmll',
-      'kmmkkdbmmrmll',
-      'kbmkkbmmrrmll',
-      'kbbkbmmrrrmll',
-      'kdbbmllrrbmll',
-      'kddbmmmrrbmll',
-      'kddbbbbabbbml',
-      '.kkddbbdbbbml',
-      '...kkkkdbbbll',
-      '.......kdbbel',
-      '........kdkee',
-      '.........kkk.',
+      '............kk',
+      '...........krr',
+      '...........kar',
+      '..........kmll',
+      '..........kmlw',
+      '.........kbmll',
+      '.........kbmll',
+      '........kbbmll',
+      '........kbcggs',
+      '.......kbbcgsw',
+      '.......kbbcgss',
+      '......kdbbccgg',
+      '..kk..kdbbmlll',
+      '.kllk.kdbmrmll',
+      '.kmmkkdbmmrmll',
+      'kbbmkkbmmrrmll',
+      'kbbmkbmmlrrmll',
+      'kdbmmblllrbmll',
+      'kddbmmmllabmll',
+      'kddbbbmddbbmll',
+      '.kkddbbdbbbmll',
+      '...kkkkdbbbmel',
+      '.......kdbbeel',
+      '........kdkeyy',
+      '........kk.kk.',
+      '..............',
     ],
   },
 
-  // 2. PHANTOM (26x24) — Swept-forward stealth scythe interceptor (Standard Indigo/Cyan -> Lv5 Ghost Ice)
+  // 2. PHANTOM (28x26) — Forward-Swept Stealth Scythe Interceptor (Indigo/Neon Cyan -> Lv5 Ghost Ice)
   phantom: {
     evoAccent2: '#67e8f9',
     evoAccent3: '#a855f7',
     evoCore3: '#67e8f9',
     palette: {
       k: '#0a0816',
-      d: '#1e1b4b', // abyss shadow
+      d: '#17133b', // abyssal stealth shadow
       b: '#312e81', // stealth indigo
-      m: '#4f46e5', // cobalt highlight
-      l: '#818cf8', // bright edge
-      c: '#0284c7', // blade dark
+      m: '#4f46e5', // cobalt facet
+      l: '#818cf8', // bright violet-blue edge
+      c: '#0284c7', // blade dark cyan
       g: '#38bdf8', // blade neon
-      s: '#67e8f9', // bright cyan
-      w: '#ffffff', // specular
-      y: '#fde047', // core glint
+      s: '#67e8f9', // luminous cyan edge
+      w: '#ffffff', // specular glint
+      y: '#fde047', // core reactor glint
+      p: '#a855f7', // phase accent
     },
     skinPalette: {
       k: '#0a0816',
@@ -107,53 +112,56 @@ export const SHIP_SPRITES: Record<ShipId, ShipSpriteDef> = {
       b: '#155e75',
       m: '#06b6d4',
       l: '#a5f3fc',
-      c: '#38bdf8',
+      c: '#0284c7',
       g: '#bae6fd',
       s: '#ffffff',
       w: '#ffffff',
       y: '#fde047',
+      p: '#67e8f9',
     },
     rows: [
-      '...........kk',
-      '..........kss',
-      '..........kgs',
-      '.........kcgs',
-      '.........kmml',
-      '..kk.....kbml',
-      '.ksk....kbbml',
-      '.kgk....kbcgs',
-      'kcgk...kbcgsw',
-      'kcsk...kbcgss',
-      'kcgk..kbbccgg',
-      'kcbk..kbbmmyy',
-      'kdbkkdbbbmmll',
-      'kdbbkbmmmllmm',
-      'kddbbmmlllmmm',
-      'kddbbbmmbbmmm',
-      '.kddbbbbdbmml',
-      '..kkddbbdbmml',
-      '....kkkkdbmll',
-      '.......kdbmml',
-      '.......kddbsl',
-      '........kdksg',
-      '.........kkk.',
-      '.............',
+      '............kk',
+      '...........kss',
+      '...........kgs',
+      '..........kcgs',
+      '..kk......kmll',
+      '.ksk.....kbmll',
+      '.kgk.....kbmll',
+      'kcgk....kbbcgs',
+      'kcsk....kbcgsw',
+      'kcgk...kbbcgss',
+      'kcbk...kbbccgg',
+      'kdbk..kbbbmpyy',
+      'kdbkkdbbbbmmll',
+      'kdbbkbmmmmllmm',
+      'kddbbmmllllmmm',
+      'kddbbbmmdbbmmm',
+      '.kddbbbbdbbmll',
+      '..kkddbbdbbmll',
+      '....kkkkdbbmll',
+      '.......kdbbmll',
+      '.......kddbsgl',
+      '........kdkssg',
+      '........kk.kk.',
+      '..............',
+      '..............',
+      '..............',
     ],
   },
 
-  // 3. TITAN (28x24) — Heavy twin-hull armored gunship (Standard Steel/Amber -> Lv5 Obsidian Gold)
+  // 3. TITAN (30x26) — Heavy Twin-Boom Armored Gunship (Gunmetal/Amber -> Lv5 Obsidian Gold)
   titan: {
     evoAccent2: '#f59e0b',
     evoAccent3: '#fde047',
     evoCore3: '#4ade80',
     palette: {
       k: '#0a0816',
-      d: '#1e293b', // dark steel
-      b: '#334155', // hull steel
-      m: '#64748b', // mid armor
-      l: '#94a3b8', // lit bevel
-      s: '#cbd5e1', // specular metal
-      a: '#b45309', // amber dark
+      d: '#1e293b', // recessed dark steel
+      b: '#334155', // heavy hull plate
+      m: '#64748b', // mid armor bevel
+      l: '#94a3b8', // lit upper plate
+      s: '#e2e8f0', // specular metal edge
+      a: '#b45309', // amber dark trim
       g: '#f59e0b', // amber mid
       y: '#fde047', // gold highlight
       v: '#15803d', // emerald visor dark
@@ -175,34 +183,36 @@ export const SHIP_SPRITES: Record<ShipId, ShipSpriteDef> = {
       w: '#ffffff',
     },
     rows: [
-      '..........kkkk',
-      '.........kggyy',
-      '........kagyyg',
-      '........kbmmss',
-      '.......kbbmlls',
-      '..kkk..kbbmlls',
-      '.kgyyk.kbbmlls',
-      'kagggkkbbvvwee',
-      'kaggmkbbbveeee',
-      'kagmmkbbbvvvee',
-      'kdbmmkbbbbmlls',
-      'kdbmmkbbbbmlls',
-      'kdbmmbbmmbmlls',
-      'kddbbmmllbmlls',
-      'kddbbmmllbmlls',
-      'kddbbmmbbbmlls',
-      'kddbbbbbbbmlls',
-      'kddbbdbbbbmlls',
-      '.kkddkdbbbmlls',
-      '...kk.kdbbmmms',
-      '......kddbbggs',
-      '.......kdkkagy',
-      '........kkk.kk',
-      '..............',
+      '...........kkkk',
+      '..........kggyy',
+      '.........kagyyg',
+      '...kk....kbmmss',
+      '..kyyk..kbbmlls',
+      '.kagggk.kbbmlls',
+      '.kagymk.kbbmlls',
+      'kaggmmkkbbvvwee',
+      'kagmmmkbbbveeee',
+      'kdbmmmkbbbvvvee',
+      'kdbmmmkbbbbmlls',
+      'kdbmmmbbmmbmlls',
+      'kddbbmmmllbmlls',
+      'kddbbmmmllbmlls',
+      'kddbbmmmdbbmlls',
+      'kddbbbmmdbbmlls',
+      'kddbbbbbbbbmlls',
+      'kddbbdbbbbbmlls',
+      '.kkddkdbbbbmlls',
+      '...kk.kdbbbmmms',
+      '......kddbbaggs',
+      '.......kdkkaggy',
+      '........kkk.kkk',
+      '...............',
+      '...............',
+      '...............',
     ],
   },
 
-  // 4. NOVA (28x24) — Ethereal crystalline starlight fighter (Standard Violet/Pink -> Lv5 Starlight Gold)
+  // 4. NOVA (30x26) — Crystalline Starlight Valkyrie (Royal Violet/Rose -> Lv5 Celestial Gold)
   nova: {
     evoAccent2: '#f472b6',
     evoAccent3: '#fde047',
@@ -212,10 +222,11 @@ export const SHIP_SPRITES: Record<ShipId, ShipSpriteDef> = {
       d: '#3b0764', // deep void violet
       b: '#6b21a8', // royal purple
       m: '#a855f7', // radiant violet
-      l: '#d8b4fe', // lavender sheen
-      p: '#ec4899', // starlight pink
-      h: '#fbcfe8', // bright pink
-      c: '#67e8f9', // crystal cyan
+      l: '#e9d5ff', // lavender highlight
+      p: '#ec4899', // starlight rose
+      h: '#fbcfe8', // rose specular
+      c: '#38bdf8', // crystal cyan mid
+      s: '#67e8f9', // crystal cyan bright
       w: '#ffffff', // pure starlight
     },
     skinPalette: {
@@ -226,34 +237,37 @@ export const SHIP_SPRITES: Record<ShipId, ShipSpriteDef> = {
       l: '#f8fafc',
       p: '#f59e0b',
       h: '#fde047',
-      c: '#67e8f9',
+      c: '#38bdf8',
+      s: '#67e8f9',
       w: '#ffffff',
     },
     rows: [
-      '............kk',
-      '...........kph',
-      '...........kpw',
-      '..........kmml',
-      '..........kmll',
-      '.kk......kbmll',
-      'kphk.....kbmll',
-      'kpwk....kbbmll',
-      'kphk....kbbpph',
-      '.kk....kbbpwhh',
-      '..kkkk.kbbppph',
-      '.kmmllkbbbmmll',
-      'kdmllmkbbbmmll',
-      'kdbmmkdkbbmmll',
-      'kdbmk..kbbmmll',
-      'kdbmk.kbbbmmll',
-      '.kdbkkdbbbmmll',
-      '..kkddbbbbmmll',
-      '....kkdbbbmlll',
-      '......kdbbmllw',
-      '.......kdbmccl',
-      '........kdkccl',
-      '.........kkkk.',
-      '..............',
+      '.............kk',
+      '............kph',
+      '............kpw',
+      '...........kmml',
+      '...........kmll',
+      '..kk......kbmll',
+      '.kphk.....kbmll',
+      'kpwwk....kbbmll',
+      'kphmk....kbbpph',
+      '.kmmk...kbbpwhh',
+      '..kkkk..kbbppph',
+      '.kmmllkkbbbmmll',
+      'kdmllmmkbbbmmll',
+      'kdbmmkdkbbbmmll',
+      'kdbmk..kbbbmmll',
+      'kdbmk.kbbbbmmll',
+      '.kdbkkdbbbbmmll',
+      '..kkddbbbbbmmll',
+      '....kkdbbbbmlll',
+      '......kdbbbmllw',
+      '.......kdbmcssl',
+      '........kdkcssl',
+      '........kkk.kk.',
+      '...............',
+      '...............',
+      '...............',
     ],
   },
 };
@@ -261,15 +275,19 @@ export const SHIP_SPRITES: Record<ShipId, ShipSpriteDef> = {
 /**
  * Builds an upgraded 16-bit pixel matrix for MK-II (STRIKER) and MK-III (APEX) evolution forms.
  * Uses mirrored left-half augmentation with crisp #0a0816 ink outlines so every ship visibly
- * grows wingtip cannons (MK-II) and floating radiant APEX wing-crests & tail fins (MK-III).
+ * grows wingtip cannons (MK-II) and floating radiant APEX wing-crests, nose crown & tail fins (MK-III).
  */
-export function buildEvolvedRows(rows: readonly string[], evoForm: EvoForm): string[] {
+export function buildEvolvedRows(
+  rows: readonly string[],
+  evoForm: EvoForm,
+  shipId?: ShipId
+): string[] {
   if (evoForm <= 1) return expandMirrored(rows);
 
   const padX = evoForm === 3 ? 4 : 2;
   const padTop = evoForm === 3 ? 2 : 1;
   const padBot = evoForm === 3 ? 2 : 1;
-  const halfW = (rows[0]?.length ?? 13) + padX;
+  const halfW = (rows[0]?.length ?? 14) + padX;
   const h = rows.length + padTop + padBot;
 
   const grid: string[][] = Array.from({ length: h }, () => Array.from({ length: halfW }, () => '.'));
@@ -288,9 +306,17 @@ export function buildEvolvedRows(rows: readonly string[], evoForm: EvoForm): str
     }
   };
 
-  // MK-II STRIKER: Wingtip laser pods + reinforced shoulder struts
+  // Ship-tailored vertical placement for MK-II STRIKER wingtip pods
   const podX = padX - 2;
-  const podY = padTop + 9;
+  const podY =
+    shipId === 'phantom'
+      ? padTop + 7
+      : shipId === 'titan'
+        ? padTop + 8
+        : shipId === 'nova'
+          ? padTop + 9
+          : padTop + 10;
+
   // Crisp 1px ink border around wingtip cannon barrel & pod
   for (let dy = -2; dy <= 7; dy++) {
     put(podX, podY + dy, 'k');
@@ -305,7 +331,7 @@ export function buildEvolvedRows(rows: readonly string[], evoForm: EvoForm): str
   put(podX + 2, podY - 2, 'w');
   put(podX + 1, podY - 1, 'X');
   put(podX + 2, podY - 1, 'X');
-  // Armored pod body
+  // Armored pod body with specular ridge
   for (let dy = 0; dy <= 5; dy++) {
     put(podX + 1, podY + dy, dy < 2 ? 'l' : 'm');
     put(podX + 2, podY + dy, dy === 2 || dy === 3 ? 'X' : 'b');
@@ -321,19 +347,19 @@ export function buildEvolvedRows(rows: readonly string[], evoForm: EvoForm): str
 
   // MK-III APEX: Floating outer energy wing-crest blades + nose crown + twin tail stabilizers
   if (evoForm >= 3) {
-    // Swept floating APEX energy blade on far wingtip (x = 0..2)
-    const bladeY = padTop + 5;
+    const bladeY = Math.max(2, podY - 4);
     put(1, bladeY - 1, 'k');
     put(2, bladeY - 1, 'k');
-    for (let dy = 0; dy <= 10; dy++) {
-      const bx = dy < 4 ? 1 : 0;
+    for (let dy = 0; dy <= 11; dy++) {
+      // Swept scythe curvature on Phantom/Nova, armored fin on Vanguard/Titan
+      const bx = shipId === 'titan' ? 0 : dy < 4 ? 1 : 0;
       put(bx, bladeY + dy, 'k');
-      put(bx + 1, bladeY + dy, dy <= 2 ? 'w' : dy <= 6 ? 'Y' : 'Z');
-      put(bx + 2, bladeY + dy, dy <= 5 ? 'Z' : 'k');
+      put(bx + 1, bladeY + dy, dy <= 2 ? 'w' : dy <= 7 ? 'Y' : 'Z');
+      put(bx + 2, bladeY + dy, dy <= 6 ? 'Z' : 'k');
       if (bx + 3 < podX + 1) put(bx + 3, bladeY + dy, 'k');
     }
-    put(0, bladeY + 11, 'k');
-    put(1, bladeY + 11, 'k');
+    put(0, bladeY + 12, 'k');
+    put(1, bladeY + 12, 'k');
 
     // Nose APEX crown spike (extends 2px above nose)
     put(halfW - 1, 0, 'w');
@@ -343,7 +369,7 @@ export function buildEvolvedRows(rows: readonly string[], evoForm: EvoForm): str
     put(halfW - 3, 1, 'k');
 
     // Rear tail stabilizer fins with radiant core
-    const tailY = h - 5;
+    const tailY = h - 6;
     put(halfW - 5, tailY, 'k');
     put(halfW - 4, tailY, 'Z');
     put(halfW - 5, tailY + 1, 'k');
@@ -358,12 +384,15 @@ export function buildEvolvedRows(rows: readonly string[], evoForm: EvoForm): str
   return expandMirrored(grid.map((row) => row.join('')));
 }
 
+// Upgraded 10x9 Mini-Fighter Wingman Drone
 const DRONE_ROWS: readonly string[] = [
-  '..kk.',
-  '.kmml',
-  'kbmcl',
+  '...kk',
+  '..kml',
+  '.kbm.',
+  'kbbcl',
   'kbcwl',
   'kbmcl',
+  'kdbml',
   '.kddl',
   '..kk.',
 ];
@@ -407,7 +436,7 @@ export function drawPlayerShipSprite(
   const key = `ship:${shipId}:${skin ? 1 : 0}:e${evoForm}:${tint ?? ''}`;
   let cached = shipCache.get(key);
   if (!cached) {
-    const expanded = buildEvolvedRows(def.rows, evoForm);
+    const expanded = buildEvolvedRows(def.rows, evoForm, shipId);
     const basePal = skin ? def.skinPalette : def.palette;
     const pal: Palette = {
       ...basePal,

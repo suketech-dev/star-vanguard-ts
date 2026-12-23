@@ -450,30 +450,26 @@ export class Player {
       }
     }
 
-    // Ship-specific animated multi-layer plasma thrusters
+    // Ship-specific animated tapered 3-layer plasma thrusters (v3.7.0)
+    const drawPlume = (nx: number, ny: number, w: number, h: number, outer: string, mid: string) => {
+      BackgroundFX.pRect(ctx, nx, ny, w, h, outer);
+      if (h > 3) BackgroundFX.pRect(ctx, nx + Math.floor(w / 2), ny + h, 1, 2, outer);
+      if (w >= 2) BackgroundFX.pRect(ctx, nx + (w > 2 ? 1 : 0), ny, Math.max(1, w - 2), Math.max(2, h - 2), mid);
+      BackgroundFX.pRect(ctx, nx + Math.floor(w / 2), ny, 1, Math.max(1, Math.floor(h / 2)), '#ffffff');
+    };
+    const flameH = flicker ? (overdriveActive ? 10 : 8) : 5;
     if (this.shipId === 'nova') {
-      const h = flicker ? (overdriveActive ? 9 : 7) : 4;
-      BackgroundFX.pRect(ctx, px - 5 + tilt, py + 10, 3, h, '#a855f7');
-      BackgroundFX.pRect(ctx, px + 2 + tilt, py + 10, 3, h, '#a855f7');
-      BackgroundFX.pRect(ctx, px - 4 + tilt, py + 10, 1, Math.max(2, h - 2), '#ffffff');
-      BackgroundFX.pRect(ctx, px + 3 + tilt, py + 10, 1, Math.max(2, h - 2), '#ffffff');
+      drawPlume(px - 5 + tilt, py + 10, 3, flameH, '#a855f7', '#f472b6');
+      drawPlume(px + 2 + tilt, py + 10, 3, flameH, '#a855f7', '#f472b6');
     } else if (this.shipId === 'phantom') {
-      const h = flicker ? (overdriveActive ? 9 : 7) : 4;
-      BackgroundFX.pRect(ctx, px - 4 + tilt, py + 10, 2, h, '#0284c7');
-      BackgroundFX.pRect(ctx, px + 2 + tilt, py + 10, 2, h, '#0284c7');
-      BackgroundFX.pRect(ctx, px - 4 + tilt, py + 10, 2, Math.max(2, h - 3), '#67e8f9');
-      BackgroundFX.pRect(ctx, px + 2 + tilt, py + 10, 2, Math.max(2, h - 3), '#67e8f9');
+      drawPlume(px - 5 + tilt, py + 10, 3, flameH, '#0284c7', '#67e8f9');
+      drawPlume(px + 2 + tilt, py + 10, 3, flameH, '#0284c7', '#67e8f9');
     } else if (this.shipId === 'titan') {
-      const h = flicker ? (overdriveActive ? 9 : 7) : 5;
-      BackgroundFX.pRect(ctx, px - 6 + tilt, py + 10, 4, h, '#ea580c');
-      BackgroundFX.pRect(ctx, px + 2 + tilt, py + 10, 4, h, '#ea580c');
-      BackgroundFX.pRect(ctx, px - 5 + tilt, py + 10, 2, Math.max(2, h - 2), '#fde047');
-      BackgroundFX.pRect(ctx, px + 3 + tilt, py + 10, 2, Math.max(2, h - 2), '#fde047');
+      drawPlume(px - 6 + tilt, py + 10, 4, flameH + 1, '#ea580c', '#fde047');
+      drawPlume(px + 2 + tilt, py + 10, 4, flameH + 1, '#ea580c', '#fde047');
     } else {
-      const h = flicker ? (overdriveActive ? 9 : 7) : 4;
-      BackgroundFX.pRect(ctx, px - 2 + tilt, py + 10, 4, h, overdriveActive ? '#f59e0b' : '#ea580c');
-      BackgroundFX.pRect(ctx, px - 1 + tilt, py + 10, 2, Math.max(2, h - 2), '#fde047');
-      if (flicker) BackgroundFX.pRect(ctx, px - 1 + tilt, py + 10, 2, 2, '#ffffff');
+      drawPlume(px - 4 + tilt, py + 10, 3, flameH, overdriveActive ? '#f59e0b' : '#ea580c', '#fde047');
+      drawPlume(px + 1 + tilt, py + 10, 3, flameH, overdriveActive ? '#f59e0b' : '#ea580c', '#fde047');
     }
 
     // MK-II / MK-III outer wingtip booster flames
@@ -520,9 +516,17 @@ export class Player {
       BackgroundFX.pRect(ctx, px + 10 + tilt, py - 2, 2, 3, wc);
     }
 
-    // Crisp fair arcade core hitbox indicator
-    BackgroundFX.pRect(ctx, px - 1, py - 1, 2, 2, '#f43f5e');
-    BackgroundFX.pRect(ctx, px, py - 1, 1, 1, '#ffffff');
+    // Port/Starboard wingtip navigation strobes (16-bit arcade detail)
+    if (Math.floor(time * 5) % 2 === 0) {
+      const wingSpan = this.shipId === 'titan' || this.shipId === 'nova' ? 13 : 12;
+      BackgroundFX.pRect(ctx, px - wingSpan + tilt, py + 2, 1, 1, '#f43f5e');
+      BackgroundFX.pRect(ctx, px + wingSpan - 1 + tilt, py + 2, 1, 1, '#38bdf8');
+    }
+
+    // Crisp fair 3x3 arcade diamond core hitbox indicator
+    BackgroundFX.pRect(ctx, px - 1, py, 3, 1, '#f43f5e');
+    BackgroundFX.pRect(ctx, px, py - 1, 1, 3, '#f43f5e');
+    BackgroundFX.pRect(ctx, px, py, 1, 1, '#ffffff');
 
     // Shimmering 16-bit Energy Shield with rotating crystal nodes
     if (this.shield) {

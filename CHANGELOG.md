@@ -3,6 +3,13 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [3.7.0] - 2026-12-23
+### Changed (16-Bit Starfighter Visual Overhaul)
+- Upgraded all 4 player starfighter pixel matrices in `src/systems/ShipSprites.ts` (`Vanguard` & `Phantom` 28×26, `Titan` & `Nova` 30×26) with deeper 4-tone hull shading, panel seams, and sharper silhouettes across both Standard and Lv5 Ace Skins.
+- Tailored `buildEvolvedRows()` MK-II STRIKER wingtip pod heights and MK-III APEX blade profiles per ship (`shipId` optional for full test backward compatibility).
+- Upgraded Wingman Drone sprite (`DRONE_ROWS`) to a sharper 10×9 mini-fighter silhouette.
+- Upgraded `src/entities/Player.ts` with tapered 3-layer plasma thruster plumes, alternating port/starboard wingtip navigation strobes, and a crisp 3×3 diamond core hitbox indicator.
+
 ## [3.6.0] - 2026-12-23
 ### Added / Changed (Phase D4 — Mobile Ergonomics & WCAG 2.1 AA Pass)
 - Added descriptive `aria-label` attributes on compact/icon controls (`#btn-bomb`, `#btn-hangar-menu`, `#btn-export-save`, `#btn-import-save`, and all 4 Hangar tabs).
