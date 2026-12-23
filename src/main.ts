@@ -11,6 +11,7 @@ import { getActiveSynergies, getModuleConfig, MODULE_CONFIGS } from './data/modu
 import { getMasteryCost, getShipConfig, MAX_MASTERY_LEVEL, SHIP_CONFIGS, type ShipId } from './data/ships';
 import { getUpgradeCost, UPGRADE_CONFIGS } from './data/upgrades';
 import { GameEngine } from './engine/GameEngine';
+import { APP_VERSION, applyHardUpdate, checkForRemoteUpdate } from './systems/UpdateChecker';
 import { PixelFont } from './systems/PixelFont';
 import { drawPlayerShipSprite } from './systems/ShipSprites';
 import {
@@ -902,33 +903,76 @@ bootstrap();
 fitCanvasToSlot();
 runLoadScreen();
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+let pendingUpdateWorker: ServiceWorker | null = null;
+let updateGateLocked = false;
+let pendingRemoteVersion: string | undefined;
+
+function showForceUpdateGate(nextWorker: ServiceWorker | null, remoteVersion?: string): void {
+  if (nextWorker) pendingUpdateWorker = nextWorker;
+  if (remoteVersion) pendingRemoteVersion = remoteVersion;
+
+  const overlay = document.getElementById('overlay-update');
+  const curEl = document.getElementById('update-cur-ver');
+  const newEl = document.getElementById('update-new-ver');
+  const btn = document.getElementById('btn-force-update') as HTMLButtonElement | null;
+  if (!overlay || !btn) return;
+
+  if (curEl) curEl.textContent = `v${APP_VERSION}`;
+  if (newEl) newEl.textContent = remoteVersion ? `v${remoteVersion}` : 'NEW VER';
+
+  // Block game entry & pause if a run was active
+  if (!updateGateLocked) {
+    updateGateLocked = true;
+    const startBtn = document.getElementById('btn-start') as HTMLButtonElement | null;
+    const rushBtn = document.getElementById('btn-boss-rush') as HTMLButtonElement | null;
+    if (startBtn) startBtn.disabled = true;
+    if (rushBtn) rushBtn.disabled = true;
+  }
+  overlay.classList.add('show');
+
+  btn.onclick = () => {
+    btn.disabled = true;
+    btn.textContent = 'UPDATING...';
+    void applyHardUpdate(pendingUpdateWorker, pendingRemoteVersion);
+  };
+}
+
+async function runPatchCheck(): Promise<void> {
+  if (!import.meta.env.PROD) return;
+  const remoteVer = await checkForRemoteUpdate(APP_VERSION);
+  if (remoteVer) {
+    showForceUpdateGate(pendingUpdateWorker, remoteVer);
+  }
+}
+
+if (import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker
-      .register('/sw.js')
-      .then((reg) => {
-        const showToast = (worker: ServiceWorker | null) => {
-          const btn = document.getElementById('ota-toast');
-          if (!btn || !worker) return;
-          btn.classList.remove('hidden');
-          btn.onclick = () => {
-            worker.postMessage({ type: 'SKIP_WAITING' });
-            window.location.reload();
-          };
-        };
-        if (reg.waiting) showToast(reg.waiting);
-        reg.addEventListener('updatefound', () => {
-          const next = reg.installing;
-          if (!next) return;
-          next.addEventListener('statechange', () => {
-            if (next.state === 'installed' && navigator.serviceWorker.controller) {
-              showToast(next);
-            }
+    void runPatchCheck();
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker
+        .register('/sw.js')
+        .then((reg) => {
+          void reg.update().catch(() => undefined);
+          if (reg.waiting) showForceUpdateGate(reg.waiting);
+          reg.addEventListener('updatefound', () => {
+            const next = reg.installing;
+            if (!next) return;
+            next.addEventListener('statechange', () => {
+              if (next.state === 'installed' && navigator.serviceWorker.controller) {
+                showForceUpdateGate(next);
+              }
+            });
           });
+        })
+        .catch(() => {
+          // Ignore SW registration failure in restricted WebViews
         });
-      })
-      .catch(() => {
-        // Ignore SW registration failure in restricted WebViews
-      });
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      void runPatchCheck();
+    }
   });
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'star-vanguard-v2.4.2';
+const CACHE_NAME = 'star-vanguard-v2.5.0';
 const SHELL_ASSETS = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -24,6 +24,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname === '/version.json') return; // Always hit network for live patch checks
 
   // Network-first for HTML navigation so Instant OTA updates apply immediately when online
   if (req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html')) {

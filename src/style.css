@@ -1443,3 +1443,55 @@ button:focus-visible {
   color: #fde047;
   border-color: #fbbf24;
 }
+
+.update-overlay {
+  z-index: 120;
+  pointer-events: auto;
+}
+
+.update-panel {
+  border-color: var(--gold);
+  box-shadow: inset 2px 2px 0 #78350f, inset -2px -2px 0 #0a0816, 4px 4px 0 #000000;
+}
+
+.update-title {
+  font-size: 12px;
+  color: var(--gold);
+  text-shadow: 2px 2px 0 #000000;
+  margin-bottom: 10px;
+}
+
+.update-ver-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 12px;
+  background: var(--ink);
+  border: 2px solid var(--edge-hi);
+  font-size: 9px;
+}
+
+.update-cur {
+  color: #94a3b8;
+}
+
+.update-arrow {
+  color: var(--cyan);
+}
+
+.update-new {
+  color: #4ade80;
+}
+
+.update-desc {
+  font-size: 7px;
+  line-height: 1.9;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+
+#btn-force-update:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}

@@ -39,6 +39,7 @@ import { Player } from '../src/entities/Player';
 import { createEnemyBullet, createPlayerBullet } from '../src/entities/Projectile';
 import { SaveManager } from '../src/storage/SaveManager';
 import { AudioSynth } from '../src/systems/AudioSynth';
+import { checkForRemoteUpdate, isNewerVersion } from '../src/systems/UpdateChecker';
 import { CollisionSystem } from '../src/systems/CollisionSystem';
 import { PixelFont } from '../src/systems/PixelFont';
 import { WaveDirector } from '../src/systems/WaveDirector';
@@ -844,5 +845,38 @@ describe('v2.4.1: Projectile Sprite Offscreen Bitmap Cache', () => {
       });
       clearProjectileBitmapCache();
     }
+  });
+});
+
+
+describe('v2.5.0: Mandatory Patch Update Gate', () => {
+  it('compares semantic versions accurately for mandatory update detection', () => {
+    expect(isNewerVersion('2.5.1', '2.5.0')).toBe(true);
+    expect(isNewerVersion('v2.10.0', '2.9.9')).toBe(true);
+    expect(isNewerVersion('3.0.0', '2.99.99')).toBe(true);
+    expect(isNewerVersion('2.5.0', '2.5.0')).toBe(false);
+    expect(isNewerVersion('2.4.9', '2.5.0')).toBe(false);
+    expect(isNewerVersion('invalid', '2.5.0')).toBe(false);
+  });
+
+  it('detects remote version updates and gracefully allows offline play on network error', async () => {
+    const mockNewer = (async () =>
+      ({
+        ok: true,
+        json: async () => ({ version: '2.6.0' }),
+      }) as Response) as typeof fetch;
+    expect(await checkForRemoteUpdate('2.5.0', mockNewer)).toBe('2.6.0');
+
+    const mockSame = (async () =>
+      ({
+        ok: true,
+        json: async () => ({ version: '2.5.0' }),
+      }) as Response) as typeof fetch;
+    expect(await checkForRemoteUpdate('2.5.0', mockSame)).toBeNull();
+
+    const mockOffline = (async () => {
+      throw new Error('offline');
+    }) as typeof fetch;
+    expect(await checkForRemoteUpdate('2.5.0', mockOffline)).toBeNull();
   });
 });
