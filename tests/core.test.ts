@@ -170,6 +170,7 @@ describe('SaveManager', () => {
       unlockedShips: ['vanguard'],
       shipMastery: { vanguard: 0, phantom: 0, titan: 0, nova: 0 },
       gear: createDefaultGearState(),
+      claimedMedals: [],
     });
   });
 
@@ -212,6 +213,7 @@ describe('SaveManager', () => {
           emergency_emp: 0,
         },
       },
+      claimedMedals: [],
     });
     expect(mgr.load()).toEqual({
       highScore: 12345,
@@ -239,6 +241,7 @@ describe('SaveManager', () => {
           emergency_emp: 0,
         },
       },
+      claimedMedals: [],
     });
   });
 });

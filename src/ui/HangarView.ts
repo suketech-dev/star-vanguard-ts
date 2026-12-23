@@ -6,12 +6,13 @@ import {
   MAX_GEAR_RANK,
 } from '../data/gear';
 import { getMasteryCost, MAX_MASTERY_LEVEL, SHIP_CONFIGS } from '../data/ships';
+import { evaluateMedals } from '../data/medals';
 import { getUpgradeCost, UPGRADE_CONFIGS } from '../data/upgrades';
 import type { GameEngine } from '../engine/GameEngine';
 import type { HudSnapshot } from '../types';
 import { drawShipPreview } from './PortraitCanvas';
 
-export type HangarTab = 'ships' | 'upgrades' | 'gear';
+export type HangarTab = 'ships' | 'upgrades' | 'gear' | 'medals';
 
 export interface HangarViewDeps {
   readonly engine: GameEngine;
@@ -19,9 +20,11 @@ export interface HangarViewDeps {
   readonly tabShipsBtn: HTMLButtonElement;
   readonly tabUpgradesBtn: HTMLButtonElement;
   readonly tabGearBtn: HTMLButtonElement;
+  readonly tabMedalsBtn: HTMLButtonElement;
   readonly shipListEl: HTMLElement;
   readonly hangarListEl: HTMLElement;
   readonly gearListEl: HTMLElement;
+  readonly medalListEl: HTMLElement;
   readonly hangarScrapEl: HTMLElement;
 }
 
@@ -34,7 +37,8 @@ export function resetHangarCache(): void {
 export function renderHangarView(s: HudSnapshot, deps: HangarViewDeps): void {
   const renderHangar = (s: HudSnapshot) => {
     const gearKey = `${s.gear.equippedCore ?? '-'},${s.gear.equippedCharm ?? '-'}|${GEAR_CONFIGS.map((g) => s.gear.ranks[g.id] ?? 0).join(',')}`;
-    const key = `${deps.hangarTab}|${s.totalScrap}|${s.selectedShip}|${s.unlockedShips.join(',')}|${s.shipMastery.vanguard},${s.shipMastery.phantom},${s.shipMastery.titan},${s.shipMastery.nova}|${s.upgrades.hull},${s.upgrades.weapon},${s.upgrades.magnet},${s.upgrades.emp},${s.upgrades.greed}|${gearKey}`;
+    const medalKey = `${s.bestWave},${s.bestBossRush},${s.highScore}|${s.claimedMedals.join(',')}`;
+    const key = `${deps.hangarTab}|${medalKey}|${s.totalScrap}|${s.selectedShip}|${s.unlockedShips.join(',')}|${s.shipMastery.vanguard},${s.shipMastery.phantom},${s.shipMastery.titan},${s.shipMastery.nova}|${s.upgrades.hull},${s.upgrades.weapon},${s.upgrades.magnet},${s.upgrades.emp},${s.upgrades.greed}|${gearKey}`;
     if (key === lastHangarKey) return;
     lastHangarKey = key;
     deps.tabUpgradesBtn.classList.toggle('active', deps.hangarTab === 'upgrades');
@@ -43,11 +47,57 @@ export function renderHangarView(s: HudSnapshot, deps: HangarViewDeps): void {
     deps.tabShipsBtn.setAttribute('aria-selected', String(deps.hangarTab === 'ships'));
     deps.tabGearBtn.classList.toggle('active', deps.hangarTab === 'gear');
     deps.tabGearBtn.setAttribute('aria-selected', String(deps.hangarTab === 'gear'));
+    deps.tabMedalsBtn.classList.toggle('active', deps.hangarTab === 'medals');
+    deps.tabMedalsBtn.setAttribute('aria-selected', String(deps.hangarTab === 'medals'));
     deps.hangarListEl.classList.toggle('hidden', deps.hangarTab !== 'upgrades');
     deps.shipListEl.classList.toggle('hidden', deps.hangarTab !== 'ships');
     deps.gearListEl.classList.toggle('hidden', deps.hangarTab !== 'gear');
+    deps.medalListEl.classList.toggle('hidden', deps.hangarTab !== 'medals');
 
     deps.hangarScrapEl.textContent = String(s.totalScrap);
+    deps.medalListEl.innerHTML = '';
+    const medalEvals = evaluateMedals(s);
+    const unlockedMedals = medalEvals.filter((ev) => ev.unlocked).length;
+    const medalHdr = document.createElement('div');
+    medalHdr.className = 'gear-section-title';
+    medalHdr.textContent = `PILOT MEDALS: ${unlockedMedals}/${medalEvals.length}`;
+    deps.medalListEl.appendChild(medalHdr);
+    for (const ev of medalEvals) {
+      const row = document.createElement('div');
+      row.className = ev.claimed
+        ? 'upg-row medal-done'
+        : ev.unlocked
+          ? 'upg-row medal-ready'
+          : 'upg-row medal-locked';
+      const info = document.createElement('div');
+      info.className = 'upg-info';
+      const name = document.createElement('div');
+      name.className = 'upg-name';
+      name.style.color = ev.unlocked ? ev.config.color : '#64748b';
+      name.textContent = ev.config.name;
+      const desc = document.createElement('div');
+      desc.className = 'upg-desc';
+      desc.textContent = `${ev.config.desc} (+${ev.config.reward})`;
+      info.append(name, desc);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'px-btn';
+      if (ev.claimed) {
+        btn.textContent = 'CLAIMED';
+        btn.disabled = true;
+      } else if (ev.unlocked) {
+        btn.textContent = `CLAIM +${ev.config.reward}`;
+        btn.addEventListener('click', () => {
+          deps.engine.claimMedal(ev.config.id);
+        });
+      } else {
+        btn.textContent = 'LOCKED';
+        btn.disabled = true;
+      }
+      row.append(info, btn);
+      deps.medalListEl.appendChild(row);
+    }
     deps.shipListEl.innerHTML = '';
     for (const ship of SHIP_CONFIGS) {
       const unlocked = s.unlockedShips.includes(ship.id);

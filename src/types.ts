@@ -1,5 +1,6 @@
 import type { EvoForm } from './data/evolution';
 import type { GearState } from './data/gear';
+import type { MedalId } from './data/medals';
 import type { MissionEvaluation, RunRankResult } from './data/missions';
 import type { ModuleId, RunModulesState } from './data/modules';
 import type { ShipId, ShipMasteryState } from './data/ships';
@@ -72,6 +73,7 @@ export interface HudSnapshot {
   unlockedShips: ShipId[];
   shipMastery: ShipMasteryState;
   gear: GearState;
+  claimedMedals: readonly MedalId[];
   grazeCount: number;
   combo: number;
   comboTimer: number;

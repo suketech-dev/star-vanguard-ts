@@ -45,6 +45,7 @@ import {
 } from '../entities/Projectile';
 import { clampTouchSensitivity, exportSaveCode, importSaveCode, SaveManager, type SaveData } from '../storage/SaveManager';
 import { AudioSynth } from '../systems/AudioSynth';
+import { claimMedalReward, type MedalId } from '../data/medals';
 import { BackgroundFX } from '../systems/BackgroundFX';
 import { renderGameScene } from './GameRenderer';
 import { purchaseGearUpgrade, purchaseOrEquipGear, purchaseShipMastery, purchaseUpgrade, selectOrPurchaseShip, type ShopResult } from '../systems/ShopService';
@@ -403,6 +404,16 @@ export class GameEngine {
 
   buyOrEquipGear(id: GearId): boolean {
     return this.applyShopResult(purchaseOrEquipGear(this.save, id));
+  }
+
+  claimMedal(id: MedalId): boolean {
+    if (!claimMedalReward(this.save, id)) return false;
+    this.audio.unlock();
+    this.saveDirty = true;
+    this.flushSave();
+    this.audio.powerUp();
+    this.emitHud();
+    return true;
   }
 
   upgradeGear(id: GearId): boolean {
@@ -1441,6 +1452,7 @@ export class GameEngine {
         equippedCharm: this.save.gear.equippedCharm,
         ranks: { ...this.save.gear.ranks },
       },
+      claimedMedals: [...this.save.claimedMedals],
       grazeCount: this.grazeCount,
       combo: this.combo,
       comboTimer: this.comboTimer,

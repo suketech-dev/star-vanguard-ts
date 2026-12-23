@@ -1,3 +1,4 @@
+import { normalizeClaimedMedals, type MedalId } from '../data/medals';
 import {
   createDefaultGearState,
   normalizeGearState,
@@ -31,6 +32,7 @@ export interface SaveData {
   unlockedShips: ShipId[];
   shipMastery: ShipMasteryState;
   gear: GearState;
+  claimedMedals: MedalId[];
 }
 
 const DEFAULT_SAVE: SaveData = {
@@ -48,6 +50,7 @@ const DEFAULT_SAVE: SaveData = {
   unlockedShips: ['vanguard'],
   shipMastery: { ...DEFAULT_SHIP_MASTERY },
   gear: createDefaultGearState(),
+  claimedMedals: [],
 };
 
 export function clampTouchSensitivity(value: unknown): number {
@@ -142,6 +145,7 @@ export class SaveManager {
         unlockedShips,
         shipMastery: normalizeShipMastery(parsed.shipMastery),
         gear: normalizeGearState(parsed.gear),
+        claimedMedals: normalizeClaimedMedals(parsed.claimedMedals),
       };
     } catch {
       return {
@@ -150,6 +154,7 @@ export class SaveManager {
         unlockedShips: ['vanguard'],
         shipMastery: { ...DEFAULT_SHIP_MASTERY },
         gear: createDefaultGearState(),
+        claimedMedals: [],
       };
     }
   }
@@ -175,6 +180,7 @@ export class SaveManager {
           unlockedShips,
           shipMastery: normalizeShipMastery(data.shipMastery),
           gear: normalizeGearState(data.gear),
+          claimedMedals: normalizeClaimedMedals(data.claimedMedals),
         })
       );
     } catch {
@@ -222,6 +228,7 @@ export function exportSaveCode(data: SaveData): string {
     unlockedShips: normalizeUnlockedShips(data.unlockedShips),
     shipMastery: normalizeShipMastery(data.shipMastery),
     gear: normalizeGearState(data.gear),
+    claimedMedals: normalizeClaimedMedals(data.claimedMedals),
   };
   return SAVE_BACKUP_PREFIX + encodeBase64Utf8(JSON.stringify(clean));
 }
@@ -265,6 +272,7 @@ export function importSaveCode(code: string): SaveData | null {
       unlockedShips,
       shipMastery: normalizeShipMastery(parsed.shipMastery),
       gear: normalizeGearState(parsed.gear),
+      claimedMedals: normalizeClaimedMedals(parsed.claimedMedals),
     };
   } catch {
     return null;

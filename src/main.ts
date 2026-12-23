@@ -1,5 +1,6 @@
 import './style.css';
 import { getEvoFormConfig } from './data/evolution';
+import { hasClaimableMedal } from './data/medals';
 import { getShipConfig } from './data/ships';
 import { getUpgradeCost, UPGRADE_CONFIGS } from './data/upgrades';
 import { GameEngine } from './engine/GameEngine';
@@ -107,12 +108,14 @@ function bootstrap(): void {
   const tabUpgradesBtn = document.getElementById('tab-upgrades') as HTMLButtonElement;
   const tabShipsBtn = document.getElementById('tab-ships') as HTMLButtonElement;
   const tabGearBtn = document.getElementById('tab-gear') as HTMLButtonElement;
+  const tabMedalsBtn = document.getElementById('tab-medals') as HTMLButtonElement;
   const shipListEl = document.getElementById('ship-list') as HTMLElement;
   const gearListEl = document.getElementById('gear-list') as HTMLElement;
+  const medalListEl = document.getElementById('medal-list') as HTMLElement;
   const hangarListEl = document.getElementById('hangar-list') as HTMLElement;
   let lastHud: HudSnapshot | null = null;
   let lastPilotKey = '';
-  let hangarTab: 'upgrades' | 'ships' | 'gear' = 'upgrades';
+  let hangarTab: 'upgrades' | 'ships' | 'gear' | 'medals' = 'upgrades';
   let hangarOpen = false;
 
   const menuHigh = document.getElementById('menu-high') as HTMLElement;
@@ -144,9 +147,11 @@ function bootstrap(): void {
       tabShipsBtn,
       tabUpgradesBtn,
       tabGearBtn,
+      tabMedalsBtn,
       shipListEl,
       hangarListEl,
       gearListEl,
+      medalListEl,
       hangarScrapEl,
     });
 
@@ -259,10 +264,14 @@ function bootstrap(): void {
       const cost = getUpgradeCost(u.key, lv);
       return cost !== null && s.totalScrap >= cost;
     });
-    hangarBadgeMenu.classList.toggle('hidden', !canAffordUpg);
+    const canClaimMedal = hasClaimableMedal(s);
+    const showHangarBadge = canAffordUpg || canClaimMedal;
+    hangarBadgeMenu.textContent = canClaimMedal ? 'MEDAL!' : 'UPG!';
+    hangarBadgeMenu.classList.toggle('hidden', !showHangarBadge);
     rushBadge.textContent = `BR ${s.bestBossRush}`;
     rushBadge.classList.toggle('hidden', s.bestBossRush <= 0);
-    hangarBadgeGo.classList.toggle('hidden', !canAffordUpg);
+    hangarBadgeGo.textContent = canClaimMedal ? 'MEDAL!' : 'UPG!';
+    hangarBadgeGo.classList.toggle('hidden', !showHangarBadge);
     goScore.textContent = String(s.score);
     goHigh.textContent = String(s.highScore);
     goWave.textContent = s.runMode === 'boss_rush' ? `BR ${s.wave}` : `W${s.wave}`;
@@ -331,6 +340,10 @@ function bootstrap(): void {
   });
   tabGearBtn.addEventListener('click', () => {
     hangarTab = 'gear';
+    if (lastHud) renderHangar(lastHud);
+  });
+  tabMedalsBtn.addEventListener('click', () => {
+    hangarTab = 'medals';
     if (lastHud) renderHangar(lastHud);
   });
   document.getElementById('btn-resume')?.addEventListener('click', () => engine.togglePause());
