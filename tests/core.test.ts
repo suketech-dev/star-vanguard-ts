@@ -456,20 +456,21 @@ describe('Run Rank & Micro-Missions', () => {
   });
 });
 
-describe('v1.4.0: 4 Distinct Stage Bosses & Sub-Parts', () => {
-  it('rotates through 4 distinct boss archetypes on W5, W10, W15, W20 and MK-2 on W25', () => {
+describe('v1.4.0: 5 Distinct Stage Bosses & Sub-Parts', () => {
+  it('rotates through 5 distinct boss archetypes on W5, W10, W15, W20, W25 and MK-2 on W30', () => {
     expect(getBossConfig(5).archetype).toBe('dreadnought');
     expect(getBossConfig(10).archetype).toBe('seraph');
     expect(getBossConfig(15).archetype).toBe('hydra');
     expect(getBossConfig(20).archetype).toBe('omega_core');
-    expect(getBossConfig(25).archetype).toBe('dreadnought');
-    expect(getBossConfig(25).displayName).toBe('ABYSSAL KRAKEN MK-2');
+    expect(getBossConfig(25).archetype).toBe('chrono_weaver');
+    expect(getBossConfig(30).archetype).toBe('dreadnought');
+    expect(getBossConfig(30).displayName).toBe('ABYSSAL KRAKEN MK-2');
 
-    const w20 = new Boss();
-    w20.spawn(getWaveScript(20).hpScale, 20);
-    const w25 = new Boss();
-    w25.spawn(getWaveScript(25).hpScale, 25);
-    expect(w25.maxHp).toBeGreaterThan(w20.maxHp);
+    const w5 = new Boss();
+    w5.spawn(getWaveScript(5).hpScale, 5);
+    const w30 = new Boss();
+    w30.spawn(getWaveScript(30).hpScale, 30);
+    expect(w30.maxHp).toBeGreaterThan(w5.maxHp);
   });
 
   it('destroys Solar Seraph wing sub-part when taking lethal sub-part damage', () => {
@@ -526,7 +527,7 @@ describe('v1.4.0: Per-Ship Mastery & Zero-Loss Save Migration', () => {
     expect(loaded.highScore).toBe(9900);
     expect(loaded.totalScrap).toBe(165);
     expect(loaded.selectedShip).toBe('titan');
-    expect(loaded.shipMastery).toEqual({ vanguard: 0, phantom: 0, titan: 0, nova: 0 });
+    expect(loaded.shipMastery).toEqual({ vanguard: 0, phantom: 0, titan: 0, spectre: 0, nova: 0 });
     expect(loaded.bestBossRush).toBe(0);
     expect(loaded.upgrades.greed).toBe(0);
     expect(loaded.gear).toEqual(createDefaultGearState());
@@ -757,12 +758,13 @@ describe('v2.2.0: 16-Bit Chiptune BGM Sequencer & Evolution Fanfare', () => {
 
 
 describe('v2.3.0: Boss Rush Mode Gauntlet', () => {
-  it('generates immediate back-to-back boss stages cycling all 4 bosses into MK-2+', () => {
+  it('generates immediate back-to-back boss stages cycling all 5 bosses into MK-2+', () => {
     const s1 = getBossRushScript(1);
     const s2 = getBossRushScript(2);
     const s3 = getBossRushScript(3);
     const s4 = getBossRushScript(4);
     const s5 = getBossRushScript(5);
+    const s6 = getBossRushScript(6);
 
     expect(s1.isBoss).toBe(true);
     expect(s1.events).toHaveLength(1);
@@ -771,9 +773,10 @@ describe('v2.3.0: Boss Rush Mode Gauntlet', () => {
     expect(s2.subtitle).toContain('SOLAR PHOENIX');
     expect(s3.subtitle).toContain('VOID HYDRA');
     expect(s4.subtitle).toContain('ELDRITCH OVERLORD');
-    expect(s5.subtitle).toContain('ABYSSAL KRAKEN');
-    expect(s5.subtitle).toContain('MK-2');
-    expect(getBossConfig(5 * 5).displayName).toContain('ABYSSAL KRAKEN');
+    expect(s5.subtitle).toContain('CHRONO WEAVER');
+    expect(s6.subtitle).toContain('ABYSSAL KRAKEN');
+    expect(s6.subtitle).toContain('MK-2');
+    expect(getBossConfig(6 * 5).displayName).toContain('ABYSSAL KRAKEN');
   });
 
   it('WaveDirector loads Boss Rush stages and emits the boss spawn immediately after 1.4s', () => {
