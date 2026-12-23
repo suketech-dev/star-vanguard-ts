@@ -1,3 +1,5 @@
+/* STAR VANGUARD — Pure 16-Bit Pixel Art Stylesheet (v2.4.1 Deduplicated) */
+
 @font-face {
   font-family: 'PressStart2P';
   src: url('./assets/PressStart2P-Regular.ttf') format('truetype');
@@ -34,12 +36,10 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-  image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
 
-html,
-body {
+html, body {
   width: 100%;
   height: 100dvh;
   background: var(--void);
@@ -57,7 +57,6 @@ body {
   margin: 0 auto;
   max-width: 100%;
   height: auto;
-  image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
 
@@ -67,45 +66,13 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 255, 255, 0.03) 0px,
-      rgba(255, 255, 255, 0.03) 1px,
-      transparent 1px,
-      transparent 3px
-    ),
-    var(--void);
+  background: repeating-linear-gradient( 0deg, rgba(255, 255, 255, 0.03) 0px, rgba(255, 255, 255, 0.03) 1px, transparent 1px, transparent 3px ), var(--void);
 }
 
 #app.crt-off {
   background: var(--void);
 }
 
-#stage {
-  position: relative;
-  aspect-ratio: 9 / 16;
-  width: min(100vw, calc(100dvh * 9 / 16));
-  height: min(100dvh, calc(100vw * 16 / 9));
-  background: var(--void);
-  border: 3px solid var(--edge);
-  box-shadow:
-    inset 2px 2px 0 var(--edge-hi),
-    inset -2px -2px 0 var(--ink),
-    0 0 0 3px var(--ink);
-  overflow: hidden;
-}
-
-#game {
-  display: block;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-  touch-action: none;
-}
-
-/* HUD */
 #hud {
   position: absolute;
   inset: 0;
@@ -114,17 +81,6 @@ body {
   flex-direction: column;
   justify-content: space-between;
   padding: 0;
-}
-
-.hud-top-bar {
-  background: rgba(7, 6, 20, 0.80);
-  border-bottom: 2px solid var(--edge);
-  box-shadow: 0 2px 0 #000000;
-  padding:
-    max(6px, env(safe-area-inset-top))
-    max(6px, env(safe-area-inset-right))
-    6px
-    max(6px, env(safe-area-inset-left));
 }
 
 .hud-top {
@@ -147,10 +103,7 @@ body {
   height: 40px;
   background: var(--panel);
   border: 2px solid var(--edge-hi);
-  box-shadow:
-    inset 2px 2px 0 #3f3a6e,
-    inset -2px -2px 0 var(--ink),
-    2px 2px 0 var(--ink);
+  box-shadow: inset 2px 2px 0 #3f3a6e, inset -2px -2px 0 var(--ink), 2px 2px 0 var(--ink);
   overflow: hidden;
 }
 
@@ -160,7 +113,6 @@ body {
   display: block;
 }
 
-/* Stepped 16-bit segmented HP bar */
 .hp-wrap {
   width: 40px;
   height: 8px;
@@ -173,13 +125,7 @@ body {
 .hp-bar {
   height: 100%;
   width: 100%;
-  background:
-    linear-gradient(180deg, var(--pink-hi) 0 2px, transparent 2px),
-    repeating-linear-gradient(
-      90deg,
-      var(--pink) 0 6px,
-      var(--ink) 6px 8px
-    );
+  background: linear-gradient(180deg, var(--pink-hi) 0 2px, transparent 2px), repeating-linear-gradient( 90deg, var(--pink) 0 6px, var(--ink) 6px 8px );
   transition: width 80ms steps(4);
 }
 
@@ -204,10 +150,25 @@ body {
   box-shadow: inset 1px 1px 0 #3f3f46;
 }
 
-.orb.on-1 { background: #fde047; box-shadow: inset 1px 1px 0 #ffffff; }
-.orb.on-2 { background: #67e8f9; box-shadow: inset 1px 1px 0 #ffffff; }
-.orb.on-3 { background: #4ade80; box-shadow: inset 1px 1px 0 #dcfce7; }
-.orb.on-4 { background: #f472b6; box-shadow: inset 1px 1px 0 #ffffff; }
+.orb.on-1 {
+  background: #fde047;
+  box-shadow: inset 1px 1px 0 #ffffff;
+}
+
+.orb.on-2 {
+  background: #67e8f9;
+  box-shadow: inset 1px 1px 0 #ffffff;
+}
+
+.orb.on-3 {
+  background: #4ade80;
+  box-shadow: inset 1px 1px 0 #dcfce7;
+}
+
+.orb.on-4 {
+  background: #f472b6;
+  box-shadow: inset 1px 1px 0 #ffffff;
+}
 
 .score-val {
   font-size: 13px;
@@ -250,11 +211,7 @@ body {
 .combo-fill {
   height: 100%;
   width: 0%;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--cyan) 0 4px,
-    var(--ink) 4px 5px
-  );
+  background: repeating-linear-gradient( 90deg, var(--cyan) 0 4px, var(--ink) 4px 5px );
 }
 
 .hud-actions {
@@ -271,10 +228,7 @@ body {
   height: 44px;
   background: var(--panel);
   border: 2px solid var(--edge-hi);
-  box-shadow:
-    inset 2px 2px 0 #3f3a6e,
-    inset -2px -2px 0 var(--ink),
-    2px 2px 0 var(--ink);
+  box-shadow: inset 2px 2px 0 #3f3a6e, inset -2px -2px 0 var(--ink), 2px 2px 0 var(--ink);
   color: var(--text);
   display: grid;
   place-items: center;
@@ -283,32 +237,7 @@ body {
 
 .px-btn:active {
   transform: translate(1px, 1px);
-  box-shadow:
-    inset -2px -2px 0 #3f3a6e,
-    inset 2px 2px 0 var(--ink),
-    1px 1px 0 var(--ink);
-}
-
-.hud-footer {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding:
-    0
-    max(8px, env(safe-area-inset-right))
-    max(8px, env(safe-area-inset-bottom))
-    max(8px, env(safe-area-inset-left));
-}
-
-.weapon-dock {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  background: rgba(7, 6, 20, 0.80);
-  border: 2px solid var(--edge);
-  box-shadow: 2px 2px 0 #000000;
-  padding: 5px 7px;
+  box-shadow: inset -2px -2px 0 #3f3a6e, inset 2px 2px 0 var(--ink), 1px 1px 0 var(--ink);
 }
 
 .weapon-dock .tier-chip {
@@ -330,59 +259,20 @@ body {
   padding: 1px 3px;
 }
 
-.hud-bottom {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px;
-}
-
 .tier-chip {
   font-size: 8px;
   font-weight: 400;
   color: var(--gold);
   background: var(--panel);
   border: 2px solid var(--edge-hi);
-  box-shadow:
-    inset 1px 1px 0 #3f3a6e,
-    inset -1px -1px 0 var(--ink),
-    2px 2px 0 var(--ink);
+  box-shadow: inset 1px 1px 0 #3f3a6e, inset -1px -1px 0 var(--ink), 2px 2px 0 var(--ink);
   padding: 4px 7px;
-}
-
-.bomb-btn {
-  pointer-events: auto;
-  min-width: 96px;
-  height: 48px;
-  padding: 0 12px;
-  justify-content: center;
-  background: #78350f;
-  border: 2px solid var(--gold);
-  box-shadow:
-    inset 2px 2px 0 #d97706,
-    inset -2px -2px 0 #451a03,
-    2px 2px 0 var(--ink);
-  color: var(--gold);
-  font-family: inherit;
-  font-size: 9px;
-  font-weight: 400;
-  letter-spacing: 0px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-}
-
-.bomb-btn:disabled {
-  opacity: 0.45;
-  cursor: default;
 }
 
 .bomb-btn:active:not(:disabled) {
   transform: translate(1px, 1px);
 }
 
-/* Wave Banner */
 #banner {
   position: absolute;
   top: 40%;
@@ -410,38 +300,8 @@ body {
   margin-top: 2px;
 }
 
-/* Checkerboard dithered overlay backdrop (zero smooth blur) */
-.overlay {
-  position: absolute;
-  inset: 0;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background-color: rgba(7, 6, 20, 0.72);
-  background-image: repeating-conic-gradient(
-    #070614 0% 25%,
-    transparent 0% 50%
-  );
-  background-size: 4px 4px;
-  pointer-events: auto;
-}
-
 .overlay.show {
   display: flex;
-}
-
-.panel {
-  width: 100%;
-  max-width: min(296px, calc(100% - 12px));
-  background: var(--panel);
-  border: 3px solid var(--edge-hi);
-  box-shadow:
-    inset 3px 3px 0 #3f3a6e,
-    inset -3px -3px 0 var(--ink),
-    4px 4px 0 #000000;
-  padding: 16px 14px;
-  text-align: center;
 }
 
 .title-sub {
@@ -487,10 +347,7 @@ body {
   background: var(--amber);
   color: var(--ink);
   border: 3px solid var(--gold);
-  box-shadow:
-    inset 2px 2px 0 #fef08a,
-    inset -2px -2px 0 var(--gold-dk),
-    3px 3px 0 #000000;
+  box-shadow: inset 2px 2px 0 #fef08a, inset -2px -2px 0 var(--gold-dk), 3px 3px 0 #000000;
   font-family: inherit;
   font-size: 11px;
   font-weight: 400;
@@ -500,10 +357,7 @@ body {
 
 .cta-btn:active {
   transform: translate(1px, 1px);
-  box-shadow:
-    inset -2px -2px 0 #fef08a,
-    inset 2px 2px 0 var(--gold-dk),
-    2px 2px 0 #000000;
+  box-shadow: inset -2px -2px 0 #fef08a, inset 2px 2px 0 var(--gold-dk), 2px 2px 0 #000000;
 }
 
 .cta-btn.secondary {
@@ -511,10 +365,7 @@ body {
   background: var(--panel-hi);
   color: var(--text);
   border-color: var(--edge-hi);
-  box-shadow:
-    inset 2px 2px 0 #524b88,
-    inset -2px -2px 0 var(--ink),
-    3px 3px 0 #000000;
+  box-shadow: inset 2px 2px 0 #524b88, inset -2px -2px 0 var(--ink), 3px 3px 0 #000000;
 }
 
 .hint {
@@ -525,37 +376,8 @@ body {
   color: var(--muted);
 }
 
-/* Pause Settings */
-.settings-box {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-
-.setting-btn {
-  min-height: 44px;
-  background: var(--ink);
-  color: var(--cyan);
-  border: 2px solid var(--edge);
-  box-shadow:
-    inset 1px 1px 0 #2d2950,
-    2px 2px 0 #000000;
-  font-family: inherit;
-  font-size: 8px;
-  font-weight: 400;
-  cursor: pointer;
-}
-
 .setting-btn:active {
   transform: translate(1px, 1px);
-}
-
-/* Hangar / Scrap Shop */
-.hangar-panel {
-  max-width: min(296px, calc(100% - 12px));
-  max-height: 88dvh;
-  overflow-y: auto;
 }
 
 .scrap-bank {
@@ -572,25 +394,6 @@ body {
   font-weight: 400;
 }
 
-.hangar-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 12px;
-  text-align: left;
-}
-
-.upg-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 8px;
-  background: var(--ink);
-  border: 2px solid var(--edge);
-  box-shadow: inset 2px 2px 0 #000000;
-}
-
 .upg-info {
   flex: 1;
   min-width: 0;
@@ -600,13 +403,6 @@ body {
   font-size: 8px;
   font-weight: 400;
   color: var(--text);
-}
-
-.upg-desc {
-  font-size: 7px;
-  font-weight: 400;
-  color: var(--muted);
-  margin-top: 1px;
 }
 
 .upg-pips {
@@ -622,45 +418,15 @@ body {
   border: 1px solid #000000;
 }
 
-.upg-buy {
-  min-width: 68px;
-  min-height: 44px;
-  background: var(--panel-hi);
-  color: var(--gold);
-  border: 2px solid var(--gold);
-  box-shadow:
-    inset 1px 1px 0 #524b88,
-    2px 2px 0 #000000;
-  font-family: inherit;
-  font-size: 8px;
-  font-weight: 400;
-  cursor: pointer;
-}
-
-.upg-buy:disabled {
-  opacity: 0.45;
-  border-color: var(--edge);
-  color: var(--muted);
-  cursor: default;
-}
-
 .upg-buy:active:not(:disabled) {
   transform: translate(1px, 1px);
 }
 
-/* Graze -> Overdrive Gauge */
 .od-wrap {
   display: flex;
   align-items: center;
   gap: 4px;
   margin-top: 2px;
-}
-
-.od-label {
-  font-size: 7px;
-  color: var(--amber);
-  text-shadow: 1px 1px 0 var(--ink);
-  min-width: 14px;
 }
 
 .od-wrap.active .od-label {
@@ -682,23 +448,14 @@ body {
 .od-fill {
   height: 100%;
   width: 0%;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--amber) 0 4px,
-    var(--ink) 4px 5px
-  );
+  background: repeating-linear-gradient( 90deg, var(--amber) 0 4px, var(--ink) 4px 5px );
   transition: width 70ms steps(4);
 }
 
 .od-wrap.active .od-fill {
-  background: repeating-linear-gradient(
-    90deg,
-    var(--gold) 0 4px,
-    #ffffff 4px 5px
-  );
+  background: repeating-linear-gradient( 90deg, var(--gold) 0 4px, #ffffff 4px 5px );
 }
 
-/* Active Run Module Chips */
 .mod-chips {
   display: flex;
   flex-wrap: wrap;
@@ -718,7 +475,6 @@ body {
   background: #3b1d0b;
 }
 
-/* Post-Boss 1-of-3 Pixel Module Draft */
 .draft-panel {
   max-width: min(296px, calc(100% - 12px));
 }
@@ -739,10 +495,7 @@ body {
   padding: 8px;
   background: var(--ink);
   border: 2px solid var(--edge-hi);
-  box-shadow:
-    inset 2px 2px 0 #2d2950,
-    inset -2px -2px 0 #000000,
-    3px 3px 0 #000000;
+  box-shadow: inset 2px 2px 0 #2d2950, inset -2px -2px 0 #000000, 3px 3px 0 #000000;
   text-align: left;
   font-family: inherit;
   cursor: pointer;
@@ -806,13 +559,6 @@ body {
 
 .upg-row.ship-equipped {
   border-color: var(--emerald);
-}
-
-/* Run Rank & Micro-Missions */
-.go-panel {
-  max-width: min(296px, calc(100% - 12px));
-  max-height: 88dvh;
-  overflow-y: auto;
 }
 
 .rank-banner {
@@ -896,15 +642,6 @@ body {
   color: var(--gold);
 }
 
-/* Quick Wins: Side-by-side COMBO | OD row, px-btn disabled, Hangar 2-tab layout */
-.hud-bars-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin-top: 2px;
-}
-
 .hud-bars-row .combo-track {
   width: 46px;
   margin-top: 0;
@@ -914,44 +651,15 @@ body {
   margin-top: 0;
 }
 
-.hud-bars-row .od-track {
-  width: 52px;
-}
-
 .px-btn:disabled {
   opacity: 0.4;
   cursor: default;
-}
-
-.hangar-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-
-.hangar-tab {
-  min-height: 44px;
-  background: var(--ink);
-  color: var(--muted);
-  border: 2px solid var(--edge);
-  box-shadow: inset 1px 1px 0 #2d2950, 2px 2px 0 #000000;
-  font-family: inherit;
-  font-size: 8px;
-  cursor: pointer;
-}
-
-.hangar-tab.active {
-  background: var(--panel-hi);
-  color: var(--gold);
-  border-color: var(--gold);
 }
 
 .hidden {
   display: none !important;
 }
 
-/* v1.1.0 Polish: Version Badge, Ship Preview, NEW BEST & OTA Toast */
 .ver-badge {
   display: inline-block;
   margin: 5px 0 0;
@@ -961,15 +669,6 @@ body {
   background: var(--ink);
   border: 1px solid var(--gold);
   box-shadow: 1px 1px 0 #000000;
-}
-
-.ship-preview {
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  border: 2px solid var(--edge);
-  background: var(--ink);
-  image-rendering: pixelated;
 }
 
 .rank-label-row {
@@ -1003,8 +702,8 @@ body {
   cursor: pointer;
 }
 
-/* v1.3.0 Full-Screen 3-Row Arcade Stage (No Header Overlap) + Load App Screen */
 #stage {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: min(100vw, 430px);
@@ -1012,26 +711,17 @@ body {
   aspect-ratio: auto;
   background: var(--void);
   border: 3px solid var(--edge);
-  box-shadow:
-    inset 2px 2px 0 var(--edge-hi),
-    inset -2px -2px 0 var(--ink),
-    0 0 0 3px var(--ink);
+  box-shadow: inset 2px 2px 0 var(--edge-hi), inset -2px -2px 0 var(--ink), 0 0 0 3px var(--ink);
   overflow: hidden;
 }
 
 @media (max-width: 560px) {
   #stage {
-    width: 100vw;
-    height: 100dvh;
-    border: 0;
-    box-shadow: none;
+  width: 100vw;
+  height: 100dvh;
+  border: 0;
+  box-shadow: none;
   }
-}
-
-.hud-top-bar {
-  position: relative;
-  z-index: 5;
-  flex-shrink: 0;
 }
 
 .canvas-slot {
@@ -1051,28 +741,11 @@ body {
   display: block;
   width: min(100cqw, calc(100cqh * 9 / 16));
   height: min(100cqh, calc(100cqw * 16 / 9));
-  image-rendering: pixelated;
   image-rendering: crisp-edges;
   touch-action: none;
 }
 
-.hud-footer {
-  position: relative;
-  z-index: 5;
-  flex-shrink: 0;
-  background: rgba(7, 6, 20, 0.92);
-  border-top: 2px solid var(--edge);
-  box-shadow: 0 -2px 0 #000000;
-  padding:
-    6px
-    max(8px, env(safe-area-inset-right))
-    max(8px, env(safe-area-inset-bottom))
-    max(8px, env(safe-area-inset-left));
-}
-
-/* Keep Title screen ultra-clean while keeping full-bleed canvas behind it */
-#stage:has(#overlay-menu.show) .hud-top-bar,
-#stage:has(#overlay-menu.show) .hud-footer {
+#stage:has(#overlay-menu.show) .hud-top-bar, #stage:has(#overlay-menu.show) .hud-footer {
   visibility: hidden;
   pointer-events: none;
 }
@@ -1087,10 +760,19 @@ body {
 }
 
 .overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: rgba(7, 6, 20, 0.72);
+  background-image: repeating-conic-gradient( #070614 0% 25%, transparent 0% 50% );
+  background-size: 4px 4px;
+  pointer-events: auto;
   z-index: 20;
 }
 
-/* 16-Bit Pixel App Loading / Splash Screen */
 .load-screen {
   position: absolute;
   inset: 0;
@@ -1099,15 +781,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 255, 255, 0.03) 0px,
-      rgba(255, 255, 255, 0.03) 1px,
-      transparent 1px,
-      transparent 3px
-    ),
-    var(--void);
+  background: repeating-linear-gradient( 0deg, rgba(255, 255, 255, 0.03) 0px, rgba(255, 255, 255, 0.03) 1px, transparent 1px, transparent 3px ), var(--void);
   transition: opacity 180ms steps(3);
 }
 
@@ -1126,10 +800,7 @@ body {
   text-align: center;
   background: var(--panel);
   border: 3px solid var(--edge-hi);
-  box-shadow:
-    inset 3px 3px 0 #3f3a6e,
-    inset -3px -3px 0 var(--ink),
-    4px 4px 0 #000000;
+  box-shadow: inset 3px 3px 0 #3f3a6e, inset -3px -3px 0 var(--ink), 4px 4px 0 #000000;
   padding: 20px 16px;
 }
 
@@ -1171,11 +842,7 @@ body {
 .load-bar-fill {
   height: 100%;
   width: 18%;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--gold) 0 8px,
-    var(--amber) 8px 10px
-  );
+  background: repeating-linear-gradient( 90deg, var(--gold) 0 8px, var(--amber) 8px 10px );
   transition: width 180ms steps(4);
 }
 
@@ -1185,7 +852,6 @@ body {
   letter-spacing: 0.5px;
 }
 
-/* v1.3.2 WCAG 2.1 AA Focus-Visible & Reduced Motion */
 button:focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 2px;
@@ -1201,11 +867,10 @@ button:focus-visible {
   .hp-bar,
   .od-fill,
   #banner {
-    transition: none !important;
+  transition: none !important;
   }
 }
 
-/* v1.4.0 Per-Ship Mastery & Fever Chip */
 .ship-card {
   flex-direction: column;
   align-items: stretch;
@@ -1232,25 +897,6 @@ button:focus-visible {
   margin-top: 0;
 }
 
-.mastery-btn {
-  min-height: 36px;
-  padding: 4px 8px;
-  background: var(--panel);
-  color: var(--gold);
-  border: 2px solid var(--gold);
-  box-shadow: 2px 2px 0 #000000;
-  font-family: inherit;
-  font-size: 7px;
-  cursor: pointer;
-}
-
-.mastery-btn:disabled {
-  opacity: 0.55;
-  border-color: var(--edge);
-  color: var(--muted);
-  cursor: default;
-}
-
 .fever-chip {
   color: #0a0816 !important;
   background: #f472b6 !important;
@@ -1264,48 +910,12 @@ button:focus-visible {
   box-shadow: 2px 2px 0 #000000;
 }
 
-/* v1.6.0 Pilot Gear Slot Styles */
-.gear-section-title {
-  font-size: 7px;
-  color: var(--cyan);
-  letter-spacing: 0.5px;
-  padding: 4px 2px 2px;
-  border-bottom: 1px solid var(--edge);
-}
-
-.gear-rank-badge {
-  display: inline-block;
-  margin-left: 4px;
-  padding: 1px 4px;
-  font-size: 6px;
-  border: 1px solid var(--edge);
-  background: var(--ink);
-  vertical-align: middle;
-}
-
-/* =========================================================
-   v1.6.1 16-Bit Arcade Console HUD & Hangar Redesign
-   (Fixes 3-tab grid, sticky Hangar scroll, WCAG AA contrast,
-    CMB/OD clarity, and compact Footer Deck)
-   ========================================================= */
-
-/* Top HUD Cockpit Telemetry */
-.hud-top-bar {
-  background: linear-gradient(180deg, #121026 0%, #090818 100%);
-  border-bottom: 2px solid var(--edge);
-  box-shadow: 0 2px 0 #000000;
-}
-
 .hud-bars-row {
-  gap: 8px;
-  margin-top: 3px;
-}
-
-.cmb-wrap {
   display: flex;
   align-items: center;
-  gap: 4px;
-  opacity: 0.35;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 3px;
 }
 
 .cmb-wrap.active {
@@ -1336,20 +946,29 @@ button:focus-visible {
 }
 
 .od-label {
+  color: var(--amber);
+  text-shadow: 1px 1px 0 var(--ink);
+  min-width: 14px;
   font-size: 6px;
 }
 
-/* Compact Bottom Footer Arcade Deck */
 .hud-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+  z-index: 5;
+  flex-shrink: 0;
+  border-top: 2px solid var(--edge);
+  box-shadow: 0 -2px 0 #000000;
   background: linear-gradient(180deg, #090818 0%, #121026 100%);
-  padding:
-    5px
-    max(8px, env(safe-area-inset-right))
-    max(6px, env(safe-area-inset-bottom))
-    max(8px, env(safe-area-inset-left));
+  padding: 5px max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
 }
 
 .hud-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
   align-items: center;
 }
 
@@ -1367,23 +986,32 @@ button:focus-visible {
 }
 
 .weapon-dock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   background: var(--ink);
   border: 2px solid var(--edge-hi);
-  box-shadow:
-    inset 1px 1px 0 #2d2950,
-    2px 2px 0 #000000;
+  box-shadow: inset 1px 1px 0 #2d2950, 2px 2px 0 #000000;
   padding: 5px 8px;
 }
 
 .bomb-btn {
+  pointer-events: auto;
+  padding: 0 12px;
+  justify-content: center;
+  font-family: inherit;
+  font-weight: 400;
+  letter-spacing: 0px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
   min-width: 102px;
   height: 46px;
   background: linear-gradient(180deg, #b45309 0% 50%, #92400e 50% 100%);
   border: 2px solid var(--gold);
-  box-shadow:
-    inset 2px 2px 0 #f59e0b,
-    inset -2px -2px 0 #451a03,
-    3px 3px 0 #000000;
+  box-shadow: inset 2px 2px 0 #f59e0b, inset -2px -2px 0 #451a03, 3px 3px 0 #000000;
   color: #fef9c3;
   font-size: 9px;
   text-shadow: 1px 1px 0 #000000;
@@ -1395,6 +1023,7 @@ button:focus-visible {
 }
 
 .bomb-btn:disabled {
+  cursor: default;
   background: #1a1730;
   border-color: var(--edge);
   color: #94a3b8;
@@ -1402,8 +1031,8 @@ button:focus-visible {
   opacity: 0.9;
 }
 
-/* Hangar Shop Console Redesign */
 .hangar-panel {
+  overflow-y: auto;
   max-width: min(352px, calc(100% - 14px));
   max-height: 90dvh;
   display: flex;
@@ -1432,34 +1061,11 @@ button:focus-visible {
   flex-shrink: 0;
 }
 
-.hangar-tab {
-  min-height: 44px;
-  padding: 0 4px;
-  font-size: 7px;
-  letter-spacing: 0.2px;
-  color: #cbd5e1;
-  background: var(--ink);
-  border: 2px solid var(--edge);
-  box-shadow: inset 1px 1px 0 #2d2950, 2px 2px 0 #000000;
-}
-
 .hangar-tab.active {
   background: var(--panel-hi);
   color: var(--gold);
   border-color: var(--gold);
-  box-shadow:
-    inset 0 -3px 0 var(--gold),
-    inset 1px 1px 0 #524b88,
-    2px 2px 0 #000000;
-}
-
-.hangar-list {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding-right: 2px;
-  margin-bottom: 10px;
-  gap: 7px;
+  box-shadow: inset 0 -3px 0 var(--gold), inset 1px 1px 0 #524b88, 2px 2px 0 #000000;
 }
 
 .hangar-panel > #btn-hangar-close {
@@ -1468,18 +1074,24 @@ button:focus-visible {
 }
 
 .upg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--ink);
+  border: 2px solid var(--edge);
+  box-shadow: inset 2px 2px 0 #000000;
   padding: 8px 9px;
   gap: 8px;
 }
 
-.upg-desc {
-  font-size: 7px;
-  line-height: 1.5;
-  color: #cbd5e1;
-  margin-top: 3px;
-}
-
 .upg-buy {
+  background: var(--panel-hi);
+  color: var(--gold);
+  border: 2px solid var(--gold);
+  box-shadow: inset 1px 1px 0 #524b88, 2px 2px 0 #000000;
+  font-family: inherit;
+  font-weight: 400;
+  cursor: pointer;
   min-width: 72px;
   min-height: 44px;
   padding: 0 6px;
@@ -1487,6 +1099,7 @@ button:focus-visible {
 }
 
 .upg-buy:disabled {
+  cursor: default;
   opacity: 0.92;
   background: #131126;
   border-color: #475569;
@@ -1494,13 +1107,8 @@ button:focus-visible {
   box-shadow: inset 1px 1px 0 #000000;
 }
 
-.mastery-btn {
-  min-height: 38px;
-  padding: 4px 9px;
-  font-size: 7px;
-}
-
 .mastery-btn:disabled {
+  cursor: default;
   opacity: 0.92;
   background: #131126;
   border-color: #475569;
@@ -1516,16 +1124,6 @@ button:focus-visible {
   box-shadow: inset 1px 1px 0 #3f3a6e;
 }
 
-.gear-section-title {
-  font-size: 7px;
-  color: var(--cyan);
-  background: #121026;
-  padding: 5px 6px;
-  border-left: 3px solid var(--cyan);
-  border-bottom: 1px solid var(--edge);
-  margin-top: 2px;
-}
-
 .gear-head-row {
   display: flex;
   align-items: center;
@@ -1535,6 +1133,7 @@ button:focus-visible {
 }
 
 .gear-rank-badge {
+  vertical-align: middle;
   display: inline-block;
   margin-left: 0;
   padding: 2px 5px;
@@ -1544,40 +1143,46 @@ button:focus-visible {
   white-space: nowrap;
 }
 
-/* === v1.8.0 FULL-SYSTEM 16-BIT ARCADE POLISH === */
 .hud-top-bar {
-  background:
-    linear-gradient(180deg, rgba(22, 18, 52, 0.92) 0%, rgba(7, 6, 20, 0.88) 100%);
+  padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) 6px max(6px, env(safe-area-inset-left));
+  position: relative;
+  z-index: 5;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, rgba(22, 18, 52, 0.92) 0%, rgba(7, 6, 20, 0.88) 100%);
   border-bottom: 2px solid #818cf8;
   box-shadow: 0 2px 0 #0a0816, inset 0 -1px 0 #312e81;
 }
 
 .panel {
-  box-shadow:
-    inset 2px 2px 0 #433d73,
-    inset -2px -2px 0 #0a0816,
-    0 0 0 2px #0a0816,
-    0 6px 0 rgba(0, 0, 0, 0.72);
+  width: 100%;
+  max-width: min(296px, calc(100% - 12px));
+  background: var(--panel);
+  border: 3px solid var(--edge-hi);
+  padding: 16px 14px;
+  text-align: center;
+  box-shadow: inset 2px 2px 0 #433d73, inset -2px -2px 0 #0a0816, 0 0 0 2px #0a0816, 0 6px 0 rgba(0, 0, 0, 0.72);
 }
 
 .ship-preview {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  background: var(--ink);
+  image-rendering: pixelated;
   border: 2px solid #6366f1;
   box-shadow: inset 1px 1px 0 #a5b4fc, 2px 2px 0 #0a0816;
 }
 
 #banner.boss {
-  background:
-    repeating-linear-gradient(
-      -45deg,
-      rgba(153, 27, 27, 0.88) 0 8px,
-      rgba(69, 10, 10, 0.94) 8px 16px
-    );
+  background: repeating-linear-gradient( -45deg, rgba(153, 27, 27, 0.88) 0 8px, rgba(69, 10, 10, 0.94) 8px 16px );
   border-top: 3px solid #fde047;
   border-bottom: 3px solid #fde047;
 }
 
-/* === v1.8.1 UX/UI & WCAG 2.1 AA AUDIT REMEDIATION === */
 .cmb-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   opacity: 0.72;
 }
 
@@ -1585,33 +1190,54 @@ button:focus-visible {
   color: #94a3b8;
 }
 
-.cmb-label,
-.od-label,
-.gear-rank-badge {
+.cmb-label, .od-label, .gear-rank-badge {
   font-size: 7px;
 }
 
 .hangar-tab {
+  font-family: inherit;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0 4px;
+  color: #cbd5e1;
+  background: var(--ink);
+  border: 2px solid var(--edge);
+  box-shadow: inset 1px 1px 0 #2d2950, 2px 2px 0 #000000;
   font-size: 8px;
   letter-spacing: 0;
 }
 
 .upg-desc {
+  font-weight: 400;
+  color: #cbd5e1;
+  margin-top: 3px;
   font-size: 8px;
   line-height: 1.55;
 }
 
 .mastery-btn {
+  background: var(--panel);
+  color: var(--gold);
+  border: 2px solid var(--gold);
+  box-shadow: 2px 2px 0 #000000;
+  font-family: inherit;
+  cursor: pointer;
   min-height: 44px;
   font-size: 8px;
   padding: 4px 10px;
 }
 
 .gear-section-title {
+  letter-spacing: 0.5px;
+  color: var(--cyan);
+  background: #121026;
+  padding: 5px 6px;
+  border-left: 3px solid var(--cyan);
+  border-bottom: 1px solid var(--edge);
+  margin-top: 2px;
   font-size: 8px;
 }
 
-/* Main Menu Active Loadout Strip */
 .menu-loadout {
   display: flex;
   align-items: center;
@@ -1657,7 +1283,6 @@ button:focus-visible {
   color: var(--gold);
 }
 
-/* Affordable Upgrade Badge on HANGAR SHOP CTA */
 .hangar-badge {
   display: inline-block;
   margin-left: 6px;
@@ -1673,8 +1298,16 @@ button:focus-visible {
   display: none;
 }
 
-/* Visible 16-bit Scrollbar Affordance in Hangar */
 .hangar-list {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+  margin-bottom: 10px;
+  gap: 7px;
   scrollbar-width: thin;
   scrollbar-color: #818cf8 #0a0816;
 }
@@ -1692,8 +1325,8 @@ button:focus-visible {
   border: 1px solid #0a0816;
 }
 
-/* Compact 3x2 Game Over Grid + Safe Scroll for Small Phones */
 .go-panel {
+  max-width: min(296px, calc(100% - 12px));
   max-height: 90dvh;
   overflow-y: auto;
 }
@@ -1707,8 +1340,6 @@ button:focus-visible {
   padding: 6px 4px;
 }
 
-
-/* v2.0.0: In-Run Ship Level & 3-Form Evolution EXP Bar */
 .exp-row {
   display: flex;
   align-items: center;
@@ -1763,20 +1394,26 @@ button:focus-visible {
   background: #fde047;
 }
 
-
-/* v2.2.0: 3-button Pause Settings Row (BGM, CRT, TOUCH) */
 .settings-box {
+  display: grid;
+  margin-bottom: 12px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
 
 .setting-btn {
+  min-height: 44px;
+  background: var(--ink);
+  color: var(--cyan);
+  border: 2px solid var(--edge);
+  box-shadow: inset 1px 1px 0 #2d2950, 2px 2px 0 #000000;
+  font-family: inherit;
+  font-weight: 400;
+  cursor: pointer;
   font-size: 7px;
   padding: 0 4px;
 }
 
-
-/* v2.3.0: Boss Rush Mode CTA, Badge & HUD Tag */
 .cta-btn.rush {
   background: #b91c1c;
   color: #fff7ed;

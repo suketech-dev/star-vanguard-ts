@@ -16,7 +16,13 @@ import {
   getExpRequiredForNextLevel,
 } from '../src/data/evolution';
 import { buildEvolvedRows, SHIP_SPRITES } from '../src/systems/ShipSprites';
-import { getBulletToneRamp, PLAYER_PROJECTILE_SPRITES } from '../src/systems/ProjectileSprites';
+import {
+  clearProjectileBitmapCache,
+  getBulletToneRamp,
+  getProjectileBitmapCacheSize,
+  PLAYER_PROJECTILE_SPRITES,
+  renderPlayerProjectileSprite,
+} from '../src/systems/ProjectileSprites';
 import {
   createDefaultGearState,
   getGearEffectBonus,
@@ -777,5 +783,66 @@ describe('v2.4.0: 16-Bit Projectile Sprite Design System', () => {
     expect(ramp.mid).toBe('#c084fc');
     expect(ramp.glow).toMatch(/^#[0-9a-f]{6}$/);
     expect(ramp.high).toBe('#f5d0fe');
+  });
+});
+
+
+describe('v2.4.1: Projectile Sprite Offscreen Bitmap Cache', () => {
+  it('pre-bakes and reuses cached projectile canvases across identical bullet renders', () => {
+    clearProjectileBitmapCache();
+    expect(getProjectileBitmapCacheSize()).toBe(0);
+
+    let createdCanvases = 0;
+    let drawImageCalls = 0;
+    const origDoc = globalThis.document;
+    Object.defineProperty(globalThis, 'document', {
+      value: {
+        createElement: () => {
+          createdCanvases++;
+          return {
+            width: 0,
+            height: 0,
+            getContext: () => ({
+              globalAlpha: 1,
+              fillStyle: '',
+              fillRect: () => undefined,
+            }),
+          };
+        },
+      },
+      configurable: true,
+    });
+
+    try {
+      const mockCtx = {
+        drawImage: () => {
+          drawImageCalls++;
+        },
+        save: () => undefined,
+        restore: () => undefined,
+        fillRect: () => undefined,
+        globalAlpha: 1,
+        fillStyle: '',
+      } as unknown as CanvasRenderingContext2D;
+
+      const b = createPlayerBullet();
+      b.kind = 'crystal';
+      b.color = '#c084fc';
+      b.core = '#f5d0fe';
+
+      renderPlayerProjectileSprite(mockCtx, b, 0);
+      renderPlayerProjectileSprite(mockCtx, b, 0);
+      renderPlayerProjectileSprite(mockCtx, b, 0);
+
+      expect(createdCanvases).toBe(1);
+      expect(getProjectileBitmapCacheSize()).toBe(1);
+      expect(drawImageCalls).toBe(3);
+    } finally {
+      Object.defineProperty(globalThis, 'document', {
+        value: origDoc,
+        configurable: true,
+      });
+      clearProjectileBitmapCache();
+    }
   });
 });

@@ -244,27 +244,28 @@ export function getBulletToneRamp(color: string, core: string): ToneRamp {
   return ramp;
 }
 
-export function renderPlayerProjectileSprite(
-  ctx: CanvasRenderingContext2D,
-  b: PlayerBullet,
-  time = 0
-): void {
-  const effectiveKind: PlayerBulletKind =
-    b.kind === 'laser' && b.pierceLeft > 0 ? 'lance' : b.kind;
-  const spriteSet = PLAYER_PROJECTILE_SPRITES[effectiveKind];
-  const frameIdx = Math.floor(time * 10) % spriteSet.frames.length;
-  const rows = spriteSet.frames[frameIdx];
+const bitmapCache = new Map<string, HTMLCanvasElement>();
 
+export function getProjectileBitmapCacheSize(): number {
+  return bitmapCache.size;
+}
+
+export function clearProjectileBitmapCache(): void {
+  bitmapCache.clear();
+}
+
+function drawSpritePixels(
+  ctx: CanvasRenderingContext2D,
+  rows: readonly string[],
+  ox: number,
+  oy: number,
+  color: string,
+  core: string,
+  baseScale: number
+): void {
+  const ramp = getBulletToneRamp(color, core);
   const h = rows.length;
   const w = rows[0].length;
-  const ox = Math.floor(b.x) - Math.floor(w / 2);
-  const oy = Math.floor(b.y) - Math.floor(h / 2);
-  const ramp = getBulletToneRamp(b.color, b.core);
-
-  // Subtle alpha balance: main center beams slightly clearer, spread/shards softer
-  const baseScale = effectiveKind === 'lance' || effectiveKind === 'laser' ? 1.0 : 0.92;
-
-  ctx.save();
   for (let ry = 0; ry < h; ry++) {
     const row = rows[ry];
     for (let rx = 0; rx < w; rx++) {
@@ -295,5 +296,59 @@ export function renderPlayerProjectileSprite(
       BackgroundFX.pRect(ctx, ox + rx, oy + ry, 1, 1, fill);
     }
   }
+}
+
+function getOrBakeProjectileBitmap(
+  kind: PlayerBulletKind,
+  frameIdx: number,
+  color: string,
+  core: string
+): HTMLCanvasElement | null {
+  if (typeof document === 'undefined') return null;
+  const key = `${kind}|${frameIdx}|${color}|${core}`;
+  const cached = bitmapCache.get(key);
+  if (cached) return cached;
+
+  const rows = PLAYER_PROJECTILE_SPRITES[kind].frames[frameIdx];
+  const h = rows.length;
+  const w = rows[0].length;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const bctx = canvas.getContext('2d');
+  if (!bctx) return null;
+
+  const baseScale = kind === 'lance' || kind === 'laser' ? 1.0 : 0.92;
+  drawSpritePixels(bctx, rows, 0, 0, color, core, baseScale);
+  bitmapCache.set(key, canvas);
+  return canvas;
+}
+
+export function renderPlayerProjectileSprite(
+  ctx: CanvasRenderingContext2D,
+  b: PlayerBullet,
+  time = 0
+): void {
+  const effectiveKind: PlayerBulletKind =
+    b.kind === 'laser' && b.pierceLeft > 0 ? 'lance' : b.kind;
+  const spriteSet = PLAYER_PROJECTILE_SPRITES[effectiveKind];
+  const frameIdx = Math.floor(time * 10) % spriteSet.frames.length;
+  const rows = spriteSet.frames[frameIdx];
+
+  const h = rows.length;
+  const w = rows[0].length;
+  const ox = Math.floor(b.x) - Math.floor(w / 2);
+  const oy = Math.floor(b.y) - Math.floor(h / 2);
+
+  const bitmap = getOrBakeProjectileBitmap(effectiveKind, frameIdx, b.color, b.core);
+  if (bitmap) {
+    ctx.drawImage(bitmap, ox, oy);
+    return;
+  }
+
+  // Headless / fallback path
+  const baseScale = effectiveKind === 'lance' || effectiveKind === 'laser' ? 1.0 : 0.92;
+  ctx.save();
+  drawSpritePixels(ctx, rows, ox, oy, b.color, b.core, baseScale);
   ctx.restore();
 }
