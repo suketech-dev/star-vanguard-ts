@@ -81,9 +81,10 @@ export const HEAT_CONFIGS: readonly HeatConfig[] = [
   },
 ] as const;
 
-export function clampHeatLevel(value: unknown): number {
+export function clampHeatLevel(value: unknown, maxLevel = MAX_HEAT_LEVEL): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
-  return Math.max(0, Math.min(MAX_HEAT_LEVEL, Math.floor(value)));
+  const hi = Math.max(0, Math.min(MAX_HEAT_LEVEL, Math.floor(maxLevel)));
+  return Math.max(0, Math.min(hi, Math.floor(value)));
 }
 
 export function getHeatConfig(level: number): HeatConfig {

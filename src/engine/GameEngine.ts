@@ -237,7 +237,7 @@ export class GameEngine {
       this.saveDirty = true;
     }
     this.dailyRng = this.runMode === 'daily' ? createSeededRng(dailyInfo.seed) : null;
-    const maxUnlocked = getMaxUnlockedHeat(this.save.bestWave, this.save.bestHeatCleared);
+    const maxUnlocked = getMaxUnlockedHeat(this.save.bestHeatCleared, this.save.bestWave);
     this.activeHeat =
       this.runMode === 'arcade' ? clampHeatLevel(this.save.selectedHeat, maxUnlocked) : 0;
     this.mode = 'PLAYING';
@@ -420,7 +420,7 @@ export class GameEngine {
     const dailyInfo = getDailyChallengeInfo(this.dailyDateKey);
     this.dailyFeaturedShip = dailyInfo.featuredShip;
     this.dailyRng = this.runMode === 'daily' ? createSeededRng(dailyInfo.seed) : null;
-    const maxUnlocked = getMaxUnlockedHeat(this.save.bestWave, this.save.bestHeatCleared);
+    const maxUnlocked = getMaxUnlockedHeat(this.save.bestHeatCleared, this.save.bestWave);
     this.activeHeat =
       this.runMode === 'arcade'
         ? clampHeatLevel(cp.heatLevel ?? this.save.selectedHeat, maxUnlocked)
@@ -517,7 +517,7 @@ export class GameEngine {
   }
 
   adjustHeat(delta: number): void {
-    const maxUnlocked = getMaxUnlockedHeat(this.save.bestWave, this.save.bestHeatCleared);
+    const maxUnlocked = getMaxUnlockedHeat(this.save.bestHeatCleared, this.save.bestWave);
     const next = clampHeatLevel(this.save.selectedHeat + delta, maxUnlocked);
     if (next === this.save.selectedHeat) return;
     this.save.selectedHeat = next;
@@ -1659,7 +1659,7 @@ export class GameEngine {
       bestWave: this.save.bestWave,
       bestBossRush: this.save.bestBossRush,
       selectedHeat: this.save.selectedHeat,
-      maxUnlockedHeat: getMaxUnlockedHeat(this.save.bestWave, this.save.bestHeatCleared),
+      maxUnlockedHeat: getMaxUnlockedHeat(this.save.bestHeatCleared, this.save.bestWave),
       bestHeatCleared: this.save.bestHeatCleared,
       activeHeat: this.activeHeat,
       dailyBestScore: this.save.dailyDateKey === this.dailyDateKey ? this.save.dailyBestScore : 0,

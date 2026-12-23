@@ -297,7 +297,7 @@ function bootstrap(): void {
         ? 'CLEAR W5 TO UNLOCK HEAT 1'
         : s.selectedHeat === 0
           ? `UNLOCKED UP TO HEAT ${s.maxUnlockedHeat}`
-          : heatCfg.summary;
+          : heatCfg.desc;
     heatDownBtn.disabled = s.selectedHeat <= 0;
     heatUpBtn.disabled = s.selectedHeat >= s.maxUnlockedHeat;
     menuScrapEl.textContent = String(s.totalScrap);
