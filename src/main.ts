@@ -406,7 +406,11 @@ function bootstrap(): void {
   });
 
   activeGameEngine = engine;
-  engine.tryRestoreOtaCheckpoint();
+  try {
+    engine.tryRestoreOtaCheckpoint();
+  } catch {
+    // Ignore corrupted OTA checkpoint
+  }
   engine.startLoop();
 }
 
@@ -481,14 +485,14 @@ function fitCanvasToSlot(): void {
   window.addEventListener('orientationchange', update);
 }
 
-bootstrap();
-fitCanvasToSlot();
-runLoadScreen();
-
 let activeGameEngine: GameEngine | null = null;
 let pendingUpdateWorker: ServiceWorker | null = null;
 let updateGateLocked = false;
 let pendingRemoteVersion: string | undefined;
+
+bootstrap();
+fitCanvasToSlot();
+runLoadScreen();
 
 function showForceUpdateGate(nextWorker: ServiceWorker | null, remoteVersion?: string): void {
   if (nextWorker) pendingUpdateWorker = nextWorker;

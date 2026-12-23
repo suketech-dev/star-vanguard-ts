@@ -3,6 +3,11 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [3.9.1] - 2026-12-23
+### Fixed (Critical Boot Freeze on INIT SYSTEMS...)
+- Fixed Temporal Dead Zone (`ReferenceError: Cannot access 'activeGameEngine' before initialization`) in `src/main.ts` caused by calling `bootstrap()` before declaring `let activeGameEngine`.
+- Wrapped `engine.tryRestoreOtaCheckpoint()` in a defensive `try/catch` so boot can never stall on malformed checkpoints.
+
 ## [3.9.0] - 2026-12-23
 ### Added (Seamless OTA Mid-Run Resume)
 - Added `src/storage/RunCheckpoint.ts` (`saveRunCheckpoint`, `consumeRunCheckpoint`, `clearRunCheckpoint`) with 2-hour expiry and one-shot consumption so tapping `UPDATE NOW` mid-run preserves the active run.
