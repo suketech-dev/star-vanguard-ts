@@ -10,7 +10,7 @@ export const LOGICAL_W = 225;
 export const LOGICAL_H = 400;
 
 export type GameMode = 'MENU' | 'PLAYING' | 'PAUSED' | 'DRAFT' | 'GAMEOVER';
-export type RunMode = 'arcade' | 'boss_rush';
+export type RunMode = 'arcade' | 'boss_rush' | 'daily';
 export type EnemyKind =
   | 'spider'
   | 'cruiser'
@@ -64,6 +64,9 @@ export interface HudSnapshot {
   highScore: number;
   bestWave: number;
   bestBossRush: number;
+  dailyBestScore: number;
+  dailyDateKey: string;
+  dailyFeaturedShip: ShipId;
   wave: number;
   kills: number;
   scrapCount: number;

@@ -124,6 +124,7 @@ function bootstrap(): void {
   const menuScrapEl = document.getElementById('menu-scrap') as HTMLElement;
   const hangarBadgeMenu = document.getElementById('hangar-badge-menu') as HTMLElement;
   const rushBadge = document.getElementById('rush-badge') as HTMLElement;
+  const dailyBadge = document.getElementById('daily-badge') as HTMLElement;
   const hangarBadgeGo = document.getElementById('hangar-badge-go') as HTMLElement;
   const menuBestWave = document.getElementById('menu-best-wave') as HTMLElement;
   const goScore = document.getElementById('go-score') as HTMLElement;
@@ -170,6 +171,7 @@ function bootstrap(): void {
     scoreEl.textContent = String(s.score).padStart(6, '0');
     waveEl.textContent = s.runMode === 'boss_rush' ? `BR${s.wave}` : `W${s.wave}`;
     waveEl.classList.toggle('rush', s.runMode === 'boss_rush');
+    waveEl.classList.toggle('daily', s.runMode === 'daily');
     killsEl.textContent = String(s.kills);
     scrapEl.textContent = String(s.scrapCount);
     comboEl.textContent = s.overdriveActive ? `x${s.combo * 2}` : `x${s.combo}`;
@@ -270,11 +272,12 @@ function bootstrap(): void {
     hangarBadgeMenu.classList.toggle('hidden', !showHangarBadge);
     rushBadge.textContent = `BR ${s.bestBossRush}`;
     rushBadge.classList.toggle('hidden', s.bestBossRush <= 0);
+    dailyBadge.textContent = s.dailyBestScore > 0 ? `${s.dailyBestScore}` : `${s.dailyFeaturedShip.toUpperCase()} +25%`;
     hangarBadgeGo.textContent = canClaimMedal ? 'MEDAL!' : 'UPG!';
     hangarBadgeGo.classList.toggle('hidden', !showHangarBadge);
     goScore.textContent = String(s.score);
     goHigh.textContent = String(s.highScore);
-    goWave.textContent = s.runMode === 'boss_rush' ? `BR ${s.wave}` : `W${s.wave}`;
+    goWave.textContent = s.runMode === 'boss_rush' ? `BR ${s.wave}` : s.runMode === 'daily' ? `DL ${s.wave}` : `W${s.wave}`;
     goKills.textContent = String(s.kills);
     goGraze.textContent = String(s.grazeCount);
     goMaxCombo.textContent = `x${s.runSummary.maxCombo}`;
@@ -322,6 +325,10 @@ function bootstrap(): void {
   document.getElementById('btn-boss-rush')?.addEventListener('click', () => {
     hangarOpen = false;
     engine.startGame('boss_rush');
+  });
+  document.getElementById('btn-daily')?.addEventListener('click', () => {
+    hangarOpen = false;
+    engine.startGame('daily');
   });
   document.getElementById('btn-retry')?.addEventListener('click', () => {
     hangarOpen = false;
@@ -498,8 +505,10 @@ function showForceUpdateGate(nextWorker: ServiceWorker | null, remoteVersion?: s
     updateGateLocked = true;
     const startBtn = document.getElementById('btn-start') as HTMLButtonElement | null;
     const rushBtn = document.getElementById('btn-boss-rush') as HTMLButtonElement | null;
+    const dailyBtn = document.getElementById('btn-daily') as HTMLButtonElement | null;
     if (startBtn) startBtn.disabled = true;
     if (rushBtn) rushBtn.disabled = true;
+    if (dailyBtn) dailyBtn.disabled = true;
   }
   overlay.classList.add('show');
 

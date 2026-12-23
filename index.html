@@ -17,7 +17,7 @@
   <body style="background:#070614;">
     <div id="app">
       <main id="stage">
-        <!-- App Loading / Boot Splash Screen (v3.0.1) -->
+        <!-- App Loading / Boot Splash Screen (v3.5.1) -->
         <div id="load-screen" class="load-screen" role="status" aria-live="polite" aria-label="Loading Star Vanguard">
           <div class="load-card">
             <img src="/icon-192.png" alt="Star Vanguard icon" class="load-icon" width="64" height="64" />
@@ -149,7 +149,7 @@
           <div class="panel update-panel">
             <div id="update-title" class="update-title">PATCH AVAILABLE</div>
             <div class="update-ver-row">
-              <span id="update-cur-ver" class="update-cur">v3.0.1</span>
+              <span id="update-cur-ver" class="update-cur">v3.5.1</span>
               <span class="update-arrow">-&gt;</span>
               <span id="update-new-ver" class="update-new">NEW</span>
             </div>
@@ -162,10 +162,10 @@
           </div>
         </div>
         <div id="overlay-menu" class="overlay show" role="dialog" aria-modal="true" aria-label="Main menu">
-          <div class="panel">
+          <div class="panel menu-panel">
             <canvas id="title-menu" class="px-title-canvas" aria-label="STAR VANGUARD"></canvas>
-            <div class="title-sub">16-BIT VERTICAL SHMUP<br /><span class="ver-badge">v3.0.1</span></div>
-            <div class="stat-grid">
+            <div class="title-sub">16-BIT VERTICAL SHMUP <span class="ver-badge">v3.5.1</span></div>
+            <div class="stat-grid menu-stat-grid">
               <div class="stat-cell">
                 <div class="stat-k">HIGH SCORE</div>
                 <div id="menu-high" class="stat-v">0</div>
@@ -175,20 +175,44 @@
                 <div id="menu-best-wave" class="stat-v">W1</div>
               </div>
             </div>
-            <div class="menu-loadout" aria-label="Active ship and scrap balance">
+
+            <!-- Primary Hero CTA -->
+            <button type="button" id="btn-start" class="cta-btn hero-cta">
+              <span class="hero-cta-label">PLAY ARCADE</span>
+              <span class="hero-cta-sub">ENDLESS WAVES + 4 BOSSES</span>
+            </button>
+
+            <!-- 2-Column Special Modes Hub -->
+            <div class="mode-hub-grid" role="group" aria-label="Special game modes">
+              <button type="button" id="btn-boss-rush" class="cta-btn mode-card rush">
+                <span class="mode-card-title">BOSS RUSH</span>
+                <span id="rush-badge" class="rush-badge hidden">BR 0</span>
+              </button>
+              <button type="button" id="btn-daily" class="cta-btn mode-card daily">
+                <span class="mode-card-title">DAILY RUN</span>
+                <span id="daily-badge" class="rush-badge daily-badge">TODAY</span>
+              </button>
+            </div>
+
+            <!-- Integrated Active Ship Loadout + Hangar Dock -->
+            <div class="menu-loadout menu-loadout-dock" aria-label="Active ship and hangar access">
               <canvas id="menu-ship-icon" class="menu-ship-icon" width="32" height="32" role="img" aria-label="Active ship"></canvas>
               <div class="menu-loadout-info">
                 <div id="menu-ship-name" class="menu-ship-name">VANGUARD</div>
                 <div class="menu-scrap-row">SCRAP: <b id="menu-scrap">0</b></div>
               </div>
+              <button type="button" id="btn-hangar-menu" class="dock-hangar-btn">
+                <span>HANGAR</span>
+                <span id="hangar-badge-menu" class="hangar-badge hidden">UPG!</span>
+              </button>
             </div>
-            <button type="button" id="btn-start" class="cta-btn">PLAY ARCADE</button>
-            <button type="button" id="btn-boss-rush" class="cta-btn rush">BOSS RUSH <span id="rush-badge" class="rush-badge hidden">BR 0</span></button>
-            <button type="button" id="btn-hangar-menu" class="cta-btn secondary">HANGAR SHOP <span id="hangar-badge-menu" class="hangar-badge hidden">UPG!</span></button>
-            <div class="hint">
-              DRAG ANYWHERE TO MOVE<br />
-              GRAZE BULLETS -> OVERDRIVE<br />
-              TAP EMP TO BLAST
+
+            <div class="hint hint-strip">
+              <span>DRAG MOVE</span>
+              <span class="hint-sep">/</span>
+              <span>GRAZE -> OD</span>
+              <span class="hint-sep">/</span>
+              <span>TAP EMP</span>
             </div>
           </div>
         </div>
@@ -283,11 +307,39 @@
               </svg>
               <span>SCRAP: <b id="hangar-scrap">0</b></span>
             </div>
-            <div class="hangar-tabs" role="tablist" aria-label="Hangar categories">
-              <button type="button" id="tab-upgrades" class="hangar-tab active" role="tab" aria-selected="true" aria-controls="hangar-list">UPGRADES</button>
-              <button type="button" id="tab-ships" class="hangar-tab" role="tab" aria-selected="false" aria-controls="ship-list">SHIPS</button>
-              <button type="button" id="tab-gear" class="hangar-tab" role="tab" aria-selected="false" aria-controls="gear-list">GEAR</button>
-              <button type="button" id="tab-medals" class="hangar-tab" role="tab" aria-selected="false" aria-controls="medal-list">MEDALS</button>
+            <div class="hangar-tabs hangar-tabs-4" role="tablist" aria-label="Hangar categories">
+              <button type="button" id="tab-upgrades" class="hangar-tab active" role="tab" aria-selected="true" aria-controls="hangar-list">
+                <svg class="tab-ico" aria-hidden="true" focusable="false" width="10" height="10" viewBox="0 0 8 8" shape-rendering="crispEdges">
+                  <rect x="3" y="1" width="2" height="6" fill="currentColor" />
+                  <rect x="2" y="2" width="4" height="1" fill="currentColor" />
+                  <rect x="1" y="3" width="6" height="1" fill="currentColor" />
+                </svg>
+                <span>UPG</span>
+              </button>
+              <button type="button" id="tab-ships" class="hangar-tab" role="tab" aria-selected="false" aria-controls="ship-list">
+                <svg class="tab-ico" aria-hidden="true" focusable="false" width="10" height="10" viewBox="0 0 8 8" shape-rendering="crispEdges">
+                  <rect x="3" y="1" width="2" height="5" fill="currentColor" />
+                  <rect x="2" y="3" width="4" height="2" fill="currentColor" />
+                  <rect x="1" y="5" width="6" height="1" fill="currentColor" />
+                </svg>
+                <span>SHIPS</span>
+              </button>
+              <button type="button" id="tab-gear" class="hangar-tab" role="tab" aria-selected="false" aria-controls="gear-list">
+                <svg class="tab-ico" aria-hidden="true" focusable="false" width="10" height="10" viewBox="0 0 8 8" shape-rendering="crispEdges">
+                  <rect x="2" y="1" width="4" height="6" fill="currentColor" />
+                  <rect x="1" y="2" width="6" height="4" fill="currentColor" />
+                  <rect x="3" y="3" width="2" height="2" fill="#0a0816" />
+                </svg>
+                <span>GEAR</span>
+              </button>
+              <button type="button" id="tab-medals" class="hangar-tab" role="tab" aria-selected="false" aria-controls="medal-list">
+                <svg class="tab-ico" aria-hidden="true" focusable="false" width="10" height="10" viewBox="0 0 8 8" shape-rendering="crispEdges">
+                  <rect x="2" y="1" width="4" height="2" fill="#67e8f9" />
+                  <rect x="1" y="3" width="6" height="3" fill="currentColor" />
+                  <rect x="2" y="6" width="4" height="1" fill="currentColor" />
+                </svg>
+                <span>MEDAL</span>
+              </button>
             </div>
             <div id="hangar-list" class="hangar-list" role="tabpanel" aria-labelledby="tab-upgrades"></div>
             <div id="ship-list" class="hangar-list hidden" role="tabpanel" aria-labelledby="tab-ships"></div>

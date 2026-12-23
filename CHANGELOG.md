@@ -1,0 +1,61 @@
+# Changelog
+
+All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
+This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
+
+## [3.5.1] - 2026-12-23
+### Added
+- `scripts/check-version.mjs` automated guard verifying exact version parity across `package.json`, `public/version.json`, `public/sw.js`, `src/systems/UpdateChecker.ts`, and `index.html`.
+- `CHANGELOG.md` release log following Keep a Changelog format.
+- `npm run check:version` script in `package.json`.
+
+## [3.5.0] - 2026-12-23
+### Changed (Phase D3 — HUD, Draft & Hangar Polish)
+- Fixed `.hangar-tabs` grid from `repeat(3, 1fr)` to `repeat(4, minmax(0, 1fr))` (`index.html`, `src/style.css`).
+- Added `10×10` 16-bit pixel SVG icons for `UPG`, `SHIPS`, `GEAR`, and `MEDAL` tabs with gold active state.
+- Raised `.draft-card` min-height to `62px` with tactile `:active` press feedback and improved `.draft-desc` contrast (`--slate-hi`).
+- Raised `.backup-btn` touch targets (`EXPORT SAVE` / `IMPORT SAVE`) to `min-height: 44px` and tightened `.go-panel` vertical spacing.
+
+## [3.4.0] - 2026-12-23
+### Changed (Phase D2 — Main Menu & Mode Hub Redesign)
+- Promoted `PLAY ARCADE` (`#btn-start`) to a single primary Hero CTA (`.hero-cta`, `min-height: 52px`) with subtitle.
+- Grouped `BOSS RUSH` and `DAILY RUN` into a 2-column `.mode-hub-grid` (`min-height: 52px`) with badges beneath titles.
+- Integrated active ship loadout, Scrap readout, and `HANGAR` button (`#btn-hangar-menu`, `min-height: 44px`) into `.menu-loadout-dock`.
+- Converted 3-line control hint into compact single-row `.hint-strip`.
+
+## [3.3.0] - 2026-12-23
+### Changed (Phase D1 — 16-Bit Design System & Token Consolidation)
+- Consolidated semantic color tokens in `:root` (hardcoded hex outside `:root`: `179 -> 19`, `var()` usages: `177 -> 378`).
+- Added 6-step typography scale (`--fs-micro: 7px` through `--fs-xl: 16px`), eliminating all raw `px` `font-size` values outside `:root`.
+- Raised `6px`/`6.5px` micro text to `7px` and overlay descriptions to `8px` for mobile legibility.
+- Added `:focus-visible` outline (`--focus-ring`) and `@media (prefers-reduced-motion: reduce)`.
+
+## [3.2.2] - 2026-12-23
+### Fixed
+- Replaced invalid `'scout'` literal with `'spider'` (`EnemyKind`) in `tests/loot.test.ts`.
+
+## [3.2.1] - 2026-12-23
+### Fixed
+- Updated `findNearestTarget` test query point in `tests/loot.test.ts` to `(103, 101)` so boss is strictly closer than `enemies[0]`.
+
+## [3.2.0] - 2026-12-23
+### Refactored
+- Extracted `src/systems/DropTableSystem.ts` (`isHeavyEnemy`, `resolveEnemyDrops`, `computeBossDeathBonus`, `getBossSlainLabel`).
+- Extracted `src/systems/LootAndArcSystem.ts` (`spawnScrapItems`, `spawnPowerUpItem`, `spawnVolatileBurst`, `clearBulletsInRadius`, `findChainArcTargetIndex`, `findNearestTarget`).
+- Reduced `src/engine/GameEngine.ts` from `1,514` to `1,441` lines.
+### Added
+- `tests/loot.test.ts` (3 unit tests; total 57 tests across 5 files).
+
+## [3.1.2] - 2026-12-23
+### Fixed
+- Removed unused `nextDailyCheck` variable in `GameEngine.addScore` (`TS6133`).
+
+## [3.1.1] - 2026-12-23
+### Fixed
+- Removed duplicate `dailyDateKey`/`dailyBestScore` keys in `SaveManager.save()`.
+- Added missing `dailyDateKey`/`dailyBestScore` fields to `exportSaveCode()` in `src/storage/SaveManager.ts`.
+
+## [3.1.0] - 2026-12-23
+### Added
+- Daily Challenge / Seeded Run (`src/data/daily.ts`, FNV-1a + Mulberry32 PRNG keyed by `YYYY-MM-DD`, Featured Ship free for the day, `+25%` Scrap bonus, `DL` tag).
+- `tests/daily.test.ts`.

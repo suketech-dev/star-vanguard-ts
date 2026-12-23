@@ -45,12 +45,27 @@ import {
 } from '../entities/Projectile';
 import { clampTouchSensitivity, exportSaveCode, importSaveCode, SaveManager, type SaveData } from '../storage/SaveManager';
 import { AudioSynth } from '../systems/AudioSynth';
+import { createSeededRng, getDailyChallengeInfo, getTodayDateKey } from '../data/daily';
 import { claimMedalReward, type MedalId } from '../data/medals';
 import { BackgroundFX } from '../systems/BackgroundFX';
 import { renderGameScene } from './GameRenderer';
 import { purchaseGearUpgrade, purchaseOrEquipGear, purchaseShipMastery, purchaseUpgrade, selectOrPurchaseShip, type ShopResult } from '../systems/ShopService';
 import { checkBossLaserHit, updateEnemyBulletsCombat, updateScrapMagnetCombat } from '../systems/CombatSystem';
 import { emitExplosion, emitFloatingText, emitRingParticle } from '../systems/VfxSystem';
+import {
+  computeBossDeathBonus,
+  getBossSlainLabel,
+  isHeavyEnemy,
+  resolveEnemyDrops,
+} from '../systems/DropTableSystem';
+import {
+  clearBulletsInRadius,
+  findChainArcTargetIndex,
+  findNearestTarget as findNearestTargetHelper,
+  spawnPowerUpItem,
+  spawnScrapItems,
+  spawnVolatileBurst,
+} from '../systems/LootAndArcSystem';
 import { CollisionSystem } from '../systems/CollisionSystem';
 import { WaveDirector } from '../systems/WaveDirector';
 import {
@@ -105,6 +120,9 @@ export class GameEngine {
 
   private mode: GameMode = 'MENU';
   private runMode: RunMode = 'arcade';
+  private dailyRng: (() => number) | null = null;
+  private dailyDateKey = getTodayDateKey();
+  private dailyFeaturedShip: ShipId = getDailyChallengeInfo(this.dailyDateKey).featuredShip;
   private score = 0;
   private kills = 0;
   private scrapCount = 0;
@@ -199,6 +217,16 @@ export class GameEngine {
     if (runMode) {
       this.runMode = runMode;
     }
+    const today = getTodayDateKey();
+    const dailyInfo = getDailyChallengeInfo(today);
+    this.dailyDateKey = dailyInfo.dateKey;
+    this.dailyFeaturedShip = dailyInfo.featuredShip;
+    if (this.save.dailyDateKey !== today) {
+      this.save.dailyDateKey = today;
+      this.save.dailyBestScore = 0;
+      this.saveDirty = true;
+    }
+    this.dailyRng = this.runMode === 'daily' ? createSeededRng(dailyInfo.seed) : null;
     this.mode = 'PLAYING';
     this.score = 0;
     this.kills = 0;
@@ -235,10 +263,11 @@ export class GameEngine {
     this.accumulator = 0;
     this.pilotMoodTimer = 0;
 
+    const activeShip = this.runMode === 'daily' ? this.dailyFeaturedShip : this.save.selectedShip;
     this.player.reset(
       this.save.upgrades,
-      this.save.selectedShip,
-      this.save.shipMastery[this.save.selectedShip] ?? 0,
+      activeShip,
+      this.save.shipMastery[activeShip] ?? 0,
       gearFx.hpDelta,
       gearFx.dmgMult
     );
@@ -603,30 +632,11 @@ export class GameEngine {
   }
 
   private spawnScrap(x: number, y: number, count: number): void {
-    for (let i = 0; i < count; i++) {
-      const s = this.scraps.acquire();
-      if (!s) break;
-      s.x = x + (Math.random() * 14 - 7);
-      s.y = y + (Math.random() * 10 - 5);
-      s.vx = (Math.random() - 0.5) * 65;
-      s.vy = -38 - Math.random() * 28;
-      s.value = 50;
-      s.kind = i % 2 === 0 ? 'nut' : 'bolt';
-      s.life = 7;
-    }
+    spawnScrapItems(this.scraps, x, y, count);
   }
 
   private spawnPowerUp(x: number, y: number, kind?: PowerUpKind): void {
-    const pool: PowerUpKind[] = ['P', 'S', 'B', 'H', 'M', 'X'];
-    const chosen = kind ?? pool[Math.floor(Math.random() * pool.length)];
-    this.powerUps.push({
-      x,
-      y,
-      vy: 42,
-      kind: chosen,
-      r: 8,
-      age: 0,
-    });
+    spawnPowerUpItem(this.powerUps, x, y, kind);
   }
 
   private spawnFloatingText(x: number, y: number, text: string, color: string): void {
@@ -634,7 +644,8 @@ export class GameEngine {
   }
 
   private grantScrap(baseAmount: number): number {
-    this.scrapFrac += baseAmount * getScrapMultiplier(this.save.upgrades.greed);
+    const dailyMult = this.runMode === 'daily' ? 1.25 : 1;
+    this.scrapFrac += baseAmount * getScrapMultiplier(this.save.upgrades.greed) * dailyMult;
     const whole = Math.floor(this.scrapFrac);
     if (whole > 0) {
       this.scrapFrac -= whole;
@@ -669,19 +680,7 @@ export class GameEngine {
     const chance = railArcEx ? 1.0 : 0.28 + chainLvl * 0.14;
     if (Math.random() > chance) return;
 
-    let targetIdx = -1;
-    let bestDistSq = 76 * 76;
-    for (let i = 0; i < this.enemies.length; i++) {
-      const candidate = this.enemies[i];
-      if (candidate === excludeEnemy) continue;
-      const dx = candidate.x - fromX;
-      const dy = candidate.y - fromY;
-      const dSq = dx * dx + dy * dy;
-      if (dSq < bestDistSq) {
-        bestDistSq = dSq;
-        targetIdx = i;
-      }
-    }
+    const targetIdx = findChainArcTargetIndex(this.enemies, fromX, fromY, excludeEnemy, 76);
 
     if (targetIdx < 0) return;
     const target = this.enemies[targetIdx];
@@ -713,12 +712,7 @@ export class GameEngine {
     this.addOverdrive(3.5);
 
     const isMiniBoss = e.kind === 'miniboss';
-    const heavy =
-      isMiniBoss ||
-      e.kind === 'cruiser' ||
-      e.kind === 'turret' ||
-      e.kind === 'shielder' ||
-      e.kind === 'carrier';
+    const heavy = isHeavyEnemy(e.kind);
     this.spawnExplosion(e.x, e.y, heavy);
     this.audio.explosion(heavy);
     this.shake(isMiniBoss ? 6 : heavy ? 3.5 : 1.5, isMiniBoss ? 0.32 : heavy ? 0.14 : 0.1);
@@ -729,26 +723,16 @@ export class GameEngine {
       this.hitstopTimer = Math.max(this.hitstopTimer, 0.028);
     }
 
-    if (isMiniBoss) {
-      this.spawnScrap(e.x, e.y, 5);
-      const nextKind: PowerUpKind =
-        this.player.weaponLevel < 4 ? 'P' : this.player.hp < this.player.maxHp ? 'H' : 'B';
-      this.spawnPowerUp(e.x, e.y, nextKind);
-    } else if (e.kind === 'chest') {
-      this.spawnScrap(e.x, e.y, 4);
-      const nextKind: PowerUpKind =
-        this.player.weaponLevel < 4 ? 'P' : this.player.hp < this.player.maxHp ? 'H' : 'B';
-      this.spawnPowerUp(e.x, e.y, nextKind);
-    } else if (e.kind === 'carrier') {
-      const dropBonus = getGearEffectBonus(this.save.gear).dropRateBonus;
-      this.spawnScrap(e.x, e.y, 5);
-      if (Math.random() < Math.min(0.95, 0.5 + dropBonus)) this.spawnPowerUp(e.x, e.y);
-    } else if (heavy) {
-      const dropBonus = getGearEffectBonus(this.save.gear).dropRateBonus;
-      this.spawnScrap(e.x, e.y, 3);
-      if (Math.random() < Math.min(0.95, 0.38 + dropBonus)) this.spawnPowerUp(e.x, e.y);
-    } else {
-      this.spawnScrap(e.x, e.y, 1);
+    const dropPlan = resolveEnemyDrops(
+      e.kind,
+      this.player.weaponLevel,
+      this.player.hp,
+      this.player.maxHp,
+      getGearEffectBonus(this.save.gear).dropRateBonus
+    );
+    this.spawnScrap(e.x, e.y, dropPlan.scrapCount);
+    if (dropPlan.powerUp && (dropPlan.powerUp.chance >= 1 || Math.random() < dropPlan.powerUp.chance)) {
+      this.spawnPowerUp(e.x, e.y, dropPlan.powerUp.kind);
     }
 
     // Elite death payoffs & hazards
@@ -757,24 +741,7 @@ export class GameEngine {
     } else if (e.elite === 'frenzied') {
       this.addOverdrive(6);
     } else if (e.elite === 'volatile') {
-      for (const [dx, dy] of [
-        [-1, -1],
-        [1, -1],
-        [-1, 1],
-        [1, 1],
-      ]) {
-        const b = this.enemyBullets.acquire();
-        if (!b) break;
-        b.x = e.x;
-        b.y = e.y;
-        b.vx = dx * 76;
-        b.vy = dy * 76;
-        b.r = 2.8;
-        b.color = '#f97316';
-        b.core = '#fef08a';
-        b.kind = 'fireball';
-        b.grazed = false;
-      }
+      spawnVolatileBurst(this.enemyBullets, e.x, e.y);
     }
 
     const mult = this.combo * (this.overdriveTimer > 0 ? 2 : 1);
@@ -812,7 +779,7 @@ export class GameEngine {
   private destroyBoss(): void {
     const bx = this.boss.x;
     const by = this.boss.y;
-    const bonus = this.boss.archetype === 'omega_core' ? 6000 : this.boss.archetype === 'hydra' ? 5000 : this.boss.archetype === 'seraph' ? 4500 : 3500;
+    const bonus = computeBossDeathBonus(this.boss.archetype);
     this.boss.active = false;
     this.pendingBossDraft = true;
     this.bossKills += 1;
@@ -840,7 +807,7 @@ export class GameEngine {
     this.audio.explosion(true);
     this.shake(8, 0.65);
     this.vibrate([45, 35, 85]);
-    this.spawnFloatingText(bx, by, this.boss.archetype === 'omega_core' ? 'OVERLORD SLAIN!' : this.boss.archetype === 'hydra' ? 'HYDRA SLAIN!' : this.boss.archetype === 'seraph' ? 'PHOENIX SLAIN!' : 'KRAKEN SLAIN!', '#4ade80');
+    this.spawnFloatingText(bx, by, getBossSlainLabel(this.boss.archetype), '#4ade80');
     this.grantExp(isRush ? 220 : getEnemyExpReward('boss', false), bx, by);
     this.waveClearDelay = 2.2;
   }
@@ -856,13 +823,7 @@ export class GameEngine {
         this.player.shield = true;
       }
       // Evolution shockwave clears enemy bullets
-      const clearR = isApex ? 999 : 95;
-      for (const b of this.enemyBullets.items) {
-        if (!b.active) continue;
-        if (isApex || Math.hypot(b.x - this.player.x, b.y - this.player.y) <= clearR) {
-          b.active = false;
-        }
-      }
+      clearBulletsInRadius(this.enemyBullets, this.player.x, this.player.y, isApex ? 999 : 95);
       this.audio.evolve(isApex);
       this.shake(isApex ? 6.5 : 4.5, isApex ? 0.35 : 0.24);
       this.vibrate(isApex ? [35, 25, 65] : [25, 20, 40]);
@@ -925,11 +886,9 @@ export class GameEngine {
       this.empFlash = 0.36;
       this.shake(5, 0.25);
       this.audio.bomb();
-      for (const b of this.enemyBullets.items) {
-        if (!b.active) continue;
-        this.spawnRingParticle(b.x, b.y, '#c084fc', 6);
-        b.active = false;
-      }
+      clearBulletsInRadius(this.enemyBullets, this.player.x, this.player.y, 999, (bx, by) => {
+        this.spawnRingParticle(bx, by, '#c084fc', 6);
+      });
       const autoDmg = calcEmpEnemyDamage(this.waveDirector.currentScript.hpScale, this.modules.emp_charge, false);
       for (let i = this.enemies.length - 1; i >= 0; i--) {
         const e = this.enemies[i];
@@ -956,23 +915,7 @@ export class GameEngine {
   }
 
   private findNearestTarget(x: number, y: number): { x: number; y: number } | null {
-    let best: { x: number; y: number } | null = null;
-    let bestDist = Infinity;
-
-    for (const e of this.enemies) {
-      const d = (e.x - x) ** 2 + (e.y - y) ** 2;
-      if (d < bestDist) {
-        bestDist = d;
-        best = { x: e.x, y: e.y };
-      }
-    }
-    if (this.boss.active) {
-      const d = (this.boss.x - x) ** 2 + (this.boss.y - y) ** 2;
-      if (d < bestDist) {
-        best = { x: this.boss.x, y: this.boss.y };
-      }
-    }
-    return best;
+    return findNearestTargetHelper(this.enemies, this.boss, x, y);
   }
 
   private update(rawDt: number): void {
@@ -1372,7 +1315,7 @@ export class GameEngine {
         this.waveClearDelay = 0;
         if (this.pendingBossDraft) {
           this.pendingBossDraft = false;
-          const rolled = rollDraftChoices(this.modules, 3);
+          const rolled = rollDraftChoices(this.modules, 3, this.dailyRng ?? Math.random);
           if (rolled.length > 0) {
             this.draftChoices = rolled.map((m) => m.id);
             this.mode = 'DRAFT';
@@ -1439,6 +1382,9 @@ export class GameEngine {
       highScore: this.save.highScore,
       bestWave: this.save.bestWave,
       bestBossRush: this.save.bestBossRush,
+      dailyBestScore: this.save.dailyDateKey === this.dailyDateKey ? this.save.dailyBestScore : 0,
+      dailyDateKey: this.dailyDateKey,
+      dailyFeaturedShip: this.dailyFeaturedShip,
       wave: this.waveDirector.currentWave,
       kills: this.kills,
       scrapCount: this.scrapCount,
