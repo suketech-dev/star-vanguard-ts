@@ -39,6 +39,8 @@ export interface RenderSceneState {
   readonly particles: ObjectPool<Particle>;
   readonly texts: ObjectPool<FloatingText>;
   readonly empFlash: number;
+  readonly dimPlayerBullets?: boolean;
+  readonly showHitbox?: boolean;
 }
 
 export function renderGameScene(
@@ -136,17 +138,27 @@ export function renderGameScene(
   }
 
   // Player
-  state.player.render(ctx, state.time, state.overdriveActive, state.droneLevel);
+  state.player.render(
+    ctx,
+    state.time,
+    state.overdriveActive,
+    state.droneLevel,
+    state.showHitbox ?? true
+  );
 
-  // Bullets (16-bit pre-baked player sprites & high-contrast enemy powers)
+  // Player bullets (optionally dimmed to keep enemy bullet curtains readable)
+  if (state.dimPlayerBullets) {
+    ctx.save();
+    ctx.globalAlpha = 0.45;
+  }
   for (const b of state.playerBullets.items) {
     if (b.active) renderPlayerBullet(ctx, b, state.time);
   }
-  for (const b of state.enemyBullets.items) {
-    if (b.active) renderEnemyBullet(ctx, b, state.time);
+  if (state.dimPlayerBullets) {
+    ctx.restore();
   }
 
-  // Particles
+  // Particles (rendered beneath enemy bullets so explosions never hide lethal shots)
   for (const p of state.particles.items) {
     if (!p.active) continue;
     const ratio = 1 - p.life / p.maxLife;
@@ -157,6 +169,11 @@ export function renderGameScene(
     } else {
       BackgroundFX.pRect(ctx, p.x, p.y, p.size, p.size, p.color);
     }
+  }
+
+  // Enemy bullets ALWAYS on top combat layer for bullet-hell clarity
+  for (const b of state.enemyBullets.items) {
+    if (b.active) renderEnemyBullet(ctx, b, state.time);
   }
 
   // Floating score/event text (crisp 3x5 bitmap pixel font)

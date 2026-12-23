@@ -7,7 +7,7 @@
  * - Dedicated MK-II / MK-III APEX Evolution Fanfare + 14 crisp arcade SFX
  */
 
-export type BgmTrack = 'none' | 'stage' | 'boss' | 'boss2';
+export type BgmTrack = 'none' | 'stage' | 'boss' | 'boss2' | 'boss3';
 
 // Note frequencies (Hz), 0 = rest
 const N: Record<string, number> = {
@@ -123,7 +123,7 @@ export class AudioSynth {
   }
 
   private getStepMs(track: BgmTrack): number {
-    const bpm = track === 'boss2' ? 176 : track === 'boss' ? 156 : 140;
+    const bpm = track === 'boss3' ? 192 : track === 'boss2' ? 176 : track === 'boss' ? 156 : 140;
     return Math.round((60 / bpm / 4) * 1000); // 16th-note step duration
   }
 
@@ -150,7 +150,7 @@ export class AudioSynth {
     const step = this.bgmStep % 32;
     this.bgmStep = (this.bgmStep + 1) % 32;
 
-    const isBoss = track === 'boss' || track === 'boss2';
+    const isBoss = track === 'boss' || track === 'boss2' || track === 'boss3';
     const leadSeq = isBoss ? BOSS_LEAD : STAGE_LEAD;
     const bassSeq = isBoss ? BOSS_BASS : STAGE_BASS;
     const stepSec = this.getStepMs(track) / 1000;
@@ -329,6 +329,11 @@ export class AudioSynth {
     this.noise(0.5, 0.18);
     this.tone(360, 45, 0.48, 'sawtooth', 0.12);
     this.tone(180, 40, 0.52, 'square', 0.08, 0.04);
+  }
+
+  dash(): void {
+    this.tone(520, 1080, 0.09, 'triangle', 0.06, 0);
+    this.tone(260, 780, 0.11, 'square', 0.04, 0.02);
   }
 
   playerHit(): void {

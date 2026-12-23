@@ -327,7 +327,8 @@ export class GameEngine {
       return;
     }
     if (this.boss.active) {
-      this.audio.setBgmTrack(this.boss.phase === 2 ? 'boss2' : 'boss');
+      const hpRatio = this.boss.hp / Math.max(1, this.boss.maxHp);
+      this.audio.setBgmTrack(hpRatio <= 0.25 ? 'boss3' : this.boss.phase === 2 ? 'boss2' : 'boss');
     } else {
       this.audio.setBgmTrack('stage');
     }
@@ -561,6 +562,20 @@ export class GameEngine {
     this.emitHud();
   }
 
+  toggleDimPlayerBullets(): void {
+    this.save.dimPlayerBullets = !this.save.dimPlayerBullets;
+    this.saveDirty = true;
+    this.flushSave();
+    this.emitHud();
+  }
+
+  toggleShowHitbox(): void {
+    this.save.showHitbox = !this.save.showHitbox;
+    this.saveDirty = true;
+    this.flushSave();
+    this.emitHud();
+  }
+
   getSaveBackupCode(): string {
     return exportSaveCode(this.save);
   }
@@ -772,6 +787,31 @@ export class GameEngine {
     } finally {
       this.activatingOverdrive = false;
     }
+  }
+
+  triggerDash(): void {
+    if (this.mode !== 'PLAYING') return;
+    if (!this.player.triggerDash(this.overdriveTimer > 0)) return;
+    this.audio.unlock();
+    this.audio.dash();
+    this.shake(2.5, 0.12);
+    this.vibrate(14);
+    this.spawnRingParticle(this.player.x, this.player.y, '#67e8f9', 22);
+    let phaseGrazed = false;
+    for (const b of this.enemyBullets.items) {
+      if (!b.active) continue;
+      const dx = b.x - this.player.x;
+      const dy = b.y - this.player.y;
+      if (dx * dx + dy * dy <= 34 * 34) {
+        phaseGrazed = true;
+        break;
+      }
+    }
+    if (phaseGrazed) {
+      this.addOverdrive(12);
+      this.spawnFloatingText(this.player.x, this.player.y - 16, 'PHASE +OD!', '#67e8f9');
+    }
+    this.emitHud();
   }
 
   triggerBomb(): void {
@@ -1630,6 +1670,8 @@ export class GameEngine {
       particles: this.particles,
       texts: this.texts,
       empFlash: this.empFlash,
+      dimPlayerBullets: this.save.dimPlayerBullets,
+      showHitbox: this.save.showHitbox,
     });
   }
 
@@ -1712,6 +1754,10 @@ export class GameEngine {
       bgmEnabled: this.audio.isBgmEnabled(),
       crtScanlines: this.save.crtScanlines,
       shakeEnabled: this.save.shakeEnabled,
+      dimPlayerBullets: this.save.dimPlayerBullets,
+      showHitbox: this.save.showHitbox,
+      dashCooldown: this.player.dashCooldown,
+      dashMaxCooldown: this.player.dashMaxCooldown,
       touchSensitivity: this.save.touchSensitivity,
       boss: {
         active: this.boss.active,

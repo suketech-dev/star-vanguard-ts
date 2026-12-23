@@ -2238,3 +2238,49 @@ button[disabled],
   line-height: 1.5;
   letter-spacing: 0.2px;
 }
+
+/* === v4.3.0 Wave A: Phase Dash Deck Button === */
+.deck-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dash-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 58px;
+  min-height: 44px;
+  padding: 4px 8px;
+  font-family: inherit;
+  font-size: var(--fs-micro);
+  color: var(--cyan);
+  background: var(--surface-card);
+  border: 2px solid var(--edge-hi);
+  box-shadow: inset 1px 1px 0 var(--panel-hi), inset -1px -1px 0 var(--ink), 2px 2px 0 var(--shadow-ink);
+  cursor: pointer;
+}
+
+.dash-btn.is-ready {
+  border-color: var(--cyan);
+  background: #0c2338;
+  box-shadow: inset 1px 1px 0 #38bdf8, inset -1px -1px 0 var(--ink), 2px 2px 0 var(--shadow-ink);
+}
+
+.dash-btn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+}
+
+.dash-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dash-cd {
+  font-size: 7px;
+  color: #e0f2fe;
+}

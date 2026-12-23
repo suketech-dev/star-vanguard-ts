@@ -51,6 +51,9 @@ export class Player {
   public shield = false;
   public bombs = 2;
   public invulnTimer = 0;
+  public dashTimer = 0;
+  public dashCooldown = 0;
+  public dashMaxCooldown = 4.5;
   public fireCooldown = 0;
   public droneFireCooldown = 0;
   public missileCooldown = 0;
@@ -85,6 +88,9 @@ export class Player {
     this.shield = false;
     this.bombs = Math.min(5, 2 + (upgrades?.emp ?? 0) + ship.empBonus);
     this.invulnTimer = 0;
+    this.dashTimer = 0;
+    this.dashCooldown = 0;
+    this.dashMaxCooldown = ship.id === 'phantom' ? 3.6 : 4.5;
     this.fireCooldown = 0;
     this.droneFireCooldown = 0;
     this.missileCooldown = 0;
@@ -111,6 +117,8 @@ export class Player {
 
   updateTimers(dt: number): void {
     if (this.invulnTimer > 0) this.invulnTimer = Math.max(0, this.invulnTimer - dt);
+    if (this.dashTimer > 0) this.dashTimer = Math.max(0, this.dashTimer - dt);
+    if (this.dashCooldown > 0) this.dashCooldown = Math.max(0, this.dashCooldown - dt);
     if (this.fireCooldown > 0) this.fireCooldown = Math.max(0, this.fireCooldown - dt);
     if (this.droneFireCooldown > 0) {
       this.droneFireCooldown = Math.max(0, this.droneFireCooldown - dt);
@@ -438,13 +446,24 @@ export class Player {
     return true;
   }
 
+  triggerDash(overdriveActive = false): boolean {
+    if (this.dashCooldown > 0) return false;
+    this.dashTimer = 0.28;
+    this.invulnTimer = Math.max(this.invulnTimer, 0.34);
+    const baseCd = this.shipId === 'phantom' ? 3.6 : 4.5;
+    this.dashMaxCooldown = overdriveActive ? Number((baseCd * 0.8).toFixed(2)) : baseCd;
+    this.dashCooldown = this.dashMaxCooldown;
+    return true;
+  }
+
   render(
     ctx: CanvasRenderingContext2D,
     time: number,
     overdriveActive = false,
-    droneLevel = 0
+    droneLevel = 0,
+    showHitbox = true
   ): void {
-    if (this.invulnTimer > 0 && Math.floor(this.invulnTimer * 16) % 2 === 0) {
+    if (this.invulnTimer > 0 && this.dashTimer <= 0 && Math.floor(this.invulnTimer * 16) % 2 === 0) {
       return;
     }
 
@@ -568,10 +587,23 @@ export class Player {
       BackgroundFX.pRect(ctx, px + wingSpan - 1 + tilt, py + 2, 1, 1, '#38bdf8');
     }
 
-    // Crisp fair 3x3 arcade diamond core hitbox indicator
-    BackgroundFX.pRect(ctx, px - 1, py, 3, 1, '#f43f5e');
-    BackgroundFX.pRect(ctx, px, py - 1, 1, 3, '#f43f5e');
-    BackgroundFX.pRect(ctx, px, py, 1, 1, '#ffffff');
+    // Phase Dash afterimage aura & speed streaks (v4.3.0)
+    if (this.dashTimer > 0) {
+      const dashR = 12 + (Math.floor(time * 24) % 3);
+      BackgroundFX.drawPixelOutlineCircle(ctx, px, py, dashR, '#67e8f9');
+      BackgroundFX.pRect(ctx, px - 7, py + 8, 2, 7, '#67e8f9');
+      BackgroundFX.pRect(ctx, px + 5, py + 8, 2, 7, '#67e8f9');
+      BackgroundFX.pRect(ctx, px - 1, py + 11, 2, 9, '#ffffff');
+    }
+
+    // Crisp fair arcade core hitbox indicator (optional high-contrast ring in v4.3.0)
+    if (showHitbox) {
+      const hbColor = Math.floor(time * 12) % 2 === 0 ? '#f43f5e' : '#fde047';
+      BackgroundFX.drawPixelOutlineCircle(ctx, px, py, Math.max(2, Math.round(this.hitboxR)), hbColor);
+      BackgroundFX.pRect(ctx, px - 1, py, 3, 1, '#f43f5e');
+      BackgroundFX.pRect(ctx, px, py - 1, 1, 3, '#f43f5e');
+      BackgroundFX.pRect(ctx, px, py, 1, 1, '#ffffff');
+    }
 
     // Shimmering 16-bit Energy Shield with rotating crystal nodes
     if (this.shield) {

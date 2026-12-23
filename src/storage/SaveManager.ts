@@ -30,6 +30,8 @@ export interface SaveData {
   bgmEnabled: boolean;
   crtScanlines: boolean;
   shakeEnabled: boolean;
+  dimPlayerBullets: boolean;
+  showHitbox: boolean;
   touchSensitivity: number;
   totalScrap: number;
   upgrades: UpgradesState;
@@ -52,6 +54,8 @@ const DEFAULT_SAVE: SaveData = {
   bgmEnabled: true,
   crtScanlines: true,
   shakeEnabled: true,
+  dimPlayerBullets: false,
+  showHitbox: true,
   touchSensitivity: 1.15,
   totalScrap: 0,
   upgrades: { ...DEFAULT_UPGRADES },
@@ -159,6 +163,10 @@ export class SaveManager {
           typeof parsed.crtScanlines === 'boolean' ? parsed.crtScanlines : true,
         shakeEnabled:
           typeof parsed.shakeEnabled === 'boolean' ? parsed.shakeEnabled : true,
+        dimPlayerBullets:
+          typeof parsed.dimPlayerBullets === 'boolean' ? parsed.dimPlayerBullets : false,
+        showHitbox:
+          typeof parsed.showHitbox === 'boolean' ? parsed.showHitbox : true,
         touchSensitivity: clampTouchSensitivity(parsed.touchSensitivity),
         totalScrap:
           typeof parsed.totalScrap === 'number' && Number.isFinite(parsed.totalScrap)
@@ -204,6 +212,9 @@ export class SaveManager {
           bgmEnabled: typeof data.bgmEnabled === 'boolean' ? data.bgmEnabled : true,
           crtScanlines: Boolean(data.crtScanlines),
           shakeEnabled: typeof data.shakeEnabled === 'boolean' ? data.shakeEnabled : true,
+          dimPlayerBullets:
+            typeof data.dimPlayerBullets === 'boolean' ? data.dimPlayerBullets : false,
+          showHitbox: typeof data.showHitbox === 'boolean' ? data.showHitbox : true,
           touchSensitivity: clampTouchSensitivity(data.touchSensitivity),
           totalScrap: Math.max(0, Math.floor(data.totalScrap)),
           upgrades: normalizeUpgrades(data.upgrades),
@@ -259,6 +270,8 @@ export function exportSaveCode(data: SaveData): string {
     bgmEnabled: typeof data.bgmEnabled === 'boolean' ? data.bgmEnabled : true,
     crtScanlines: Boolean(data.crtScanlines),
     shakeEnabled: typeof data.shakeEnabled === 'boolean' ? data.shakeEnabled : true,
+    dimPlayerBullets: typeof data.dimPlayerBullets === 'boolean' ? data.dimPlayerBullets : false,
+    showHitbox: typeof data.showHitbox === 'boolean' ? data.showHitbox : true,
     touchSensitivity: clampTouchSensitivity(data.touchSensitivity),
     totalScrap: Math.max(0, Math.floor(data.totalScrap)),
     upgrades: normalizeUpgrades(data.upgrades),
@@ -315,6 +328,9 @@ export function importSaveCode(code: string): SaveData | null {
       bgmEnabled: typeof parsed.bgmEnabled === 'boolean' ? parsed.bgmEnabled : true,
       crtScanlines: typeof parsed.crtScanlines === 'boolean' ? parsed.crtScanlines : true,
       shakeEnabled: typeof parsed.shakeEnabled === 'boolean' ? parsed.shakeEnabled : true,
+      dimPlayerBullets:
+        typeof parsed.dimPlayerBullets === 'boolean' ? parsed.dimPlayerBullets : false,
+      showHitbox: typeof parsed.showHitbox === 'boolean' ? parsed.showHitbox : true,
       touchSensitivity: clampTouchSensitivity(parsed.touchSensitivity),
       totalScrap:
         typeof parsed.totalScrap === 'number' && Number.isFinite(parsed.totalScrap)

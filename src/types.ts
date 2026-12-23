@@ -114,6 +114,10 @@ export interface HudSnapshot {
   bgmEnabled: boolean;
   crtScanlines: boolean;
   shakeEnabled: boolean;
+  dimPlayerBullets: boolean;
+  showHitbox: boolean;
+  dashCooldown: number;
+  dashMaxCooldown: number;
   touchSensitivity: number;
   boss: {
     active: boolean;

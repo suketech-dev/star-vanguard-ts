@@ -1,7 +1,7 @@
 {
-  "version": "4.2.2",
+  "version": "4.3.0",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "เพิ่มคำอธิบายภาษาไทยครบทุกหน้าจอ (Hangar, Ships, Gear, Modules, Medals, Heat, Force Update)",
+  "notes": "Wave A: Phase Dash (พุ่งหลบอมตะ + Phase Graze OD), โหมด Dim Shots & Hitbox Ring, กระสุนศัตรูอยู่เลเยอร์บนสุด, ดนตรีบอสเฟสสุดท้าย 192 BPM",
   "downloadUrl": ""
 }

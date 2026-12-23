@@ -3,6 +3,17 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.3.0] - 2026-12-23
+### Added
+- **Wave A — Phase Dash Active Skill (`src/entities/Player.ts`, `src/engine/GameEngine.ts`, `index.html`, `src/main.ts`, `src/style.css`)**:
+  - Added **Phase Dash** (`#btn-dash` next to EMP, or `Shift` / `X`) granting `0.28s` phase-dash aura + `0.34s` invulnerability frames on a `4.5s` cooldown (`3.6s` on Phantom, `-20%` during Overdrive).
+  - Dashing near enemy bullets (`<= 34px`) triggers a **PHASE +OD!** burst (`+12` Overdrive) with cyan ring VFX and `AudioSynth.dash()` SFX.
+- **Bullet Readability & Precision Hitbox (`src/engine/GameRenderer.ts`, `src/storage/SaveManager.ts`)**:
+  - Moved `enemyBullets` above `particles` so incoming lethal bullets are always rendered on the topmost combat layer.
+  - Added persistent `DIM SHOTS` (`dimPlayerBullets`, dims player bullets to 45% alpha) and `HITBOX` (`showHitbox`, pulsing core hitbox ring) toggles in Pause Settings and Save Backup codes.
+- **Adaptive Boss Climax Audio (`src/systems/AudioSynth.ts`)**: Added `boss3` (`192 BPM`) climax BGM when boss HP drops to `<= 25%` plus `dash()` chiptune SFX.
+- **Tests (`tests/waveA.test.ts`)**: Added 3 unit tests (73 tests across 9 suites).
+
 ## [4.2.2] - 2026-12-23
 ### Added
 - **Thai Bilingual Descriptions (คำอธิบายภาษาไทย)**:

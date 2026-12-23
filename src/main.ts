@@ -87,12 +87,16 @@ function bootstrap(): void {
   const expFillEl = document.getElementById('exp-fill') as HTMLElement;
   const bombCountEl = document.getElementById('bomb-count') as HTMLElement;
   const bombBtn = document.getElementById('btn-bomb') as HTMLButtonElement;
+  const dashBtn = document.getElementById('btn-dash') as HTMLButtonElement;
+  const dashCdEl = document.getElementById('dash-cd') as HTMLElement;
   const appEl = document.getElementById('app') as HTMLElement;
   const pauseBtn = document.getElementById('btn-pause') as HTMLButtonElement;
   const muteBtn = document.getElementById('btn-mute') as HTMLButtonElement;
   const bgmBtn = document.getElementById('btn-bgm') as HTMLButtonElement;
   const crtBtn = document.getElementById('btn-crt') as HTMLButtonElement;
   const shakeBtn = document.getElementById('btn-shake') as HTMLButtonElement;
+  const dimShotsBtn = document.getElementById('btn-dim-shots') as HTMLButtonElement;
+  const hitboxBtn = document.getElementById('btn-hitbox') as HTMLButtonElement;
   const exportSaveBtn = document.getElementById('btn-export-save') as HTMLButtonElement;
   const importSaveBtn = document.getElementById('btn-import-save') as HTMLButtonElement;
   const sensBtn = document.getElementById('btn-sens') as HTMLButtonElement;
@@ -252,6 +256,10 @@ function bootstrap(): void {
 
     bombCountEl.textContent = String(s.bombs);
     bombBtn.disabled = s.mode !== 'PLAYING' || s.bombs <= 0;
+    const dashReady = s.dashCooldown <= 0.05;
+    dashBtn.disabled = s.mode !== 'PLAYING' || !dashReady;
+    dashBtn.classList.toggle('is-ready', s.mode === 'PLAYING' && dashReady);
+    dashCdEl.textContent = dashReady ? 'RDY' : `${s.dashCooldown.toFixed(1)}s`;
     pauseBtn.disabled = s.mode !== 'PLAYING' && s.mode !== 'PAUSED';
 
     muteBtn.setAttribute('aria-pressed', String(s.muted));
@@ -261,6 +269,8 @@ function bootstrap(): void {
     bgmBtn.textContent = s.bgmEnabled ? 'BGM: ON' : 'BGM: OFF';
     crtBtn.textContent = s.crtScanlines ? 'CRT: ON' : 'CRT: OFF';
     shakeBtn.textContent = s.shakeEnabled ? 'SHAKE: ON' : 'SHAKE: OFF';
+    dimShotsBtn.textContent = s.dimPlayerBullets ? 'DIM SHOTS: ON' : 'DIM SHOTS: OFF';
+    hitboxBtn.textContent = s.showHitbox ? 'HITBOX: ON' : 'HITBOX: OFF';
     const sensLabel =
       s.touchSensitivity <= 1.0 ? 'LOW' : s.touchSensitivity >= 1.35 ? 'HIGH' : 'MED';
     sensBtn.textContent = `TOUCH: ${sensLabel}`;
@@ -409,6 +419,8 @@ function bootstrap(): void {
   bgmBtn.addEventListener('click', () => engine.toggleBgm());
   crtBtn.addEventListener('click', () => engine.toggleCrtScanlines());
   shakeBtn.addEventListener('click', () => engine.toggleShake());
+  dimShotsBtn.addEventListener('click', () => engine.toggleDimPlayerBullets());
+  hitboxBtn.addEventListener('click', () => engine.toggleShowHitbox());
   exportSaveBtn.addEventListener('click', () => {
     const code = engine.getSaveBackupCode();
     if (navigator.clipboard?.writeText) {
@@ -437,6 +449,14 @@ function bootstrap(): void {
     }, 1500);
   });
   sensBtn.addEventListener('click', () => engine.cycleTouchSensitivity());
+  dashBtn.addEventListener('click', () => engine.triggerDash());
+  window.addEventListener('keydown', (e) => {
+    if (updateGateLocked) return;
+    if (e.key === 'Shift' || e.key === 'x' || e.key === 'X') {
+      e.preventDefault();
+      engine.triggerDash();
+    }
+  });
   bombBtn.addEventListener('click', () => engine.triggerBomb());
 
   document.addEventListener('visibilitychange', () => {
