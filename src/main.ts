@@ -299,9 +299,9 @@ function bootstrap(): void {
     heatTitleEl.style.color = heatCfg.color;
     heatSubEl.textContent =
       s.maxUnlockedHeat <= 0
-        ? 'CLEAR W5 TO UNLOCK HEAT 1'
+        ? 'ผ่านเวฟ 5 เพื่อปลดล็อก HEAT 1'
         : s.selectedHeat === 0
-          ? `UNLOCKED UP TO HEAT ${s.maxUnlockedHeat}`
+          ? `ปลดล็อกสูงสุดถึง HEAT ${s.maxUnlockedHeat}`
           : heatCfg.desc;
     heatDownBtn.disabled = s.selectedHeat <= 0;
     heatUpBtn.disabled = s.selectedHeat >= s.maxUnlockedHeat;
@@ -609,11 +609,11 @@ function showForceUpdateGate(
   }
   if (descEl) {
     if (inRun) {
-      descEl.innerHTML = 'YOUR CURRENT RUN IS SAVED.<br />TAP BELOW TO UPDATE<br />AND RESUME RIGHT AWAY.';
+      descEl.innerHTML = 'บันทึกความคืบหน้ารอบปัจจุบันไว้แล้ว<br />แตะอัปเดตเพื่อกลับมาเล่นต่อได้ทันที';
     } else if (info.mandatory) {
-      descEl.innerHTML = 'A MANDATORY UPDATE IS REQUIRED<br />TO KEEP PLAYING.<br />TAP BELOW TO INSTALL.';
+      descEl.innerHTML = 'พบแพตช์เวอร์ชันใหม่<br />จำเป็นต้องอัปเดตก่อนเล่นต่อ<br />แตะปุ่มด้านล่างเพื่อติดตั้ง';
     } else {
-      descEl.innerHTML = 'A NEW PATCH IS READY.<br />UPDATE NOW FOR THE LATEST<br />FEATURES AND FIXES.';
+      descEl.innerHTML = 'มีอัปเดตใหม่พร้อมใช้งาน<br />อัปเดตตอนนี้เพื่อรับฟีเจอร์และแก้บั๊กล่าสุด';
     }
   }
 

@@ -31,7 +31,7 @@ export const UPGRADE_CONFIGS: readonly UpgradeConfig[] = [
   {
     key: 'hull',
     label: 'HULL ARMOR',
-    desc: '+1 MAX HP / LV',
+    desc: '+1 MAX HP / LV · เพิ่มเลือดสูงสุด +1 ต่อเลเวล',
     maxLevel: 5,
     costs: [12, 26, 48, 120, 260],
     color: '#ec4899',
@@ -39,7 +39,7 @@ export const UPGRADE_CONFIGS: readonly UpgradeConfig[] = [
   {
     key: 'weapon',
     label: 'START GUN',
-    desc: '+TIER (LV4-5 +DMG)',
+    desc: '+TIER (LV4-5 +DMG) · อัปเกรดขั้นอาวุธ (LV4-5 แรงขึ้น)',
     maxLevel: 5,
     costs: [18, 40, 72, 140, 280],
     color: '#67e8f9',
@@ -47,7 +47,7 @@ export const UPGRADE_CONFIGS: readonly UpgradeConfig[] = [
   {
     key: 'magnet',
     label: 'MAGNET CORE',
-    desc: '+24px PULL / LV',
+    desc: '+24px PULL / LV · ดูด Scrap ไกลขึ้น +24px ต่อเลเวล',
     maxLevel: 5,
     costs: [10, 22, 38, 100, 220],
     color: '#fde047',
@@ -55,7 +55,7 @@ export const UPGRADE_CONFIGS: readonly UpgradeConfig[] = [
   {
     key: 'emp',
     label: 'EMP BAY',
-    desc: '+1 START EMP (MAX 5)',
+    desc: '+1 START EMP (MAX 5) · เพิ่ม EMP เริ่มต้น +1 (สูงสุด 5)',
     maxLevel: 5,
     costs: [15, 32, 55, 130, 270],
     color: '#4ade80',
@@ -63,7 +63,7 @@ export const UPGRADE_CONFIGS: readonly UpgradeConfig[] = [
   {
     key: 'greed',
     label: 'SCRAP MULT',
-    desc: '+15% SCRAP / LV',
+    desc: '+15% SCRAP / LV · รับ Scrap เพิ่มขึ้น +15% ต่อเลเวล',
     maxLevel: 5,
     costs: [20, 45, 90, 170, 320],
     color: '#c084fc',

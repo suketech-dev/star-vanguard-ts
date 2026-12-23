@@ -3,6 +3,13 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.2.2] - 2026-12-23
+### Added
+- **Thai Bilingual Descriptions (คำอธิบายภาษาไทย)**:
+  - Added concise Thai explanations alongside English stat tags across `src/data/upgrades.ts` (5 upgrades), `src/data/ships.ts` (4 ships), `src/data/gear.ts` (6 gears), `src/data/modules.ts` (8 modules), `src/data/medals.ts` (14 medals), and `src/data/ascension.ts` (Heat 0–5).
+  - Localized Main Menu hints, Hero CTA subtitle, Heat unlock guidance, Boss Draft prompt, and Force Update modal instructions (`index.html`, `src/main.ts`).
+  - Added `'Noto Sans Thai', 'Sarabun', system-ui, sans-serif` fallback and `line-height: 1.65` in `src/style.css` so Thai vowels and tone marks render cleanly without clipping while keeping 16-bit pixel typography for English and numbers.
+
 ## [4.2.1] - 2026-12-23
 ### Changed
 - **Mobile Proportions & Safe-Area Polish (`src/style.css`)**:

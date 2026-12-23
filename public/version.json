@@ -1,7 +1,7 @@
 {
-  "version": "4.2.1",
+  "version": "4.2.2",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Mobile Layout & Proportions Polish: safe-area overlays, pinned Hangar scroll, 16-bit Heat Bar (44px) & balanced HUD.",
+  "notes": "เพิ่มคำอธิบายภาษาไทยครบทุกหน้าจอ (Hangar, Ships, Gear, Modules, Medals, Heat, Force Update)",
   "downloadUrl": ""
 }

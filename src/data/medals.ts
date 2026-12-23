@@ -29,7 +29,7 @@ export const MEDAL_CONFIGS: readonly MedalConfig[] = [
   {
     id: 'first_blood',
     name: 'FIRST BLOOD',
-    desc: 'REACH WAVE 2',
+    desc: 'REACH WAVE 2 · ผ่านถึงเวฟ 2',
     reward: 50,
     color: '#4ade80',
     isUnlocked: (s) => s.bestWave >= 2,
@@ -37,7 +37,7 @@ export const MEDAL_CONFIGS: readonly MedalConfig[] = [
   {
     id: 'wave_10',
     name: 'SECTOR ACE',
-    desc: 'REACH WAVE 10',
+    desc: 'REACH WAVE 10 · ผ่านถึงเวฟ 10',
     reward: 120,
     color: '#38bdf8',
     isUnlocked: (s) => s.bestWave >= 10,
@@ -45,7 +45,7 @@ export const MEDAL_CONFIGS: readonly MedalConfig[] = [
   {
     id: 'wave_20',
     name: 'STAR LEGEND',
-    desc: 'REACH WAVE 20',
+    desc: 'REACH WAVE 20 · ผ่านถึงเวฟ 20',
     reward: 300,
     color: '#fde047',
     isUnlocked: (s) => s.bestWave >= 20,
@@ -53,7 +53,7 @@ export const MEDAL_CONFIGS: readonly MedalConfig[] = [
   {
     id: 'score_500k',
     name: 'HIGH ROLLER',
-    desc: 'SCORE 500,000+',
+    desc: 'SCORE 500,000+ · ทำคะแนน 500,000+',
     reward: 250,
     color: '#f472b6',
     isUnlocked: (s) => s.highScore >= 500000,
@@ -61,7 +61,7 @@ export const MEDAL_CONFIGS: readonly MedalConfig[] = [
   {
     id: 'br_1',
     name: 'BOSS HUNTER',
-    desc: 'CLEAR BOSS RUSH 1',
+    desc: 'BOSS RUSH 1 · ผ่าน Boss Rush ด่าน 1',
     reward: 100,
     color: '#fb923c',
     isUnlocked: (s) => s.bestBossRush >= 1,
@@ -69,7 +69,7 @@ export const MEDAL_CONFIGS: readonly MedalConfig[] = [
   {
     id: 'br_4',
     name: 'GAUNTLET KING',
-    desc: 'CLEAR BOSS RUSH 4',
+    desc: 'BOSS RUSH 4 · ผ่าน Boss Rush ด่าน 4',
     reward: 280,
     color: '#f43f5e',
     isUnlocked: (s) => s.bestBossRush >= 4,
@@ -77,7 +77,7 @@ export const MEDAL_CONFIGS: readonly MedalConfig[] = [
   {
     id: 'ship_2',
     name: 'WING LEADER',
-    desc: 'UNLOCK 2+ SHIPS',
+    desc: 'UNLOCK 2+ SHIPS · ปลดล็อกยาน 2 ลำขึ้นไป',
     reward: 100,
     color: '#67e8f9',
     isUnlocked: (s) => s.unlockedShips.length >= 2,
@@ -85,7 +85,7 @@ export const MEDAL_CONFIGS: readonly MedalConfig[] = [
   {
     id: 'nova_pilot',
     name: 'NOVA PILOT',
-    desc: 'UNLOCK NOVA SHIP',
+    desc: 'UNLOCK NOVA · ปลดล็อกยาน NOVA',
     reward: 350,
     color: '#c084fc',
     isUnlocked: (s) => s.unlockedShips.includes('nova'),
@@ -93,7 +93,7 @@ export const MEDAL_CONFIGS: readonly MedalConfig[] = [
   {
     id: 'mastery_1',
     name: 'ACE TRAINING',
-    desc: 'ANY MASTERY LV.1',
+    desc: 'MASTERY LV.1 · อัปเกรดความชำนาญยานถึง LV.1',
     reward: 80,
     color: '#4ade80',
     isUnlocked: (s) => Object.values(s.shipMastery).some((v) => v >= 1),
@@ -101,7 +101,7 @@ export const MEDAL_CONFIGS: readonly MedalConfig[] = [
   {
     id: 'mastery_5',
     name: 'GOLD SKIN',
-    desc: 'ANY MASTERY LV.5',
+    desc: 'MASTERY LV.5 · อัปเกรดความชำนาญยานถึง LV.5',
     reward: 400,
     color: '#fde047',
     isUnlocked: (s) => Object.values(s.shipMastery).some((v) => v >= 5),
@@ -109,7 +109,7 @@ export const MEDAL_CONFIGS: readonly MedalConfig[] = [
   {
     id: 'gear_collector',
     name: 'TECH SPEC',
-    desc: 'UNLOCK 3+ GEARS',
+    desc: 'UNLOCK 3+ GEARS · ปลดล็อกอุปกรณ์ 3 ชิ้นขึ้นไป',
     reward: 150,
     color: '#38bdf8',
     isUnlocked: (s) => Object.values(s.gear.ranks).filter((r) => r > 0).length >= 3,
@@ -117,7 +117,7 @@ export const MEDAL_CONFIGS: readonly MedalConfig[] = [
   {
     id: 'upgrade_max',
     name: 'OVERCLOCKED',
-    desc: 'MAX ANY UPG LV.5',
+    desc: 'MAX UPG LV.5 · อัปเกรดใดก็ได้เต็ม LV.5',
     reward: 200,
     color: '#f59e0b',
     isUnlocked: (s) => Object.values(s.upgrades).some((v) => v >= 5),
@@ -125,7 +125,7 @@ export const MEDAL_CONFIGS: readonly MedalConfig[] = [
   {
     id: 'heat_1',
     name: 'HEAT BREAKER',
-    desc: 'CLEAR BOSS ON HEAT 1',
+    desc: 'HEAT 1 BOSS · ปราบบอสระดับ Heat 1',
     reward: 180,
     color: '#fb923c',
     isUnlocked: (s) => (s.bestHeatCleared ?? 0) >= 1,
@@ -133,7 +133,7 @@ export const MEDAL_CONFIGS: readonly MedalConfig[] = [
   {
     id: 'heat_5',
     name: 'APEX ASCENDANT',
-    desc: 'CLEAR BOSS ON HEAT 5',
+    desc: 'HEAT 5 BOSS · ปราบบอสระดับ Heat 5',
     reward: 600,
     color: '#f43f5e',
     isUnlocked: (s) => (s.bestHeatCleared ?? 0) >= 5,

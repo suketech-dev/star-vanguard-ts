@@ -90,7 +90,7 @@ html, body {
   height: 100dvh;
   background: var(--void);
   color: var(--text);
-  font-family: 'PressStart2P', monospace;
+  font-family: 'PressStart2P', 'Noto Sans Thai', 'Sarabun', system-ui, sans-serif;
   font-smooth: never;
   -webkit-font-smoothing: none;
   overflow: hidden;
@@ -2221,4 +2221,20 @@ button[disabled],
     min-width: 40px;
     min-height: 40px;
   }
+}
+
+/* === v4.2.2: Thai Bilingual Description Readability === */
+.upg-desc,
+.draft-desc,
+.update-desc,
+.update-notes,
+.hint-strip,
+.hero-cta-sub {
+  line-height: 1.65;
+  letter-spacing: 0.2px;
+}
+
+.heat-sub {
+  line-height: 1.5;
+  letter-spacing: 0.2px;
 }
