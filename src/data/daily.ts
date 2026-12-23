@@ -55,3 +55,26 @@ export function getDailyChallengeInfo(dateKey: string = getTodayDateKey()): Dail
     scrapBonusMult: 1.25,
   };
 }
+
+/**
+ * Updates dailyDateKey & dailyBestScore on a save record.
+ * Returns true if the save state changed.
+ */
+export function recordDailyBestScore(
+  save: { dailyDateKey: string; dailyBestScore: number },
+  score: number,
+  dateKey: string
+): boolean {
+  const cleanScore = Math.max(0, Math.floor(score));
+  let changed = false;
+  if (save.dailyDateKey !== dateKey) {
+    save.dailyDateKey = dateKey;
+    save.dailyBestScore = 0;
+    changed = true;
+  }
+  if (cleanScore > save.dailyBestScore) {
+    save.dailyBestScore = cleanScore;
+    changed = true;
+  }
+  return changed;
+}

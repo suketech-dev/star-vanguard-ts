@@ -4,6 +4,7 @@ import {
   getDailyChallengeInfo,
   getTodayDateKey,
   hashSeed,
+  recordDailyBestScore,
 } from '../src/data/daily';
 import { createDefaultModules, rollDraftChoices } from '../src/data/modules';
 import { exportSaveCode, importSaveCode, SaveManager } from '../src/storage/SaveManager';
@@ -33,5 +34,25 @@ describe('v3.1.0: Daily Challenge (Seeded Run)', () => {
     const restored = importSaveCode(code);
     expect(restored?.dailyDateKey).toBe('2026-12-23');
     expect(restored?.dailyBestScore).toBe(154320);
+  });
+
+  it('records and rolls over dailyBestScore accurately per date key', () => {
+    const save = new SaveManager('nonexistent_daily_score').load();
+    expect(recordDailyBestScore(save, 12500, '2026-12-23')).toBe(true);
+    expect(save.dailyDateKey).toBe('2026-12-23');
+    expect(save.dailyBestScore).toBe(12500);
+
+    // Lower score on same day does not overwrite
+    expect(recordDailyBestScore(save, 9000, '2026-12-23')).toBe(false);
+    expect(save.dailyBestScore).toBe(12500);
+
+    // Higher score on same day updates
+    expect(recordDailyBestScore(save, 48000, '2026-12-23')).toBe(true);
+    expect(save.dailyBestScore).toBe(48000);
+
+    // New day resets dailyBestScore before recording
+    expect(recordDailyBestScore(save, 3000, '2026-12-24')).toBe(true);
+    expect(save.dailyDateKey).toBe('2026-12-24');
+    expect(save.dailyBestScore).toBe(3000);
   });
 });

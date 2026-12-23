@@ -5,6 +5,7 @@ import {
   saveRunCheckpoint,
   type RunCheckpoint,
 } from '../src/storage/RunCheckpoint';
+import { WaveDirector } from '../src/systems/WaveDirector';
 
 function createMemoryStorage(): Storage {
   const map = new Map<string, string>();
@@ -96,5 +97,16 @@ describe('v3.9.0: OTA Mid-Run Checkpoint Resume', () => {
 
     const threeHoursLater = now + 3 * 60 * 60 * 1000;
     expect(consumeRunCheckpoint('test_ota_expired', threeHoursLater)).toBeNull();
+  });
+
+  it('restores WaveDirector wave index with zero pending spawns for DRAFT resume', () => {
+    const director = new WaveDirector();
+    director.loadWave(5);
+    expect(director.pendingCount).toBeGreaterThan(0);
+
+    director.setCompletedWave(5, false);
+    expect(director.currentWave).toBe(5);
+    expect(director.pendingCount).toBe(0);
+    expect(director.update(10)).toEqual([]);
   });
 });

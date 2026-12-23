@@ -242,20 +242,28 @@ function bootstrap(): void {
       s.touchSensitivity <= 1.0 ? 'LOW' : s.touchSensitivity >= 1.35 ? 'HIGH' : 'MED';
     sensBtn.textContent = `TOUCH: ${sensLabel}`;
 
-    menuOverlay.classList.toggle('show', s.mode === 'MENU' && !hangarOpen);
-    pauseOverlay.classList.toggle('show', s.mode === 'PAUSED');
-    draftOverlay.classList.toggle('show', s.mode === 'DRAFT');
-    if (s.mode === 'DRAFT') {
-      renderDraft(s);
+    if (updateGateLocked) {
+      menuOverlay.classList.remove('show');
+      pauseOverlay.classList.remove('show');
+      draftOverlay.classList.remove('show');
+      gameoverOverlay.classList.remove('show');
+      hangarOverlay.classList.remove('show');
     } else {
-      resetDraftCache();
-    }
-    gameoverOverlay.classList.toggle('show', s.mode === 'GAMEOVER' && !hangarOpen);
-    hangarOverlay.classList.toggle('show', hangarOpen);
-    if (hangarOpen) {
-      renderHangar(s);
-    } else {
-      resetHangarCache();
+      menuOverlay.classList.toggle('show', s.mode === 'MENU' && !hangarOpen);
+      pauseOverlay.classList.toggle('show', s.mode === 'PAUSED');
+      draftOverlay.classList.toggle('show', s.mode === 'DRAFT');
+      if (s.mode === 'DRAFT') {
+        renderDraft(s);
+      } else {
+        resetDraftCache();
+      }
+      gameoverOverlay.classList.toggle('show', s.mode === 'GAMEOVER' && !hangarOpen);
+      hangarOverlay.classList.toggle('show', hangarOpen);
+      if (hangarOpen) {
+        renderHangar(s);
+      } else {
+        resetHangarCache();
+      }
     }
 
     menuHigh.textContent = String(s.highScore);
@@ -397,6 +405,7 @@ function bootstrap(): void {
   
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      if (updateGateLocked) return;
       if (hangarOverlay.classList.contains('show')) {
         closeHangar();
       } else if (lastHud && (lastHud.mode === 'PLAYING' || lastHud.mode === 'PAUSED')) {

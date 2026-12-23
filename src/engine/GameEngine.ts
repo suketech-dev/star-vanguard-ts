@@ -46,7 +46,7 @@ import {
 import { clampTouchSensitivity, exportSaveCode, importSaveCode, SaveManager, type SaveData } from '../storage/SaveManager';
 import { consumeRunCheckpoint, saveRunCheckpoint, type RunCheckpoint } from '../storage/RunCheckpoint';
 import { AudioSynth } from '../systems/AudioSynth';
-import { createSeededRng, getDailyChallengeInfo, getTodayDateKey } from '../data/daily';
+import { createSeededRng, getDailyChallengeInfo, getTodayDateKey, recordDailyBestScore } from '../data/daily';
 import { claimMedalReward, type MedalId } from '../data/medals';
 import { BackgroundFX } from '../systems/BackgroundFX';
 import { renderGameScene } from './GameRenderer';
@@ -133,6 +133,7 @@ export class GameEngine {
   private comboTimer = 0;
   private overdrive = 0;
   private overdriveTimer = 0;
+  private activatingOverdrive = false;
   private overdriveDuration = OVERDRIVE_DURATION;
   private feverTimer = 0;
   private emergencyEmpLeft = 0;
@@ -475,10 +476,18 @@ export class GameEngine {
     this.scraps.clear();
     this.texts.clear();
 
-    this.loadWave(cp.waveNum);
-    this.mode = cp.mode === 'DRAFT' && this.draftChoices.length > 0 ? 'DRAFT' : 'PAUSED';
-    this.syncBgm();
-    this.callbacks.onBanner('PATCH UPDATED', 'TAP RESUME TO CONTINUE');
+    const resumeDraft = cp.mode === 'DRAFT' && this.draftChoices.length > 0;
+    if (resumeDraft) {
+      this.waveDirector.setCompletedWave(cp.waveNum, this.runMode === 'boss_rush');
+      this.mode = 'DRAFT';
+      this.syncBgm();
+      this.callbacks.onBanner('PATCH UPDATED', 'SELECT MODULE TO CONTINUE');
+    } else {
+      this.loadWave(cp.waveNum);
+      this.mode = 'PAUSED';
+      this.syncBgm();
+      this.callbacks.onBanner('PATCH UPDATED', 'TAP RESUME TO CONTINUE');
+    }
     this.emitHud();
     return true;
   }
@@ -600,6 +609,7 @@ export class GameEngine {
     this.callbacks.onPilotMood('power');
     this.pilotMoodTimer = 0.85;
     this.loadWave(this.waveDirector.currentWave + 1);
+    this.syncBgm();
     this.emitHud();
   }
 
@@ -611,8 +621,24 @@ export class GameEngine {
     }
   }
 
+  /**
+   * Safely damages enemies even if destroyEnemy() re-entrantly mutates this.enemies (e.g. NOVA Overdrive).
+   */
+  private damageEnemiesSafely(dmg: number, predicate?: (e: Enemy) => boolean): void {
+    const targets = predicate ? this.enemies.filter(predicate) : [...this.enemies];
+    for (const target of targets) {
+      const idx = this.enemies.indexOf(target);
+      if (idx < 0) continue;
+      target.hp -= dmg;
+      target.hitFlash = 0.14;
+      if (target.hp <= 0) {
+        this.destroyEnemy(idx);
+      }
+    }
+  }
+
   private addOverdrive(amount: number): void {
-    if (this.overdriveTimer > 0) return;
+    if (this.overdriveTimer > 0 || this.activatingOverdrive) return;
     const mastery = getShipMasteryBonus(this.player.shipId, this.player.masteryLevel);
     const odRate = getShipConfig(this.player.shipId).overdriveRate + mastery.overdriveRateBonus;
     this.overdrive = Math.min(100, this.overdrive + amount * odRate);
@@ -622,52 +648,54 @@ export class GameEngine {
   }
 
   private activateOverdrive(): void {
-    const gearFx = getGearEffectBonus(this.save.gear);
-    this.overdriveDuration = OVERDRIVE_DURATION * gearFx.odDurationMult;
-    this.overdrive = 100;
-    this.overdriveTimer = this.overdriveDuration;
-    this.overdriveTriggers += 1;
-    this.audio.overdrive();
-    this.vibrate([25, 20, 45]);
-    this.shake(4, 0.22);
-    this.callbacks.onPilotMood('power');
-    this.pilotMoodTimer = 1.2;
+    if (this.activatingOverdrive) return;
+    this.activatingOverdrive = true;
+    try {
+      const gearFx = getGearEffectBonus(this.save.gear);
+      this.overdriveDuration = OVERDRIVE_DURATION * gearFx.odDurationMult;
+      this.overdrive = 100;
+      this.overdriveTimer = this.overdriveDuration;
+      this.overdriveTriggers += 1;
+      this.audio.overdrive();
+      this.vibrate([25, 20, 45]);
+      this.shake(4, 0.22);
+      this.callbacks.onPilotMood('power');
+      this.pilotMoodTimer = 1.2;
 
-    const isNova = this.player.shipId === 'nova';
-    const clearRadius = isNova ? 110 + this.player.masteryLevel * 14 : 76;
-    const ringColor = isNova ? '#c084fc' : '#fde047';
+      const isNova = this.player.shipId === 'nova';
+      const clearRadius = isNova ? 110 + this.player.masteryLevel * 14 : 76;
+      const ringColor = isNova ? '#c084fc' : '#fde047';
 
-    // Local defensive shockwave cancels nearby enemy bullets into golden/crystal rings
-    this.spawnRingParticle(this.player.x, this.player.y, ringColor, isNova ? 64 : 42);
-    for (const b of this.enemyBullets.items) {
-      if (!b.active) continue;
-      const dist = Math.hypot(b.x - this.player.x, b.y - this.player.y);
-      if (dist <= clearRadius) {
-        this.spawnRingParticle(b.x, b.y, ringColor, 6);
-        b.active = false;
-      }
-    }
-
-    // NOVA signature: crystal nova wave damages nearby enemies on Overdrive
-    if (isNova) {
-      const novaDmg = 6 + this.player.masteryLevel * 2;
-      for (let i = this.enemies.length - 1; i >= 0; i--) {
-        const e = this.enemies[i];
-        if (Math.hypot(e.x - this.player.x, e.y - this.player.y) <= clearRadius) {
-          e.hp -= novaDmg;
-          e.hitFlash = 0.14;
-          if (e.hp <= 0) this.destroyEnemy(i);
+      // Local defensive shockwave cancels nearby enemy bullets into golden/crystal rings
+      this.spawnRingParticle(this.player.x, this.player.y, ringColor, isNova ? 64 : 42);
+      for (const b of this.enemyBullets.items) {
+        if (!b.active) continue;
+        const dist = Math.hypot(b.x - this.player.x, b.y - this.player.y);
+        if (dist <= clearRadius) {
+          this.spawnRingParticle(b.x, b.y, ringColor, 6);
+          b.active = false;
         }
       }
-    }
 
-    this.spawnFloatingText(
-      this.player.x,
-      this.player.y - 22,
-      isNova ? 'NOVA OVERDRIVE!' : 'OVERDRIVE x2!',
-      isNova ? '#e879f9' : '#fde047'
-    );
-    this.emitHud();
+      // NOVA signature: crystal nova wave damages nearby enemies on Overdrive
+      if (isNova) {
+        const novaDmg = 6 + this.player.masteryLevel * 2;
+        this.damageEnemiesSafely(
+          novaDmg,
+          (e) => Math.hypot(e.x - this.player.x, e.y - this.player.y) <= clearRadius
+        );
+      }
+
+      this.spawnFloatingText(
+        this.player.x,
+        this.player.y - 22,
+        isNova ? 'NOVA OVERDRIVE!' : 'OVERDRIVE x2!',
+        isNova ? '#e879f9' : '#fde047'
+      );
+      this.emitHud();
+    } finally {
+      this.activatingOverdrive = false;
+    }
   }
 
   triggerBomb(): void {
@@ -698,15 +726,8 @@ export class GameEngine {
       b.active = false;
     }
 
-    // Scaled damage to all enemies
-    for (let i = this.enemies.length - 1; i >= 0; i--) {
-      const e = this.enemies[i];
-      e.hp -= enemyDmg;
-      e.hitFlash = 0.14;
-      if (e.hp <= 0) {
-        this.destroyEnemy(i);
-      }
-    }
+    // Scaled damage to all enemies (re-entrant safe if NOVA triggers Overdrive)
+    this.damageEnemiesSafely(enemyDmg);
 
     // Storm EMP EX bonus lightning arcs
     if (stormEmpEx) {
@@ -801,6 +822,9 @@ export class GameEngine {
     if (this.score > this.save.highScore) {
       this.save.highScore = this.score;
       if (this.score > this.runStartHighScore) this.isNewBest = true;
+      this.saveDirty = true;
+    }
+    if (this.runMode === 'daily' && recordDailyBestScore(this.save, this.score, this.dailyDateKey)) {
       this.saveDirty = true;
     }
   }
@@ -1028,17 +1052,13 @@ export class GameEngine {
         this.spawnRingParticle(bx, by, '#c084fc', 6);
       });
       const autoDmg = calcEmpEnemyDamage(this.waveDirector.currentScript.hpScale, this.modules.emp_charge, false);
-      for (let i = this.enemies.length - 1; i >= 0; i--) {
-        const e = this.enemies[i];
-        e.hp -= autoDmg;
-        e.hitFlash = 0.14;
-        if (e.hp <= 0) this.destroyEnemy(i);
-      }
+      this.damageEnemiesSafely(autoDmg);
       this.spawnFloatingText(this.player.x, this.player.y - 20, 'AUTO EMP!', '#c084fc');
     }
 
     if (this.player.hp <= 0) {
       this.mode = 'GAMEOVER';
+      this.syncBgm();
       const stats = this.getRunStats();
       const rank = evaluateRunRank(stats);
       const evals = evaluateRunMissions(this.runMissions, stats);
@@ -1458,6 +1478,7 @@ export class GameEngine {
             this.draftChoices = rolled.map((m) => m.id);
             this.mode = 'DRAFT';
             this.input.clearDrag();
+            this.syncBgm();
             this.flushSave();
             this.emitHud();
             return;

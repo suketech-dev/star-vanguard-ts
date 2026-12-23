@@ -3,6 +3,15 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [3.9.2] - 2026-12-23
+### Fixed (Batch 1 Stability & Gameplay Bug Fixes)
+- Fixed potential re-entrant array-mutation `TypeError` in `src/engine/GameEngine.ts` when `NOVA` Overdrive triggers mid-loop during `triggerBomb()`, `AUTO EMP`, or `activateOverdrive()` via `damageEnemiesSafely()` and `activatingOverdrive` guard.
+- Fixed Daily Challenge `dailyBestScore` never being saved during runs by adding `recordDailyBestScore()` in `src/data/daily.ts` and calling it from `GameEngine.addScore()`.
+- Fixed BGM continuing to play on `GAMEOVER` and `DRAFT` screens by invoking `syncBgm()` on state transitions in `src/engine/GameEngine.ts`.
+- Fixed OTA checkpoint resume in `DRAFT` mode re-loading the completed wave (re-triggering boss alerts and free `AUTO-SHIELD`) by adding `WaveDirector.setCompletedWave()` in `src/systems/WaveDirector.ts`.
+- Fixed underlying modals (`MENU` / `PAUSED` / `DRAFT` / `HANGAR`) re-appearing behind `#overlay-update` on HUD ticks or `Escape` key by enforcing `updateGateLocked` in `src/main.ts`.
+- Added 2 regression unit tests in `tests/daily.test.ts` and `tests/checkpoint.test.ts` (total 61 unit tests across 6 files).
+
 ## [3.9.1] - 2026-12-23
 ### Fixed (Critical Boot Freeze on INIT SYSTEMS...)
 - Fixed Temporal Dead Zone (`ReferenceError: Cannot access 'activeGameEngine' before initialization`) in `src/main.ts` caused by calling `bootstrap()` before declaring `let activeGameEngine`.
