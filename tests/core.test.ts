@@ -39,6 +39,9 @@ import { Player } from '../src/entities/Player';
 import { createEnemyBullet, createPlayerBullet } from '../src/entities/Projectile';
 import { SaveManager } from '../src/storage/SaveManager';
 import { AudioSynth } from '../src/systems/AudioSynth';
+import { purchaseGearUpgrade, purchaseOrEquipGear, purchaseShipMastery, purchaseUpgrade, selectOrPurchaseShip } from '../src/systems/ShopService';
+import { emitExplosion, emitFloatingText, emitRingParticle } from '../src/systems/VfxSystem';
+import { createFloatingText, createParticle } from '../src/entities/Projectile';
 import { checkForRemoteUpdate, isNewerVersion } from '../src/systems/UpdateChecker';
 import { CollisionSystem } from '../src/systems/CollisionSystem';
 import { PixelFont } from '../src/systems/PixelFont';
@@ -878,5 +881,46 @@ describe('v2.5.0: Mandatory Patch Update Gate', () => {
       throw new Error('offline');
     }) as typeof fetch;
     expect(await checkForRemoteUpdate('2.5.0', mockOffline)).toBeNull();
+  });
+});
+
+
+describe('v2.6.0: Phase 2 Refactor (ShopService & VfxSystem)', () => {
+  it('handles upgrade, ship unlock, mastery, and gear purchases via pure ShopService', () => {
+    const save = new SaveManager('nonexistent').load();
+    save.totalScrap = 2000;
+
+    expect(purchaseUpgrade(save, 'hull')).toEqual({ ok: true, sfx: 'powerUp' });
+    expect(save.upgrades.hull).toBe(1);
+
+    expect(selectOrPurchaseShip(save, 'phantom')).toEqual({ ok: true, sfx: 'powerUp' });
+    expect(save.unlockedShips).toContain('phantom');
+    expect(save.selectedShip).toBe('phantom');
+    expect(selectOrPurchaseShip(save, 'phantom').ok).toBe(false);
+
+    expect(purchaseShipMastery(save, 'phantom')).toEqual({ ok: true, sfx: 'powerUp' });
+    expect(save.shipMastery.phantom).toBe(1);
+
+    expect(purchaseOrEquipGear(save, 'od_coil')).toEqual({ ok: true, sfx: 'powerUp' });
+    expect(save.gear.equippedCore).toBe('od_coil');
+    expect(purchaseGearUpgrade(save, 'od_coil')).toEqual({ ok: true, sfx: 'powerUp' });
+    expect(save.gear.ranks.od_coil).toBe(2);
+    // Toggle unequip
+    expect(purchaseOrEquipGear(save, 'od_coil')).toEqual({ ok: true, sfx: 'select' });
+    expect(save.gear.equippedCore).toBeNull();
+  });
+
+  it('spawns pooled explosions, rings, and floating texts via VfxSystem', () => {
+    const particles = new ObjectPool(32, createParticle);
+    const texts = new ObjectPool(8, createFloatingText);
+
+    emitExplosion(particles, 100, 120, false);
+    expect(particles.activeCount()).toBe(9); // 1 ring + 8 sparks
+
+    emitRingParticle(particles, 50, 50, '#67e8f9', 20);
+    expect(particles.activeCount()).toBe(10);
+
+    emitFloatingText(texts, 80, 90, '+100', '#fde047');
+    expect(texts.activeCount()).toBe(1);
   });
 });

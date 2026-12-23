@@ -16,20 +16,15 @@ import {
   type RunModulesState,
 } from '../data/modules';
 import {
-  getGearConfig,
   getGearEffectBonus,
-  getGearUpgradeCost,
-  isValidCharmGearId,
-  isValidCoreGearId,
   type GearId,
 } from '../data/gear';
 import { getEnemyExpReward, getExpRequiredForNextLevel } from '../data/evolution';
-import { getMasteryCost, getShipConfig, getShipMasteryBonus, type ShipId } from '../data/ships';
-import { getScrapMultiplier, getUpgradeCost, type UpgradeKey } from '../data/upgrades';
+import { getShipConfig, getShipMasteryBonus, type ShipId } from '../data/ships';
+import { getScrapMultiplier, type UpgradeKey } from '../data/upgrades';
 import { Boss } from '../entities/Boss';
 import {
   createEnemyFromSpawn,
-  renderEnemy,
   updateEnemy,
   type Enemy,
 } from '../entities/Enemy';
@@ -41,8 +36,6 @@ import {
   createParticle,
   createPlayerBullet,
   createScrap,
-  renderEnemyBullet,
-  renderPlayerBullet,
   type EnemyBullet,
   type FloatingText,
   type LightningArc,
@@ -53,8 +46,10 @@ import {
 import { clampTouchSensitivity, SaveManager, type SaveData } from '../storage/SaveManager';
 import { AudioSynth } from '../systems/AudioSynth';
 import { BackgroundFX } from '../systems/BackgroundFX';
+import { renderGameScene } from './GameRenderer';
+import { purchaseGearUpgrade, purchaseOrEquipGear, purchaseShipMastery, purchaseUpgrade, selectOrPurchaseShip, type ShopResult } from '../systems/ShopService';
+import { emitExplosion, emitFloatingText, emitRingParticle } from '../systems/VfxSystem';
 import { CollisionSystem } from '../systems/CollisionSystem';
-import { PixelFont } from '../systems/PixelFont';
 import { WaveDirector } from '../systems/WaveDirector';
 import {
   LOGICAL_H,
@@ -352,102 +347,35 @@ export class GameEngine {
     this.emitHud();
   }
 
-  buyUpgrade(key: UpgradeKey): boolean {
-    const current = this.save.upgrades[key];
-    const cost = getUpgradeCost(key, current);
-    if (cost === null || this.save.totalScrap < cost) return false;
+  private applyShopResult(res: ShopResult): boolean {
+    if (!res.ok) return false;
     this.audio.unlock();
-    this.save.totalScrap -= cost;
-    this.save.upgrades[key] = current + 1;
     this.saveDirty = true;
     this.flushSave();
-    this.audio.powerUp();
+    if (res.sfx === 'powerUp') this.audio.powerUp();
+    else if (res.sfx === 'select') this.audio.draftSelect();
     this.emitHud();
     return true;
+  }
+
+  buyUpgrade(key: UpgradeKey): boolean {
+    return this.applyShopResult(purchaseUpgrade(this.save, key));
   }
 
   selectOrBuyShip(shipId: ShipId): boolean {
-    if (this.save.unlockedShips.includes(shipId)) {
-      if (this.save.selectedShip === shipId) return false;
-      this.audio.unlock();
-      this.save.selectedShip = shipId;
-      this.saveDirty = true;
-      this.flushSave();
-      this.audio.draftSelect();
-      this.emitHud();
-      return true;
-    }
-    const cfg = getShipConfig(shipId);
-    if (this.save.totalScrap < cfg.cost) return false;
-    this.audio.unlock();
-    this.save.totalScrap -= cfg.cost;
-    this.save.unlockedShips = [...this.save.unlockedShips, shipId];
-    this.save.selectedShip = shipId;
-    this.saveDirty = true;
-    this.flushSave();
-    this.audio.powerUp();
-    this.emitHud();
-    return true;
+    return this.applyShopResult(selectOrPurchaseShip(this.save, shipId));
   }
 
   upgradeShipMastery(shipId: ShipId): boolean {
-    if (!this.save.unlockedShips.includes(shipId)) return false;
-    const current = this.save.shipMastery[shipId] ?? 0;
-    const cost = getMasteryCost(current);
-    if (cost === null || this.save.totalScrap < cost) return false;
-    this.audio.unlock();
-    this.save.totalScrap -= cost;
-    this.save.shipMastery[shipId] = current + 1;
-    this.saveDirty = true;
-    this.flushSave();
-    this.audio.powerUp();
-    this.emitHud();
-    return true;
+    return this.applyShopResult(purchaseShipMastery(this.save, shipId));
   }
 
   buyOrEquipGear(id: GearId): boolean {
-    const cfg = getGearConfig(id);
-    const rank = this.save.gear.ranks[id] ?? 0;
-    if (rank <= 0) {
-      const cost = getGearUpgradeCost(0);
-      if (cost === null || this.save.totalScrap < cost) return false;
-      this.audio.unlock();
-      this.save.totalScrap -= cost;
-      this.save.gear.ranks[id] = 1;
-      if (cfg.slot === 'core' && isValidCoreGearId(id)) this.save.gear.equippedCore = id;
-      if (cfg.slot === 'charm' && isValidCharmGearId(id)) this.save.gear.equippedCharm = id;
-      this.saveDirty = true;
-      this.flushSave();
-      this.audio.powerUp();
-      this.emitHud();
-      return true;
-    }
-    this.audio.unlock();
-    if (cfg.slot === 'core' && isValidCoreGearId(id)) {
-      this.save.gear.equippedCore = this.save.gear.equippedCore === id ? null : id;
-    } else if (cfg.slot === 'charm' && isValidCharmGearId(id)) {
-      this.save.gear.equippedCharm = this.save.gear.equippedCharm === id ? null : id;
-    }
-    this.saveDirty = true;
-    this.flushSave();
-    this.audio.draftSelect();
-    this.emitHud();
-    return true;
+    return this.applyShopResult(purchaseOrEquipGear(this.save, id));
   }
 
   upgradeGear(id: GearId): boolean {
-    const rank = this.save.gear.ranks[id] ?? 0;
-    if (rank <= 0) return this.buyOrEquipGear(id);
-    const cost = getGearUpgradeCost(rank);
-    if (cost === null || this.save.totalScrap < cost) return false;
-    this.audio.unlock();
-    this.save.totalScrap -= cost;
-    this.save.gear.ranks[id] = rank + 1;
-    this.saveDirty = true;
-    this.flushSave();
-    this.audio.powerUp();
-    this.emitHud();
-    return true;
+    return this.applyShopResult(purchaseGearUpgrade(this.save, id));
   }
 
   selectDraftModule(id: ModuleId): void {
@@ -625,38 +553,11 @@ export class GameEngine {
   }
 
   private spawnExplosion(x: number, y: number, big = false): void {
-    this.spawnRingParticle(x, y, big ? '#bbf7d0' : '#dcfce7', big ? 22 : 13);
-    const count = big ? 18 : 8;
-    const colors = ['#ffffff', '#fef08a', '#f59e0b', '#fb7185', '#4ade80'];
-    for (let i = 0; i < count; i++) {
-      const p = this.particles.acquire();
-      if (!p) break;
-      const ang = Math.random() * Math.PI * 2;
-      const spd = (big ? 45 : 32) + Math.random() * (big ? 110 : 65);
-      p.x = x;
-      p.y = y;
-      p.vx = Math.cos(ang) * spd;
-      p.vy = Math.sin(ang) * spd;
-      p.life = 0.24 + Math.random() * 0.28;
-      p.maxLife = p.life;
-      p.size = big ? 3 : 2;
-      p.color = colors[i % colors.length];
-      p.ring = false;
-    }
+    emitExplosion(this.particles, x, y, big);
   }
 
   private spawnRingParticle(x: number, y: number, color: string, size: number): void {
-    const p = this.particles.acquire();
-    if (!p) return;
-    p.x = x;
-    p.y = y;
-    p.vx = 0;
-    p.vy = 0;
-    p.life = 0.28;
-    p.maxLife = 0.28;
-    p.size = size;
-    p.color = color;
-    p.ring = true;
+    emitRingParticle(this.particles, x, y, color, size);
   }
 
   private spawnScrap(x: number, y: number, count: number): void {
@@ -687,15 +588,7 @@ export class GameEngine {
   }
 
   private spawnFloatingText(x: number, y: number, text: string, color: string): void {
-    const t = this.texts.acquire();
-    if (!t) return;
-    t.x = x;
-    t.y = y;
-    t.vy = -26;
-    t.life = 0.65;
-    t.maxLife = 0.65;
-    t.text = text;
-    t.color = color;
+    emitFloatingText(this.texts, x, y, text, color);
   }
 
   private grantScrap(baseAmount: number): number {
@@ -1497,169 +1390,25 @@ export class GameEngine {
     }
   }
 
-  private renderPixelLightning(ctx: CanvasRenderingContext2D, arc: LightningArc): void {
-    const steps = 6;
-    let px = arc.x1;
-    let py = arc.y1;
-    for (let s = 1; s <= steps; s++) {
-      const t = s / steps;
-      const jitter = s < steps ? (s % 2 === 0 ? 4 : -4) : 0;
-      const nx = arc.x1 + (arc.x2 - arc.x1) * t + jitter;
-      const ny = arc.y1 + (arc.y2 - arc.y1) * t - jitter * 0.5;
-      const dots = 4;
-      for (let d = 0; d <= dots; d++) {
-        const dt = d / dots;
-        const bx = Math.floor(px + (nx - px) * dt);
-        const by = Math.floor(py + (ny - py) * dt);
-        BackgroundFX.pRect(ctx, bx - 1, by - 1, 2, 2, '#fde047');
-        BackgroundFX.pRect(ctx, bx, by, 1, 1, '#ffffff');
-      }
-      px = nx;
-      py = ny;
-    }
-  }
-
   private render(): void {
-    const ctx = this.ctx;
-    ctx.imageSmoothingEnabled = false;
-    const { ox, oy } = this.bg.getShakeOffset();
-
-    ctx.save();
-    ctx.translate(ox, oy);
-
-    this.bg.render(ctx);
-
-    // Meteor warning markers (16-bit hazard beacon + dotted vertical danger line)
-    for (const mw of this.meteorWarnings) {
-      const mx = Math.floor(mw.x);
-      const blink = Math.floor(mw.timer * 14) % 2 === 0;
-      for (let ly = 32; ly < 160; ly += 10) {
-        BackgroundFX.pRect(ctx, mx, ly, 1, 4, blink ? '#f43f5e' : '#7f1d1d');
-      }
-      if (blink) {
-        BackgroundFX.pRect(ctx, mx - 6, 17, 12, 12, '#0a0816');
-        BackgroundFX.pRect(ctx, mx - 5, 18, 10, 10, '#f43f5e');
-        BackgroundFX.pRect(ctx, mx - 4, 19, 8, 8, '#be123c');
-        BackgroundFX.pRect(ctx, mx - 1, 20, 2, 4, '#fde047');
-        BackgroundFX.pRect(ctx, mx - 1, 25, 2, 2, '#ffffff');
-      }
-    }
-
-    // Scraps (sparkling faceted 16-bit golden crystals & gears)
-    const glint = Math.floor(this.time * 10) % 2 === 0;
-    for (const s of this.scraps.items) {
-      if (!s.active) continue;
-      const sx = Math.floor(s.x);
-      const sy = Math.floor(s.y);
-      if (s.kind === 'nut') {
-        BackgroundFX.pRect(ctx, sx - 3, sy - 3, 6, 6, '#0a0816');
-        BackgroundFX.pRect(ctx, sx - 2, sy - 4, 4, 8, '#0a0816');
-        BackgroundFX.pRect(ctx, sx - 2, sy - 2, 4, 4, '#f59e0b');
-        BackgroundFX.pRect(ctx, sx - 1, sy - 3, 2, 6, '#fde047');
-        BackgroundFX.pRect(ctx, sx - 1, sy - 2, 1, 2, glint ? '#ffffff' : '#fef08a');
-      } else {
-        BackgroundFX.pRect(ctx, sx - 3, sy - 3, 6, 6, '#0a0816');
-        BackgroundFX.pRect(ctx, sx - 2, sy - 2, 4, 4, '#d97706');
-        BackgroundFX.pRect(ctx, sx - 2, sy - 2, 4, 2, '#fde047');
-        BackgroundFX.pRect(ctx, sx - 1, sy - 1, 2, 2, '#78350f');
-        if (glint) BackgroundFX.pRect(ctx, sx - 2, sy - 2, 1, 1, '#ffffff');
-      }
-    }
-
-    // Power-ups (floating beveled 16-bit arcade energy capsules with corner brackets)
-    const puPulse = Math.floor(this.time * 8) % 2 === 0;
-    for (const pu of this.powerUps) {
-      const px = Math.floor(pu.x);
-      const py = Math.floor(pu.y + Math.sin(this.time * 6 + pu.x) * 1.5);
-      const c =
-        pu.kind === 'P'
-          ? '#67e8f9'
-          : pu.kind === 'S'
-            ? '#38bdf8'
-            : pu.kind === 'B'
-              ? '#fde047'
-              : pu.kind === 'M'
-                ? '#c084fc'
-                : pu.kind === 'X'
-                  ? '#f472b6'
-                  : '#4ade80';
-      // Pulsing outer arcade brackets
-      if (puPulse) {
-        BackgroundFX.pRect(ctx, px - 9, py - 9, 3, 1, c);
-        BackgroundFX.pRect(ctx, px - 9, py - 9, 1, 3, c);
-        BackgroundFX.pRect(ctx, px + 6, py - 9, 3, 1, c);
-        BackgroundFX.pRect(ctx, px + 8, py - 9, 1, 3, c);
-        BackgroundFX.pRect(ctx, px - 9, py + 8, 3, 1, c);
-        BackgroundFX.pRect(ctx, px - 9, py + 6, 1, 3, c);
-        BackgroundFX.pRect(ctx, px + 6, py + 8, 3, 1, c);
-        BackgroundFX.pRect(ctx, px + 8, py + 6, 1, 3, c);
-      }
-      // Octagonal beveled capsule body
-      BackgroundFX.pRect(ctx, px - 6, py - 8, 12, 16, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 8, py - 6, 16, 12, '#0a0816');
-      BackgroundFX.pRect(ctx, px - 6, py - 7, 12, 14, c);
-      BackgroundFX.pRect(ctx, px - 7, py - 6, 14, 12, c);
-      BackgroundFX.pRect(ctx, px - 5, py - 5, 10, 10, '#131029');
-      // Top glossy specular bar
-      BackgroundFX.pRect(ctx, px - 5, py - 7, 10, 1, '#ffffff');
-      PixelFont.drawCentered(ctx, pu.kind, px, py, '#ffffff', 1, '#0a0816');
-    }
-
-    // Enemies & Boss
-    for (const e of this.enemies) renderEnemy(ctx, e);
-    this.boss.render(ctx);
-
-    // Chain Arc pixel lightning
-    for (const arc of this.arcs) {
-      this.renderPixelLightning(ctx, arc);
-    }
-
-    // Player
-    this.player.render(ctx, this.time, this.overdriveTimer > 0, this.modules.drones);
-
-    // Bullets (16-bit animated player weapons & enemy powers)
-    for (const b of this.playerBullets.items) {
-      if (b.active) renderPlayerBullet(ctx, b, this.time);
-    }
-    for (const b of this.enemyBullets.items) {
-      if (b.active) renderEnemyBullet(ctx, b, this.time);
-    }
-
-    // Particles
-    for (const p of this.particles.items) {
-      if (!p.active) continue;
-      const ratio = 1 - p.life / p.maxLife;
-      if (p.ring) {
-        const outerR = Math.max(2, Math.floor(p.size * (0.35 + ratio * 0.9)));
-        const innerR = Math.max(0, outerR - Math.max(2, Math.floor((1 - ratio) * 5)));
-        BackgroundFX.drawPixelRing(ctx, p.x, p.y, outerR, innerR, p.color);
-      } else {
-        BackgroundFX.pRect(ctx, p.x, p.y, p.size, p.size, p.color);
-      }
-    }
-
-    // Floating score/event text (crisp 3x5 bitmap pixel font)
-    for (const t of this.texts.items) {
-      if (!t.active) continue;
-      PixelFont.drawCentered(ctx, t.text, t.x, t.y, t.color, 1, '#0a0816');
-    }
-
-    // Stepped 16-bit pixel EMP flash
-    if (this.empFlash > 0) {
-      if (this.empFlash > 0.28) {
-        ctx.fillStyle = '#e0f2fe';
-        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-      } else {
-        ctx.fillStyle = this.empFlash > 0.14 ? '#67e8f9' : '#0284c7';
-        for (let fy = 0; fy < LOGICAL_H; fy += 4) {
-          for (let fx = fy % 8 === 0 ? 0 : 2; fx < LOGICAL_W; fx += 4) {
-            ctx.fillRect(fx, fy, 2, 2);
-          }
-        }
-      }
-    }
-
-    ctx.restore();
+    renderGameScene(this.ctx, {
+      time: this.time,
+      bg: this.bg,
+      meteorWarnings: this.meteorWarnings,
+      scraps: this.scraps,
+      powerUps: this.powerUps,
+      enemies: this.enemies,
+      boss: this.boss,
+      arcs: this.arcs,
+      player: this.player,
+      overdriveActive: this.overdriveTimer > 0,
+      droneLevel: this.modules.drones,
+      playerBullets: this.playerBullets,
+      enemyBullets: this.enemyBullets,
+      particles: this.particles,
+      texts: this.texts,
+      empFlash: this.empFlash,
+    });
   }
 
   private getRunStats(): RunStats {
