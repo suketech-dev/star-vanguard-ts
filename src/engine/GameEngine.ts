@@ -50,7 +50,13 @@ import {
 import { clampTouchSensitivity, exportSaveCode, importSaveCode, SaveManager, type SaveData } from '../storage/SaveManager';
 import { consumeRunCheckpoint, saveRunCheckpoint, type RunCheckpoint } from '../storage/RunCheckpoint';
 import { AudioSynth } from '../systems/AudioSynth';
-import { clampHeatLevel, getHeatConfig, getMaxUnlockedHeat } from '../data/ascension';
+import {
+  clampHeatLevel,
+  getBossPhaseTwoThreshold,
+  getHeatConfig,
+  getMaxUnlockedHeat,
+  hasRevengeShotModifier,
+} from '../data/ascension';
 import { createSeededRng, getDailyChallengeInfo, getTodayDateKey, recordDailyBestScore } from '../data/daily';
 import { claimMedalReward, type MedalId } from '../data/medals';
 import { BackgroundFX } from '../systems/BackgroundFX';
@@ -1022,6 +1028,22 @@ export class GameEngine {
       this.addOverdrive(6);
     } else if (e.elite === 'volatile') {
       spawnVolatileBurst(this.enemyBullets, e.x, e.y);
+    } else if (heavy && this.runMode === 'arcade' && hasRevengeShotModifier(this.activeHeat)) {
+      const b = this.enemyBullets.acquire();
+      if (b) {
+        const dx = this.player.x - e.x;
+        const dy = this.player.y - e.y;
+        const len = Math.hypot(dx, dy) || 1;
+        b.x = e.x;
+        b.y = e.y;
+        b.vx = (dx / len) * 116;
+        b.vy = (dy / len) * 116;
+        b.r = 2.8;
+        b.color = '#fb923c';
+        b.core = '#fef08a';
+        b.kind = 'orb';
+        b.grazed = false;
+      }
     }
 
     const mult = this.combo * (this.overdriveTimer > 0 ? 2 : 1);
@@ -1478,7 +1500,14 @@ export class GameEngine {
     }
 
     // Boss
-    this.boss.update(dt, this.enemyBullets, () => this.audio.bossWarn(), this.player.x, this.player.y);
+    this.boss.update(
+      dt,
+      this.enemyBullets,
+      () => this.audio.bossWarn(),
+      this.player.x,
+      this.player.y,
+      this.runMode === 'arcade' ? getBossPhaseTwoThreshold(this.activeHeat) : 0.5
+    );
     if (this.boss.active && this.boss.phase === 2 && this.lastBossPhase < 2) {
       this.lastBossPhase = 2;
       this.hitstopTimer = 0.05;

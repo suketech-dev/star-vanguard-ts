@@ -174,7 +174,7 @@ describe('SaveManager', () => {
       upgrades: { hull: 0, weapon: 0, magnet: 0, emp: 0, greed: 0 },
       selectedShip: 'vanguard',
       unlockedShips: ['vanguard'],
-      shipMastery: { vanguard: 0, phantom: 0, titan: 0, nova: 0 },
+      shipMastery: { vanguard: 0, phantom: 0, titan: 0, nova: 0, spectre: 0 },
       gear: createDefaultGearState(),
       claimedMedals: [],
     });
@@ -212,7 +212,7 @@ describe('SaveManager', () => {
       upgrades: { hull: 2, weapon: 9, magnet: -1, emp: 1, greed: 7 },
       selectedShip: 'phantom',
       unlockedShips: ['vanguard', 'phantom'],
-      shipMastery: { vanguard: 5, phantom: 9, titan: -2, nova: 2 },
+      shipMastery: { vanguard: 5, phantom: 9, titan: -2, nova: 2, spectre: 7 },
       gear: {
         equippedCore: 'od_coil',
         equippedCharm: 'bounty_tag',
@@ -246,7 +246,7 @@ describe('SaveManager', () => {
       upgrades: { hull: 2, weapon: 5, magnet: 0, emp: 1, greed: 5 },
       selectedShip: 'phantom',
       unlockedShips: ['vanguard', 'phantom'],
-      shipMastery: { vanguard: 5, phantom: 5, titan: 0, nova: 2 },
+      shipMastery: { vanguard: 5, phantom: 5, titan: 0, nova: 2, spectre: 5 },
       gear: {
         equippedCore: 'od_coil',
         equippedCharm: 'bounty_tag',

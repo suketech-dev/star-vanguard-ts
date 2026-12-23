@@ -89,6 +89,7 @@ function normalizeShipMastery(
     phantom: clampMasteryLevel(raw?.phantom),
     titan: clampMasteryLevel(raw?.titan),
     nova: clampMasteryLevel(raw?.nova),
+    spectre: clampMasteryLevel(raw?.spectre),
   };
 }
 

@@ -1,4 +1,4 @@
-export type ShipId = 'vanguard' | 'phantom' | 'titan' | 'nova';
+export type ShipId = 'vanguard' | 'phantom' | 'titan' | 'nova' | 'spectre';
 
 export type ShipMasteryState = Record<ShipId, number>;
 
@@ -10,6 +10,7 @@ export const DEFAULT_SHIP_MASTERY: ShipMasteryState = {
   phantom: 0,
   titan: 0,
   nova: 0,
+  spectre: 0,
 };
 
 export interface ShipConfig {
@@ -93,10 +94,30 @@ export const SHIP_CONFIGS: readonly ShipConfig[] = [
     grazeBonus: 4,
     overdriveRate: 1.15,
   },
+  {
+    id: 'spectre',
+    name: 'SPECTRE',
+    cost: 750,
+    color: '#34d399',
+    desc: 'DASH ASSASSIN · พุ่งไว ยิงเข็มคู่ติดตาม',
+    masteryDesc: '+4% ROF +4% DMG / LV (LV5 EMERALD)',
+    skinName: 'EMERALD ECHO',
+    hpBonus: 0,
+    empBonus: 0,
+    hitboxR: 2.5,
+    grazeBonus: 6,
+    overdriveRate: 1.2,
+  },
 ] as const;
 
 export function isValidShipId(value: unknown): value is ShipId {
-  return value === 'vanguard' || value === 'phantom' || value === 'titan' || value === 'nova';
+  return (
+    value === 'vanguard' ||
+    value === 'phantom' ||
+    value === 'titan' ||
+    value === 'nova' ||
+    value === 'spectre'
+  );
 }
 
 export function getShipConfig(id: ShipId): ShipConfig {
@@ -133,6 +154,16 @@ export function getShipMasteryBonus(shipId: ShipId, level: number): ShipMasteryB
       grazeBonus: 0,
       overdriveRateBonus: 0,
       dmgBonus: lvl * 0.08,
+      skinUnlocked: lvl >= MAX_MASTERY_LEVEL,
+    };
+  }
+  if (shipId === 'spectre') {
+    return {
+      level: lvl,
+      rofMult: Math.max(0.78, 1 - lvl * 0.04),
+      grazeBonus: lvl,
+      overdriveRateBonus: lvl * 0.03,
+      dmgBonus: lvl * 0.04,
       skinUnlocked: lvl >= MAX_MASTERY_LEVEL,
     };
   }

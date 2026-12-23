@@ -90,7 +90,7 @@ export class Player {
     this.invulnTimer = 0;
     this.dashTimer = 0;
     this.dashCooldown = 0;
-    this.dashMaxCooldown = ship.id === 'phantom' ? 3.6 : 4.5;
+    this.dashMaxCooldown = ship.id === 'spectre' ? 3.3 : ship.id === 'phantom' ? 3.6 : 4.5;
     this.fireCooldown = 0;
     this.droneFireCooldown = 0;
     this.missileCooldown = 0;
@@ -246,6 +246,36 @@ export class Player {
     const px = this.x;
     const py = this.y - 10;
 
+    if (this.shipId === 'spectre') {
+      if (lvl === 1) {
+        spawnBullet(px - 4, py - 2, 0, -430, 0.92, '#34d399', '#ffffff', 'lance', false, 2.7);
+        spawnBullet(px + 4, py - 2, 0, -430, 0.92, '#34d399', '#ffffff', 'lance', false, 2.7);
+      } else if (lvl === 2) {
+        spawnBullet(px - 5, py - 3, 0, -450, 1.05, '#34d399', '#ffffff', 'lance', false, 2.8);
+        spawnBullet(px + 5, py - 3, 0, -450, 1.05, '#34d399', '#ffffff', 'lance', false, 2.8);
+        spawnBullet(px, py - 6, 0, -470, 1.1, '#5eead4', '#ffffff', 'crystal', false, 2.8);
+      } else if (lvl === 3) {
+        spawnBullet(px - 4, py - 4, 0, -460, 1.15, '#34d399', '#ffffff', 'lance', false, 2.9);
+        spawnBullet(px + 4, py - 4, 0, -460, 1.15, '#34d399', '#ffffff', 'lance', false, 2.9);
+        spawnBullet(px - 12, py + 2, -62, -260, 1.1, '#5eead4', '#fde047', 'missile', true, 2.8);
+        spawnBullet(px + 12, py + 2, 62, -260, 1.1, '#5eead4', '#fde047', 'missile', true, 2.8);
+      } else {
+        spawnBullet(px - 5, py - 5, 0, -480, 1.25, '#34d399', '#ffffff', 'lance', false, 3.0);
+        spawnBullet(px + 5, py - 5, 0, -480, 1.25, '#34d399', '#ffffff', 'lance', false, 3.0);
+        spawnBullet(px, py - 8, 0, -500, 1.35, '#fde047', '#ffffff', 'crystal', false, 3.1);
+        spawnBullet(px - 13, py + 3, -72, -270, 1.2, '#5eead4', '#fde047', 'missile', true, 3.0);
+        spawnBullet(px + 13, py + 3, 72, -270, 1.2, '#5eead4', '#fde047', 'missile', true, 3.0);
+        if (overclock) {
+          spawnBullet(px - 16, py, -36, -420, 1.15, '#fde047', '#ffffff', 'lance', false, 2.8);
+          spawnBullet(px + 16, py, 36, -420, 1.15, '#fde047', '#ffffff', 'lance', false, 2.8);
+        }
+      }
+      if (this.evoForm >= 2) {
+        spawnBullet(px - 12, py - 1, -20, -410, 0.75, '#5eead4', '#ffffff', 'crystal', false, 2.5);
+        spawnBullet(px + 12, py - 1, 20, -410, 0.75, '#5eead4', '#ffffff', 'crystal', false, 2.5);
+      }
+      return true;
+    }
     if (this.shipId === 'nova') {
       if (lvl === 1) {
         spawnBullet(px - 4, py - 2, -14, -360, 0.85, '#c084fc', '#ffffff', 'crystal', false, 3.0);
@@ -450,7 +480,7 @@ export class Player {
     if (this.dashCooldown > 0) return false;
     this.dashTimer = 0.28;
     this.invulnTimer = Math.max(this.invulnTimer, 0.34);
-    const baseCd = this.shipId === 'phantom' ? 3.6 : 4.5;
+    const baseCd = this.shipId === 'spectre' ? 3.3 : this.shipId === 'phantom' ? 3.6 : 4.5;
     this.dashMaxCooldown = overdriveActive ? Number((baseCd * 0.8).toFixed(2)) : baseCd;
     this.dashCooldown = this.dashMaxCooldown;
     return true;

@@ -1,4 +1,4 @@
-export type BossArchetype = 'dreadnought' | 'seraph' | 'hydra' | 'omega_core';
+export type BossArchetype = 'dreadnought' | 'seraph' | 'hydra' | 'omega_core' | 'chrono_weaver';
 
 export interface BossBlueprint {
   readonly archetype: BossArchetype;
@@ -71,6 +71,20 @@ export const BOSS_BLUEPRINTS: readonly BossBlueprint[] = [
     coreColor: '#fde047',
     beamOuter: '#991b1b',
     beamMid: '#f59e0b',
+  },
+  {
+    archetype: 'chrono_weaver',
+    name: 'CHRONO WEAVER',
+    subtitle: 'CHRONO WEAVER',
+    baseHp: 720,
+    laserWidth: 14,
+    armorDark: '#134e4a',
+    armorMid: '#0f766e',
+    armorLit: '#2dd4bf',
+    trim: '#fde047',
+    coreColor: '#5eead4',
+    beamOuter: '#0d9488',
+    beamMid: '#99f6e4',
   },
 ] as const;
 

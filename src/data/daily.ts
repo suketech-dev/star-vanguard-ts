@@ -1,6 +1,6 @@
 import type { ShipId } from './ships';
 
-const DAILY_SHIPS: readonly ShipId[] = ['vanguard', 'phantom', 'titan', 'nova'];
+const DAILY_SHIPS: readonly ShipId[] = ['vanguard', 'phantom', 'titan', 'nova', 'spectre'];
 
 export interface DailyChallengeInfo {
   readonly dateKey: string;

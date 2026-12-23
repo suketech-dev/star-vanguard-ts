@@ -87,8 +87,12 @@ export function getWaveScript(waveNum: number, heatLevel = 0): ScaledWaveScript 
       ? `ELITE ${base.subtitle}`
       : base.subtitle;
 
-  // Inject Carrier droneships on Loop 2+ (W7, W9, W12, W14...)
+  // Inject Mid-Wave Supply Convoy (extra chests) on Wave 3 cycle & Carrier on Loop 2+
   const events: WaveEventConfig[] = [...base.events];
+  if (cycleWave === 3) {
+    events.push({ t: 4.5, type: 'chest', count: 1, interval: 0, pattern: 'left' });
+    events.push({ t: 9.2, type: 'chest', count: 1, interval: 0, pattern: 'right' });
+  }
   if (loopTier >= 1 && (cycleWave === 2 || cycleWave === 4)) {
     events.push({ t: 5.0, type: 'carrier', count: 1, interval: 0, pattern: 'center' });
   }

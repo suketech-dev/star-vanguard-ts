@@ -19,7 +19,22 @@ export function drawPilotPortrait(
   p(0, 0, 24, 24, mood === 'hit' ? '#450a0a' : '#1b1833');
   p(0, 0, 24, 2, mood === 'hit' ? '#7f1d1d' : '#2d2950');
 
-  if (shipId === 'nova') {
+  if (shipId === 'spectre') {
+    // Emerald cyber-assassin pilot: teal hood + glowing emerald slit visor
+    p(2, 18, 20, 6, '#0a0816');
+    p(3, 19, 18, 5, '#064e3b');
+    p(5, 19, 14, 5, '#047857');
+    p(9, 20, 6, 4, '#34d399');
+    p(4, 3, 16, 15, '#0a0816');
+    p(5, 4, 14, 13, '#064e3b');
+    p(6, 4, 12, 11, '#0f766e');
+    p(7, 2, 10, 2, '#5eead4');
+    p(5, 9, 14, 4, '#0a0816');
+    const sCol = mood === 'hit' ? '#ef4444' : mood === 'power' ? '#fde047' : '#34d399';
+    p(7, 10, 10, 2, sCol);
+    p(8, 10, 4, 1, '#ffffff');
+    p(9, 15, 6, 1, '#fde047');
+  } else if (shipId === 'nova') {
     // Android pilot: sleek silver-violet chassis + glowing pink pixel eyes
     p(2, 18, 20, 6, '#0a0816');
     p(3, 19, 18, 5, '#581c87');

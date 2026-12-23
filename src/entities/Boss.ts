@@ -205,6 +205,9 @@ export class Boss {
     if (this.archetype === 'omega_core') {
       return [this.laser.x - 24, this.laser.x + 24];
     }
+    if (this.archetype === 'chrono_weaver') {
+      return [this.laser.x - 34, this.laser.x + 34];
+    }
     return [this.laser.x];
   }
 
@@ -213,7 +216,8 @@ export class Boss {
     enemyBullets: ObjectPool<EnemyBullet>,
     onLaserStart?: () => void,
     playerX = LOGICAL_W / 2,
-    playerY = 320
+    playerY = 320,
+    phaseTwoThreshold = 0.5
   ): void {
     if (!this.active) return;
     this.age += dt;
@@ -247,7 +251,7 @@ export class Boss {
       this.x = LOGICAL_W / 2 + Math.sin(this.age * patrolSpeed) * patrolAmp;
     }
 
-    if (this.phase === 1 && this.hp <= this.maxHp * 0.5) {
+    if (this.phase === 1 && this.hp <= this.maxHp * phaseTwoThreshold) {
       this.phase = 2;
       this.shootTimer = 0.6;
       this.ringTimer = 1.6;
@@ -286,7 +290,11 @@ export class Boss {
     }
 
     // Secondary ring bursts for Seraph (Phase 2) & Omega Core (Both Phases)
-    if (this.archetype === 'omega_core' || (this.archetype === 'seraph' && this.phase === 2)) {
+    if (
+      this.archetype === 'omega_core' ||
+      this.archetype === 'chrono_weaver' ||
+      (this.archetype === 'seraph' && this.phase === 2)
+    ) {
       this.ringTimer -= dt;
       if (this.ringTimer <= 0) {
         this.ringTimer = this.phase === 2 ? 2.2 : 2.9;
@@ -300,7 +308,12 @@ export class Boss {
           b.vx = Math.cos(ang) * 90;
           b.vy = Math.sin(ang) * 90;
           b.r = 2.8;
-          b.color = this.archetype === 'seraph' ? '#fde047' : '#f43f5e';
+          b.color =
+            this.archetype === 'chrono_weaver'
+              ? '#5eead4'
+              : this.archetype === 'seraph'
+                ? '#fde047'
+                : '#f43f5e';
           b.core = '#ffffff';
           b.kind = this.archetype === 'seraph' ? 'fireball' : 'void_star';
           b.grazed = false;
@@ -604,6 +617,25 @@ export class Boss {
       }
 
       drawMonsterSprite(ctx, 'boss_eldritch_body', x, y, frame, flash);
+    } else if (this.archetype === 'chrono_weaver') {
+      // W25+ BOSS: CHRONO WEAVER — Clockwork celestial dial with 6 orbiting hourglass nodes
+      const dialR = this.phase === 2 ? 34 : 30;
+      BackgroundFX.drawPixelOutlineCircle(ctx, x, y, dialR, this.phase === 2 ? '#fde047' : '#2dd4bf');
+      BackgroundFX.drawPixelOutlineCircle(ctx, x, y, 20, this.phase === 2 ? '#5eead4' : '#0f766e');
+      for (let i = 0; i < 6; i++) {
+        const a = this.ringAngle * (i % 2 === 0 ? 1 : -1.15) + (i * Math.PI) / 3;
+        const nx = Math.floor(x + Math.cos(a) * dialR);
+        const ny = Math.floor(y + Math.sin(a) * dialR);
+        BackgroundFX.pRect(ctx, nx - 4, ny - 4, 8, 8, '#0a0816');
+        BackgroundFX.pRect(ctx, nx - 3, ny - 3, 6, 6, i % 2 === 0 ? '#2dd4bf' : '#fde047');
+        BackgroundFX.pRect(ctx, nx - 1, ny - 1, 2, 2, '#ffffff');
+      }
+      // Central hourglass core
+      BackgroundFX.pRect(ctx, x - 14, y - 16, 28, 32, '#0a0816');
+      BackgroundFX.pRect(ctx, x - 12, y - 14, 24, 28, flash ? '#ffffff' : '#134e4a');
+      BackgroundFX.pRect(ctx, x - 10, y - 12, 20, 4, '#fde047');
+      BackgroundFX.pRect(ctx, x - 10, y + 8, 20, 4, '#fde047');
+      BackgroundFX.pRect(ctx, x - 6, y - 6, 12, 12, pulse ? '#ffffff' : '#5eead4');
     } else {
       // W5 BOSS: ABYSSAL KRAKEN — Deep-space squid kaiju with 6 articulated 5-segment bioluminescent tentacles
       const tentacles: readonly [number, number, number][] = [

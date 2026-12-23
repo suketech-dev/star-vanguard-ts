@@ -3,6 +3,14 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.4.0] - 2026-12-23
+### Added
+- **Wave B — 5th Boss `CHRONO WEAVER` (`src/data/bosses.ts`, `src/entities/Boss.ts`)**: Clockwork celestial boss at Wave 25 (and Boss Rush Stage 5) featuring `720` base HP, 6 orbiting pixel hourglass nodes, chrono-ring bursts, and dual phase-2 beams (`[x - 34, x + 34]`).
+- **Wave B — 5th Playable Starfighter `SPECTRE` (`src/data/ships.ts`, `src/systems/ShipSprites.ts`, `src/ui/PortraitCanvas.ts`, `src/entities/Player.ts`, `src/data/daily.ts`)**: Emerald cyber-assassin (`750 SCR`) with custom 16-bit sprite & Ace Skin (`EMERALD ECHO`), rapid twin lance + homing chrono needles, and fastest Phase Dash cooldown (`3.3s`).
+- **Mid-Wave Supply Convoy Event (`src/data/waves.ts`)**: Injects flanking `chest` escort spawns during the Wave 3 cycle (W3, W8, W13...) for extra mid-stage loot and tempo.
+- **Heat 3+ Behavioral Modifiers (`src/data/ascension.ts`, `src/engine/GameEngine.ts`, `src/entities/Boss.ts`)**: Heat 3+ causes heavy enemies to fire an aimed revenge bolt on death (`hasRevengeShotModifier`), and Heat 4+ triggers Boss Phase 2 earlier at `60%` HP (`getBossPhaseTwoThreshold`).
+- **Tests (`tests/waveB.test.ts`, `tests/core.test.ts`)**: Added 4 unit tests (77 tests across 10 suites).
+
 ## [4.3.0] - 2026-12-23
 ### Added
 - **Wave A — Phase Dash Active Skill (`src/entities/Player.ts`, `src/engine/GameEngine.ts`, `index.html`, `src/main.ts`, `src/style.css`)**:

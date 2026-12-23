@@ -38,7 +38,7 @@ export function renderHangarView(s: HudSnapshot, deps: HangarViewDeps): void {
   const renderHangar = (s: HudSnapshot) => {
     const gearKey = `${s.gear.equippedCore ?? '-'},${s.gear.equippedCharm ?? '-'}|${GEAR_CONFIGS.map((g) => s.gear.ranks[g.id] ?? 0).join(',')}`;
     const medalKey = `${s.bestWave},${s.bestBossRush},${s.bestHeatCleared},${s.highScore}|${s.claimedMedals.join(',')}`;
-    const key = `${deps.hangarTab}|${medalKey}|${s.totalScrap}|${s.selectedShip}|${s.unlockedShips.join(',')}|${s.shipMastery.vanguard},${s.shipMastery.phantom},${s.shipMastery.titan},${s.shipMastery.nova}|${s.upgrades.hull},${s.upgrades.weapon},${s.upgrades.magnet},${s.upgrades.emp},${s.upgrades.greed}|${gearKey}`;
+    const key = `${deps.hangarTab}|${medalKey}|${s.totalScrap}|${s.selectedShip}|${s.unlockedShips.join(',')}|${s.shipMastery.vanguard},${s.shipMastery.phantom},${s.shipMastery.titan},${s.shipMastery.nova},${s.shipMastery.spectre}|${s.upgrades.hull},${s.upgrades.weapon},${s.upgrades.magnet},${s.upgrades.emp},${s.upgrades.greed}|${gearKey}`;
     if (key === lastHangarKey) return;
     lastHangarKey = key;
     deps.tabUpgradesBtn.classList.toggle('active', deps.hangarTab === 'upgrades');

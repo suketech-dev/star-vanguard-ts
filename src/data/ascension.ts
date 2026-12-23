@@ -103,3 +103,13 @@ export function getMaxUnlockedHeat(bestHeatCleared: number, bestWave: number): n
   }
   return bestWave >= 6 ? 1 : 0;
 }
+
+/** Heat 3+ (INFERNO..NIGHTMARE): Heavy enemies fire a revenge aimed bolt on death. */
+export function hasRevengeShotModifier(heatLevel: number): boolean {
+  return clampHeatLevel(heatLevel) >= 3;
+}
+
+/** Heat 4+ (CATACLYSM..NIGHTMARE): Bosses trigger Phase 2 earlier (at 60% HP instead of 50%). */
+export function getBossPhaseTwoThreshold(heatLevel: number): number {
+  return clampHeatLevel(heatLevel) >= 4 ? 0.6 : 0.5;
+}

@@ -270,6 +270,65 @@ export const SHIP_SPRITES: Record<ShipId, ShipSpriteDef> = {
       '...............',
     ],
   },
+
+  // 5. SPECTRE (30x26) — Emerald Cyber-Assassin (Teal/Emerald -> Lv5 Celestial Gold)
+  spectre: {
+    evoAccent2: '#34d399',
+    evoAccent3: '#fde047',
+    evoCore3: '#5eead4',
+    palette: {
+      k: '#0a0816',
+      d: '#064e3b',
+      b: '#047857',
+      m: '#10b981',
+      l: '#6ee7b7',
+      p: '#f59e0b',
+      h: '#fde047',
+      c: '#0d9488',
+      s: '#5eead4',
+      w: '#ffffff',
+    },
+    skinPalette: {
+      k: '#0a0816',
+      d: '#134e4a',
+      b: '#0f766e',
+      m: '#2dd4bf',
+      l: '#ecfdf5',
+      p: '#f59e0b',
+      h: '#fde047',
+      c: '#38bdf8',
+      s: '#a7f3d0',
+      w: '#ffffff',
+    },
+    rows: [
+      '..............k',
+      '.............kk',
+      '............ksk',
+      '...........kmmk',
+      '..........kbmlk',
+      '.........kbbmlk',
+      '........kbbbmlk',
+      '...k...kbbbbpkk',
+      '..ksk.kbbbbpwhk',
+      '.kmmkkbbbbbpwhk',
+      'kdmllkbbbbbpppk',
+      'kdbmlkbbbbbmmmk',
+      'kdbmk.kbbbbmmmk',
+      '.kdbk..kbbbmmmk',
+      '..kdk..kbbbmmmk',
+      '...kk...kbbmmmk',
+      '........kbbmmmk',
+      '.........kbmmmk',
+      '.........kdmllk',
+      '..........kdslk',
+      '...........kcss',
+      '...........kcss',
+      '...........k.kk',
+      '...............',
+      '...............',
+      '...............',
+    ],
+  },
 };
 
 /**
@@ -315,7 +374,9 @@ export function buildEvolvedRows(
         ? padTop + 8
         : shipId === 'nova'
           ? padTop + 9
-          : padTop + 10;
+          : shipId === 'spectre'
+            ? padTop + 8
+            : padTop + 10;
 
   // Crisp 1px ink border around wingtip cannon barrel & pod
   for (let dy = -2; dy <= 7; dy++) {
