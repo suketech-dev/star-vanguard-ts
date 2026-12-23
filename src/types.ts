@@ -64,6 +64,10 @@ export interface HudSnapshot {
   highScore: number;
   bestWave: number;
   bestBossRush: number;
+  selectedHeat: number;
+  maxUnlockedHeat: number;
+  bestHeatCleared: number;
+  activeHeat: number;
   dailyBestScore: number;
   dailyDateKey: string;
   dailyFeaturedShip: ShipId;

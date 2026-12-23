@@ -36,16 +36,16 @@ export class WaveDirector {
     return this.loadScript(getBossRushScript(stageNum));
   }
 
-  loadWave(waveNum: number): ScaledWaveScript {
-    return this.loadScript(getWaveScript(waveNum));
+  loadWave(waveNum: number, heatLevel = 0): ScaledWaveScript {
+    return this.loadScript(getWaveScript(waveNum, heatLevel));
   }
 
   /**
    * Restores wave index metadata without queuing spawns (used when resuming into post-boss DRAFT).
    */
-  setCompletedWave(waveNum: number, isBossRush = false): ScaledWaveScript {
+  setCompletedWave(waveNum: number, isBossRush = false, heatLevel = 0): ScaledWaveScript {
     const safeWave = Math.max(1, Math.floor(waveNum));
-    this.script = isBossRush ? getBossRushScript(safeWave) : getWaveScript(safeWave);
+    this.script = isBossRush ? getBossRushScript(safeWave) : getWaveScript(safeWave, heatLevel);
     this.waveTime = 0;
     this.pending = [];
     return this.script;

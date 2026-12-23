@@ -1,4 +1,5 @@
 import type { SpawnKind } from '../types';
+import { getHeatConfig } from './ascension';
 import { getBossConfig } from './bosses';
 
 export interface WaveEventConfig {
@@ -75,7 +76,7 @@ export const WAVE_BLUEPRINTS: Readonly<Record<number, WaveBlueprint>> = {
   },
 };
 
-export function getWaveScript(waveNum: number): ScaledWaveScript {
+export function getWaveScript(waveNum: number, heatLevel = 0): ScaledWaveScript {
   const safeWave = Math.max(1, Math.floor(waveNum));
   const cycleWave = ((safeWave - 1) % 5) + 1;
   const loopTier = Math.floor((safeWave - 1) / 5);
@@ -99,8 +100,9 @@ export function getWaveScript(waveNum: number): ScaledWaveScript {
     waveNum: safeWave,
     cycleWave,
     loopTier,
-    hpScale: 1 + loopTier * 0.55 + Math.max(0, loopTier - 1) * 0.15,
-    speedScale: 1 + loopTier * 0.14,
+    hpScale:
+      (1 + loopTier * 0.55 + Math.max(0, loopTier - 1) * 0.15) * getHeatConfig(heatLevel).hpMult,
+    speedScale: (1 + loopTier * 0.14) * getHeatConfig(heatLevel).speedMult,
   };
 }
 

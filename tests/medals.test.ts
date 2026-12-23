@@ -10,7 +10,7 @@ import { exportSaveCode, importSaveCode, SaveManager } from '../src/storage/Save
 
 describe('v3.0.0: Pilot Medals / Achievements Rack', () => {
   it('defines 12 unique medals and evaluates unlock + claimable state accurately', () => {
-    expect(MEDAL_CONFIGS).toHaveLength(12);
+    expect(MEDAL_CONFIGS).toHaveLength(14);
     const save = new SaveManager('nonexistent_medals').load();
     expect(hasClaimableMedal(save)).toBe(false);
 

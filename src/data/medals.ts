@@ -12,7 +12,9 @@ export type MedalId =
   | 'mastery_1'
   | 'mastery_5'
   | 'gear_collector'
-  | 'upgrade_max';
+  | 'upgrade_max'
+  | 'heat_1'
+  | 'heat_5';
 
 export interface MedalConfig {
   readonly id: MedalId;
@@ -20,7 +22,7 @@ export interface MedalConfig {
   readonly desc: string;
   readonly reward: number;
   readonly color: string;
-  readonly isUnlocked: (save: Pick<SaveData, 'highScore' | 'bestWave' | 'bestBossRush' | 'unlockedShips' | 'shipMastery' | 'upgrades' | 'gear'>) => boolean;
+  readonly isUnlocked: (save: Pick<SaveData, 'highScore' | 'bestWave' | 'bestBossRush' | 'unlockedShips' | 'shipMastery' | 'upgrades' | 'gear'> & { readonly bestHeatCleared?: number }) => boolean;
 }
 
 export const MEDAL_CONFIGS: readonly MedalConfig[] = [
@@ -120,6 +122,22 @@ export const MEDAL_CONFIGS: readonly MedalConfig[] = [
     color: '#f59e0b',
     isUnlocked: (s) => Object.values(s.upgrades).some((v) => v >= 5),
   },
+  {
+    id: 'heat_1',
+    name: 'HEAT BREAKER',
+    desc: 'CLEAR BOSS ON HEAT 1',
+    reward: 180,
+    color: '#fb923c',
+    isUnlocked: (s) => (s.bestHeatCleared ?? 0) >= 1,
+  },
+  {
+    id: 'heat_5',
+    name: 'APEX ASCENDANT',
+    desc: 'CLEAR BOSS ON HEAT 5',
+    reward: 600,
+    color: '#f43f5e',
+    isUnlocked: (s) => (s.bestHeatCleared ?? 0) >= 5,
+  },
 ];
 
 export const VALID_MEDAL_IDS: ReadonlySet<string> = new Set(MEDAL_CONFIGS.map((m) => m.id));
@@ -145,6 +163,7 @@ export type MedalProgressInput = Pick<
   SaveData,
   'highScore' | 'bestWave' | 'bestBossRush' | 'unlockedShips' | 'shipMastery' | 'upgrades' | 'gear'
 > & {
+  readonly bestHeatCleared?: number;
   readonly claimedMedals: readonly MedalId[];
 };
 

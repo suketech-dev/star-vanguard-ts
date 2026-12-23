@@ -3,6 +3,14 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.1.0] - 2026-12-23
+### Added
+- **Ascension Difficulty (Heat 0–5)**: Added `src/data/ascension.ts` with 6 escalating difficulty tiers (`STANDARD`, `IGNITION`, `OVERHEAT`, `INFERNO`, `CATACLYSM`, `NIGHTMARE`) scaling enemy/boss HP (`1.0x–2.45x`), speed (`1.0x–1.38x`), Scrap (`1.0x–2.6x`), and Score (`1.0x–2.5x`).
+- **Progressive Unlock & Persistence**: Clearing Wave 5 unlocks Heat 1; defeating an Arcade boss at Heat N unlocks Heat N+1. Added `selectedHeat` and `bestHeatCleared` to `SaveManager` (including Backup/Restore save codes) and `heatLevel` to `RunCheckpoint` for OTA resume continuity.
+- **Menu Heat Selector & HUD Badge**: Added interactive `< HEAT N >` selector bar on the main menu (`index.html`, `src/main.ts`, `src/style.css`) and `W# H#` indicator on the top HUD during active Heat runs.
+- **Ascension Pilot Medals**: Expanded Medals Rack from 12 to 14 medals (`HEAT BREAKER` +180 SCR for Heat 1, `APEX ASCENDANT` +600 SCR for Heat 5).
+- **Tests**: Added `tests/ascension.test.ts` (2 unit tests) and updated `tests/medals.test.ts` and `tests/core.test.ts` (66 tests across 7 suites).
+
 ## [4.0.0] - 2026-12-23
 ### Added (v4.0.0 Phase 1 — Module Draft 2.0)
 - Expanded roguelite Module Draft from 5 to **8 Modules** (`src/data/modules.ts`, `src/entities/Player.ts`, `src/engine/GameEngine.ts`):

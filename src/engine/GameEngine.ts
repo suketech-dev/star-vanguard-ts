@@ -50,6 +50,7 @@ import {
 import { clampTouchSensitivity, exportSaveCode, importSaveCode, SaveManager, type SaveData } from '../storage/SaveManager';
 import { consumeRunCheckpoint, saveRunCheckpoint, type RunCheckpoint } from '../storage/RunCheckpoint';
 import { AudioSynth } from '../systems/AudioSynth';
+import { clampHeatLevel, getHeatConfig, getMaxUnlockedHeat } from '../data/ascension';
 import { createSeededRng, getDailyChallengeInfo, getTodayDateKey, recordDailyBestScore } from '../data/daily';
 import { claimMedalReward, type MedalId } from '../data/medals';
 import { BackgroundFX } from '../systems/BackgroundFX';
@@ -125,6 +126,7 @@ export class GameEngine {
 
   private mode: GameMode = 'MENU';
   private runMode: RunMode = 'arcade';
+  private activeHeat = 0;
   private dailyRng: (() => number) | null = null;
   private dailyDateKey = getTodayDateKey();
   private dailyFeaturedShip: ShipId = getDailyChallengeInfo(this.dailyDateKey).featuredShip;
@@ -235,6 +237,9 @@ export class GameEngine {
       this.saveDirty = true;
     }
     this.dailyRng = this.runMode === 'daily' ? createSeededRng(dailyInfo.seed) : null;
+    const maxUnlocked = getMaxUnlockedHeat(this.save.bestWave, this.save.bestHeatCleared);
+    this.activeHeat =
+      this.runMode === 'arcade' ? clampHeatLevel(this.save.selectedHeat, maxUnlocked) : 0;
     this.mode = 'PLAYING';
     this.score = 0;
     this.kills = 0;
@@ -369,6 +374,7 @@ export class GameEngine {
       runMode: this.runMode,
       dailyDateKey: this.dailyDateKey,
       waveNum: Math.max(1, this.waveDirector.currentWave),
+      heatLevel: this.activeHeat,
       score: this.score,
       kills: this.kills,
       scrapCount: this.scrapCount,
@@ -414,6 +420,11 @@ export class GameEngine {
     const dailyInfo = getDailyChallengeInfo(this.dailyDateKey);
     this.dailyFeaturedShip = dailyInfo.featuredShip;
     this.dailyRng = this.runMode === 'daily' ? createSeededRng(dailyInfo.seed) : null;
+    const maxUnlocked = getMaxUnlockedHeat(this.save.bestWave, this.save.bestHeatCleared);
+    this.activeHeat =
+      this.runMode === 'arcade'
+        ? clampHeatLevel(cp.heatLevel ?? this.save.selectedHeat, maxUnlocked)
+        : 0;
 
     const gearFx = getGearEffectBonus(this.save.gear);
     this.overdriveDuration = OVERDRIVE_DURATION * gearFx.odDurationMult;
@@ -491,7 +502,7 @@ export class GameEngine {
 
     const resumeDraft = cp.mode === 'DRAFT' && this.draftChoices.length > 0;
     if (resumeDraft) {
-      this.waveDirector.setCompletedWave(cp.waveNum, this.runMode === 'boss_rush');
+      this.waveDirector.setCompletedWave(cp.waveNum, this.runMode === 'boss_rush', this.activeHeat);
       this.mode = 'DRAFT';
       this.syncBgm();
       this.callbacks.onBanner('PATCH UPDATED', 'SELECT MODULE TO CONTINUE');
@@ -503,6 +514,16 @@ export class GameEngine {
     }
     this.emitHud();
     return true;
+  }
+
+  adjustHeat(delta: number): void {
+    const maxUnlocked = getMaxUnlockedHeat(this.save.bestWave, this.save.bestHeatCleared);
+    const next = clampHeatLevel(this.save.selectedHeat + delta, maxUnlocked);
+    if (next === this.save.selectedHeat) return;
+    this.save.selectedHeat = next;
+    this.saveDirty = true;
+    this.flushSave();
+    this.emitHud();
   }
 
   toggleMute(): void {
@@ -817,7 +838,7 @@ export class GameEngine {
     const isRush = this.runMode === 'boss_rush';
     const script = isRush
       ? this.waveDirector.loadBossRushStage(waveNum)
-      : this.waveDirector.loadWave(waveNum);
+      : this.waveDirector.loadWave(waveNum, this.activeHeat);
     if (!isRush && waveNum > this.save.bestWave) {
       this.save.bestWave = waveNum;
       this.saveDirty = true;
@@ -859,7 +880,8 @@ export class GameEngine {
 
   private grantScrap(baseAmount: number): number {
     const dailyMult = this.runMode === 'daily' ? 1.25 : 1;
-    this.scrapFrac += baseAmount * getScrapMultiplier(this.save.upgrades.greed) * dailyMult;
+    const heatMult = this.runMode === 'arcade' ? getHeatConfig(this.activeHeat).scrapMult : 1;
+    this.scrapFrac += baseAmount * getScrapMultiplier(this.save.upgrades.greed) * dailyMult * heatMult;
     const whole = Math.floor(this.scrapFrac);
     if (whole > 0) {
       this.scrapFrac -= whole;
@@ -873,7 +895,8 @@ export class GameEngine {
   private addScore(points: number): void {
     const odMult = this.overdriveTimer > 0 ? 2 : 1;
     const feverMult = this.feverTimer > 0 ? 2 : 1;
-    this.score += Math.round(points * this.combo * odMult * feverMult);
+    const heatMult = this.runMode === 'arcade' ? getHeatConfig(this.activeHeat).scoreMult : 1;
+    this.score += Math.round(points * this.combo * odMult * feverMult * heatMult);
     if (this.score > this.save.highScore) {
       this.save.highScore = this.score;
       if (this.score > this.runStartHighScore) this.isNewBest = true;
@@ -1040,6 +1063,12 @@ export class GameEngine {
       this.save.bestBossRush = this.bossKills;
       this.saveDirty = true;
       this.flushSave();
+    }
+    if (!isRush && this.runMode === 'arcade' && this.activeHeat > this.save.bestHeatCleared) {
+      this.save.bestHeatCleared = this.activeHeat;
+      this.saveDirty = true;
+      this.flushSave();
+      this.spawnFloatingText(bx, by - 16, `HEAT ${this.activeHeat} CLEARED!`, '#fde047');
     }
     const baseBossScrap = isRush ? 12 : 8;
     const bossScrap = Math.round(baseBossScrap * getGearEffectBonus(this.save.gear).bossScrapMult);
@@ -1629,6 +1658,10 @@ export class GameEngine {
       highScore: this.save.highScore,
       bestWave: this.save.bestWave,
       bestBossRush: this.save.bestBossRush,
+      selectedHeat: this.save.selectedHeat,
+      maxUnlockedHeat: getMaxUnlockedHeat(this.save.bestWave, this.save.bestHeatCleared),
+      bestHeatCleared: this.save.bestHeatCleared,
+      activeHeat: this.activeHeat,
       dailyBestScore: this.save.dailyDateKey === this.dailyDateKey ? this.save.dailyBestScore : 0,
       dailyDateKey: this.dailyDateKey,
       dailyFeaturedShip: this.dailyFeaturedShip,

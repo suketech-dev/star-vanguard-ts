@@ -1,3 +1,4 @@
+import { clampHeatLevel, getMaxUnlockedHeat } from '../data/ascension';
 import { normalizeClaimedMedals, type MedalId } from '../data/medals';
 import {
   createDefaultGearState,
@@ -21,6 +22,8 @@ export interface SaveData {
   highScore: number;
   bestWave: number;
   bestBossRush: number;
+  selectedHeat: number;
+  bestHeatCleared: number;
   dailyDateKey: string;
   dailyBestScore: number;
   muted: boolean;
@@ -41,6 +44,8 @@ const DEFAULT_SAVE: SaveData = {
   highScore: 0,
   bestWave: 1,
   bestBossRush: 0,
+  selectedHeat: 0,
+  bestHeatCleared: 0,
   dailyDateKey: '',
   dailyBestScore: 0,
   muted: false,
@@ -133,6 +138,16 @@ export class SaveManager {
           typeof parsed.bestBossRush === 'number' && Number.isFinite(parsed.bestBossRush)
             ? Math.max(0, Math.floor(parsed.bestBossRush))
             : 0,
+        bestHeatCleared: clampHeatLevel(parsed.bestHeatCleared),
+        selectedHeat: Math.min(
+          clampHeatLevel(parsed.selectedHeat),
+          getMaxUnlockedHeat(
+            clampHeatLevel(parsed.bestHeatCleared),
+            typeof parsed.bestWave === 'number' && Number.isFinite(parsed.bestWave)
+              ? Math.max(1, Math.floor(parsed.bestWave))
+              : 1
+          )
+        ),
         dailyDateKey: typeof parsed.dailyDateKey === 'string' ? parsed.dailyDateKey.slice(0, 10) : '',
         dailyBestScore:
           typeof parsed.dailyBestScore === 'number' && Number.isFinite(parsed.dailyBestScore)
@@ -178,6 +193,11 @@ export class SaveManager {
           highScore: Math.max(0, Math.floor(data.highScore)),
           bestWave: Math.max(1, Math.floor(data.bestWave)),
           bestBossRush: Math.max(0, Math.floor(data.bestBossRush ?? 0)),
+          bestHeatCleared: clampHeatLevel(data.bestHeatCleared),
+          selectedHeat: Math.min(
+            clampHeatLevel(data.selectedHeat),
+            getMaxUnlockedHeat(clampHeatLevel(data.bestHeatCleared), Math.max(1, Math.floor(data.bestWave)))
+          ),
           dailyDateKey: typeof data.dailyDateKey === 'string' ? data.dailyDateKey.slice(0, 10) : '',
           dailyBestScore: Math.max(0, Math.floor(data.dailyBestScore ?? 0)),
           muted: Boolean(data.muted),
@@ -228,6 +248,11 @@ export function exportSaveCode(data: SaveData): string {
     highScore: Math.max(0, Math.floor(data.highScore)),
     bestWave: Math.max(1, Math.floor(data.bestWave)),
     bestBossRush: Math.max(0, Math.floor(data.bestBossRush ?? 0)),
+    bestHeatCleared: clampHeatLevel(data.bestHeatCleared),
+    selectedHeat: Math.min(
+      clampHeatLevel(data.selectedHeat),
+      getMaxUnlockedHeat(clampHeatLevel(data.bestHeatCleared), Math.max(1, Math.floor(data.bestWave)))
+    ),
     dailyDateKey: typeof data.dailyDateKey === 'string' ? data.dailyDateKey.slice(0, 10) : '',
     dailyBestScore: Math.max(0, Math.floor(data.dailyBestScore ?? 0)),
     muted: Boolean(data.muted),
@@ -271,6 +296,16 @@ export function importSaveCode(code: string): SaveData | null {
         typeof parsed.bestBossRush === 'number' && Number.isFinite(parsed.bestBossRush)
           ? Math.max(0, Math.floor(parsed.bestBossRush))
           : 0,
+      bestHeatCleared: clampHeatLevel(parsed.bestHeatCleared),
+      selectedHeat: Math.min(
+        clampHeatLevel(parsed.selectedHeat),
+        getMaxUnlockedHeat(
+          clampHeatLevel(parsed.bestHeatCleared),
+          typeof parsed.bestWave === 'number' && Number.isFinite(parsed.bestWave)
+            ? Math.max(1, Math.floor(parsed.bestWave))
+            : 1
+        )
+      ),
       dailyDateKey: typeof parsed.dailyDateKey === 'string' ? parsed.dailyDateKey.slice(0, 10) : '',
       dailyBestScore:
         typeof parsed.dailyBestScore === 'number' && Number.isFinite(parsed.dailyBestScore)

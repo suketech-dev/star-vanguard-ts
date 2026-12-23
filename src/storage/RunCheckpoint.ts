@@ -12,6 +12,7 @@ export interface RunCheckpoint {
   savedAt: number;
   mode: 'PLAYING' | 'PAUSED' | 'DRAFT';
   runMode: RunMode;
+  heatLevel?: number;
   dailyDateKey: string;
   waveNum: number;
   score: number;

@@ -1,4 +1,5 @@
 import './style.css';
+import { getHeatConfig } from './data/ascension';
 import { getEvoFormConfig } from './data/evolution';
 import { hasClaimableMedal } from './data/medals';
 import { getShipConfig } from './data/ships';
@@ -122,6 +123,10 @@ function bootstrap(): void {
   let hangarOpen = false;
 
   const menuHigh = document.getElementById('menu-high') as HTMLElement;
+  const heatDownBtn = document.getElementById('btn-heat-down') as HTMLButtonElement;
+  const heatUpBtn = document.getElementById('btn-heat-up') as HTMLButtonElement;
+  const heatTitleEl = document.getElementById('heat-title') as HTMLElement;
+  const heatSubEl = document.getElementById('heat-sub') as HTMLElement;
   const menuShipIcon = document.getElementById('menu-ship-icon') as HTMLCanvasElement;
   const menuShipName = document.getElementById('menu-ship-name') as HTMLElement;
   const menuScrapEl = document.getElementById('menu-scrap') as HTMLElement;
@@ -172,7 +177,12 @@ function bootstrap(): void {
   const updateHud = (s: HudSnapshot) => {
     lastHud = s;
     scoreEl.textContent = String(s.score).padStart(6, '0');
-    waveEl.textContent = s.runMode === 'boss_rush' ? `BR${s.wave}` : `W${s.wave}`;
+    waveEl.textContent =
+      s.runMode === 'boss_rush'
+        ? `BR${s.wave}`
+        : s.runMode === 'arcade' && s.activeHeat > 0
+          ? `W${s.wave} H${s.activeHeat}`
+          : `W${s.wave}`;
     waveEl.classList.toggle('rush', s.runMode === 'boss_rush');
     waveEl.classList.toggle('daily', s.runMode === 'daily');
     killsEl.textContent = String(s.kills);
@@ -279,6 +289,17 @@ function bootstrap(): void {
 
     menuHigh.textContent = String(s.highScore);
     menuBestWave.textContent = `W${s.bestWave}`;
+    const heatCfg = getHeatConfig(s.selectedHeat);
+    heatTitleEl.textContent = `HEAT ${heatCfg.level} · ${heatCfg.name}`;
+    heatTitleEl.style.color = heatCfg.color;
+    heatSubEl.textContent =
+      s.maxUnlockedHeat <= 0
+        ? 'CLEAR W5 TO UNLOCK HEAT 1'
+        : s.selectedHeat === 0
+          ? `UNLOCKED UP TO HEAT ${s.maxUnlockedHeat}`
+          : heatCfg.summary;
+    heatDownBtn.disabled = s.selectedHeat <= 0;
+    heatUpBtn.disabled = s.selectedHeat >= s.maxUnlockedHeat;
     menuScrapEl.textContent = String(s.totalScrap);
     const canAffordUpg = UPGRADE_CONFIGS.some((u) => {
       const lv = s.upgrades[u.key] ?? 0;
@@ -341,6 +362,8 @@ function bootstrap(): void {
     hangarOpen = false;
     engine.startGame('arcade');
   });
+  heatDownBtn?.addEventListener('click', () => engine.adjustHeat(-1));
+  heatUpBtn?.addEventListener('click', () => engine.adjustHeat(1));
   document.getElementById('btn-boss-rush')?.addEventListener('click', () => {
     hangarOpen = false;
     engine.startGame('boss_rush');
