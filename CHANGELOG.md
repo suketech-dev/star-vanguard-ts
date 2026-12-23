@@ -3,6 +3,11 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.5.2] - 2026-12-23
+### Changed (Main Menu UX Reorder)
+- **Main Menu (`index.html`, `src/style.css`)**: จัดเรียงลำดับบนลงล่างตามการใช้งานจริง: `Logo & Records` -> `Active Ship & Hangar Dock` -> `Ascension Heat` -> `Black Market` -> `PLAY ARCADE` + `BOSS RUSH / DAILY RUN` (โซนล่างใกล้นิ้วโป้ง) -> `Hints`
+- ปรับกรอบ/สีปุ่ม `BLACK MARKET` ให้เข้าชุดกับ `heat-bar` และ `menu-loadout-dock` และเพิ่มความคมชัดข้อความคำแนะนำด้านล่าง
+
 ## [4.5.1] - 2026-12-23
 ### Fixed (Final Polish — OTA Checkpoint Parity)
 - **RunCheckpoint (`src/storage/RunCheckpoint.ts`, `src/engine/GameEngine.ts`)**: บันทึกและกู้คืน `activeContracts` (Black Market) และคำนวณ `glass_cannon` (`getCursedDmgMult`) ซ้ำตอน resume หลัง Force Update กลางรัน

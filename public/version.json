@@ -1,7 +1,7 @@
 {
-  "version": "4.5.1",
+  "version": "4.5.2",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Final Polish v4.5.1: คืนค่า Black Market contracts และโบนัสดาเมจ GLASS CANNON หลัง Force Update กลางรัน พร้อมซิงก์ชุดเทสต์ครบ 80 เคส",
+  "notes": "จัดเรียงเมนูหลักใหม่ให้ไหลลื่นและกดง่ายขึ้นด้วยนิ้วโป้ง: ยาน/Hangar -> Heat -> Black Market -> PLAY ARCADE / Boss Rush / Daily Run",
   "downloadUrl": ""
 }
