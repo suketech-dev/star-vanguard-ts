@@ -1415,15 +1415,16 @@ button:focus-visible {
 }
 
 .cta-btn.rush {
+  margin-top: 8px;
   background: #b91c1c;
   color: #fff7ed;
   border-color: #fbbf24;
-  box-shadow: 0 3px 0 #7f1d1d, inset 0 2px 0 rgba(255, 255, 255, 0.22);
+  box-shadow: inset 2px 2px 0 #f87171, inset -2px -2px 0 #7f1d1d, 3px 3px 0 #000000;
 }
 
 .cta-btn.rush:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #7f1d1d;
+  transform: translate(1px, 1px);
+  box-shadow: inset -2px -2px 0 #f87171, inset 2px 2px 0 #7f1d1d, 2px 2px 0 #000000;
 }
 
 .rush-badge {
