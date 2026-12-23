@@ -1,4 +1,5 @@
 import { clampHeatLevel, getMaxUnlockedHeat } from '../data/ascension';
+import { normalizeArmedContracts, type BlackMarketContractId } from '../data/blackMarket';
 import { normalizeClaimedMedals, type MedalId } from '../data/medals';
 import {
   createDefaultGearState,
@@ -40,6 +41,7 @@ export interface SaveData {
   shipMastery: ShipMasteryState;
   gear: GearState;
   claimedMedals: MedalId[];
+  armedContracts: BlackMarketContractId[];
 }
 
 const DEFAULT_SAVE: SaveData = {
@@ -64,6 +66,7 @@ const DEFAULT_SAVE: SaveData = {
   shipMastery: { ...DEFAULT_SHIP_MASTERY },
   gear: createDefaultGearState(),
   claimedMedals: [],
+  armedContracts: [],
 };
 
 export function clampTouchSensitivity(value: unknown): number {
@@ -125,6 +128,7 @@ export class SaveManager {
           unlockedShips: ['vanguard'],
           shipMastery: { ...DEFAULT_SHIP_MASTERY },
           gear: createDefaultGearState(),
+          armedContracts: [],
         };
       }
       const parsed = JSON.parse(raw) as Partial<SaveData>;
@@ -179,6 +183,7 @@ export class SaveManager {
         shipMastery: normalizeShipMastery(parsed.shipMastery),
         gear: normalizeGearState(parsed.gear),
         claimedMedals: normalizeClaimedMedals(parsed.claimedMedals),
+        armedContracts: normalizeArmedContracts(parsed.armedContracts),
       };
     } catch {
       return {
@@ -188,6 +193,7 @@ export class SaveManager {
         shipMastery: { ...DEFAULT_SHIP_MASTERY },
         gear: createDefaultGearState(),
         claimedMedals: [],
+        armedContracts: [],
       };
     }
   }
@@ -224,6 +230,7 @@ export class SaveManager {
           shipMastery: normalizeShipMastery(data.shipMastery),
           gear: normalizeGearState(data.gear),
           claimedMedals: normalizeClaimedMedals(data.claimedMedals),
+          armedContracts: normalizeArmedContracts(data.armedContracts),
         })
       );
     } catch {
@@ -281,6 +288,7 @@ export function exportSaveCode(data: SaveData): string {
     shipMastery: normalizeShipMastery(data.shipMastery),
     gear: normalizeGearState(data.gear),
     claimedMedals: normalizeClaimedMedals(data.claimedMedals),
+    armedContracts: normalizeArmedContracts(data.armedContracts),
   };
   return SAVE_BACKUP_PREFIX + encodeBase64Utf8(JSON.stringify(clean));
 }
@@ -343,6 +351,7 @@ export function importSaveCode(code: string): SaveData | null {
       shipMastery: normalizeShipMastery(parsed.shipMastery),
       gear: normalizeGearState(parsed.gear),
       claimedMedals: normalizeClaimedMedals(parsed.claimedMedals),
+      armedContracts: normalizeArmedContracts(parsed.armedContracts),
     };
   } catch {
     return null;

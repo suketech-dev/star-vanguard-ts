@@ -23,7 +23,7 @@ export function renderDraftView(
       const cfg = getModuleConfig(modId);
       const nextLvl = (s.modules[modId] ?? 0) + 1;
       const card = document.createElement('button');
-      card.className = 'draft-card';
+      card.className = cfg.cursed ? 'draft-card cursed' : 'draft-card';
       card.style.borderColor = cfg.color;
 
       const badge = document.createElement('span');
@@ -40,8 +40,8 @@ export function renderDraftView(
       title.style.color = cfg.color;
       title.textContent = cfg.label;
       const lv = document.createElement('span');
-      lv.className = 'draft-lv';
-      lv.textContent = `LV${nextLvl}`;
+      lv.className = cfg.cursed ? 'draft-lv cursed-tag' : 'draft-lv';
+      lv.textContent = cfg.cursed ? 'CURSED' : `LV${nextLvl}`;
       head.append(title, lv);
 
       const desc = document.createElement('div');

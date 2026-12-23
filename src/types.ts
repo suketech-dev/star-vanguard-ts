@@ -1,3 +1,4 @@
+import type { BlackMarketContractId } from './data/blackMarket';
 import type { EvoForm } from './data/evolution';
 import type { GearState } from './data/gear';
 import type { MedalId } from './data/medals';
@@ -82,6 +83,8 @@ export interface HudSnapshot {
   shipMastery: ShipMasteryState;
   gear: GearState;
   claimedMedals: readonly MedalId[];
+  armedContracts: readonly BlackMarketContractId[];
+  activeContracts: readonly BlackMarketContractId[];
   grazeCount: number;
   combo: number;
   comboTimer: number;

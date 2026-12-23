@@ -3,6 +3,16 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.5.0] - 2026-12-23
+### Added (Wave C — Endgame Scrap Sink & Cursed Modules)
+- **Pre-Run Black Market** (`src/data/blackMarket.ts`): สัญญาเสริม 4 แบบก่อนเริ่มรัน (`extra_reroll` 60 SCR, `start_shield` 90 SCR, `start_module` 120 SCR, `double_scrap` 150 SCR) แบบ toggle ได้บนเมนูหลัก หัก Scrap เมื่อเริ่มรันจริง
+- **Cursed / High-Risk Modules** (`src/data/modules.ts`): เพิ่มโมดูลต้องคำสาป 2 ชิ้น — `GLASS CANNON` (+45% DMG / -1 Max HP) และ `OVERVOLT CORE` (+35% RoF / -25% Scrap) พร้อมกรอบคำเตือนสีแดงและป้าย `CURSED` ใน Draft
+- **Unit Tests** (`tests/waveC.test.ts`): เพิ่ม 3 เคสทดสอบ Black Market, `SaveManager.armedContracts` และตัวคูณ Cursed Modules
+
+### Fixed
+- ปรับ `tierScale` ของบอส MK-2+ ใน `src/entities/Boss.ts` จาก `0.45` เป็น `0.9` เพื่อให้ `W30 ABYSSAL KRAKEN MK-2` มี HP สูงกว่า `W25 CHRONO WEAVER`
+- อัปเดต assertion ใน `tests/core.test.ts` (บอส 5 ตัว, `shipMastery.spectre`, Boss Rush stage 6) และ `tests/combat.test.ts` (`MODULE_CONFIGS.length === 10`)
+
 ## [4.4.0] - 2026-12-23
 ### Added
 - **Wave B — 5th Boss `CHRONO WEAVER` (`src/data/bosses.ts`, `src/entities/Boss.ts`)**: Clockwork celestial boss at Wave 25 (and Boss Rush Stage 5) featuring `720` base HP, 6 orbiting pixel hourglass nodes, chrono-ring bursts, and dual phase-2 beams (`[x - 34, x + 34]`).

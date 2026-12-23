@@ -466,11 +466,11 @@ describe('v1.4.0: 5 Distinct Stage Bosses & Sub-Parts', () => {
     expect(getBossConfig(30).archetype).toBe('dreadnought');
     expect(getBossConfig(30).displayName).toBe('ABYSSAL KRAKEN MK-2');
 
-    const w5 = new Boss();
-    w5.spawn(getWaveScript(5).hpScale, 5);
+    const w25 = new Boss();
+    w25.spawn(getWaveScript(25).hpScale, 25);
     const w30 = new Boss();
     w30.spawn(getWaveScript(30).hpScale, 30);
-    expect(w30.maxHp).toBeGreaterThan(w5.maxHp);
+    expect(w30.maxHp).toBeGreaterThan(w25.maxHp);
   });
 
   it('destroys Solar Seraph wing sub-part when taking lethal sub-part damage', () => {

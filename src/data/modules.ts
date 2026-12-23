@@ -6,7 +6,9 @@ export type ModuleId =
   | 'emp_charge'
   | 'missiles'
   | 'rapid_core'
-  | 'blast_nova';
+  | 'blast_nova'
+  | 'glass_cannon'
+  | 'overvolt_core';
 
 export type SynergyId =
   | 'rail_arc'
@@ -27,6 +29,7 @@ export interface ModuleConfig {
   readonly desc: string;
   readonly maxLevel: number;
   readonly color: string;
+  readonly cursed?: boolean;
 }
 
 export interface SynergyConfig {
@@ -107,6 +110,24 @@ export const MODULE_CONFIGS: readonly ModuleConfig[] = [
     maxLevel: 2,
     color: '#fb7185',
   },
+  {
+    id: 'glass_cannon',
+    label: 'GLASS CANNON',
+    badge: 'GLS',
+    desc: '+45% DMG / -1 MAX HP · ดาเมจ +45% แต่ HP สูงสุด -1',
+    maxLevel: 1,
+    color: '#f43f5e',
+    cursed: true,
+  },
+  {
+    id: 'overvolt_core',
+    label: 'OVERVOLT CORE',
+    badge: 'OVL',
+    desc: '+35% ROF / -25% SCR · ยิงไว +35% แต่ดรอป Scrap -25%',
+    maxLevel: 1,
+    color: '#f59e0b',
+    cursed: true,
+  },
 ] as const;
 
 export const SYNERGY_CONFIGS: readonly SynergyConfig[] = [
@@ -164,6 +185,8 @@ export function createDefaultModules(): RunModulesState {
     missiles: 0,
     rapid_core: 0,
     blast_nova: 0,
+    glass_cannon: 0,
+    overvolt_core: 0,
   };
 }
 
@@ -218,6 +241,7 @@ function pickWeighted(
   const picked: ModuleConfig[] = [];
   while (picked.length < count && remaining.length > 0) {
     const weights = remaining.map((m) => {
+      if (m.cursed) return 0.72;
       const hint = getSynergyHintForModule(current, m.id);
       if (hint?.unlocksNow) return 2.1;
       if (hint) return 1.5;
@@ -278,6 +302,18 @@ export function getRapidCoreOdMult(level: number): number {
   if (level >= 2) return 1.4;
   if (level === 1) return 1.2;
   return 1.0;
+}
+
+export function getCursedDmgMult(glassCannonLevel: number): number {
+  return glassCannonLevel >= 1 ? 1.45 : 1.0;
+}
+
+export function getCursedRofMult(overvoltCoreLevel: number): number {
+  return overvoltCoreLevel >= 1 ? 0.65 : 1.0;
+}
+
+export function getCursedScrapMult(overvoltCoreLevel: number): number {
+  return overvoltCoreLevel >= 1 ? 0.75 : 1.0;
 }
 
 export function calcEmpEnemyDamage(

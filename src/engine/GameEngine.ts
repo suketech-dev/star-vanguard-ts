@@ -6,15 +6,25 @@ import {
   type RunStats,
 } from '../data/missions';
 import {
+  getContractConfig,
+  getContractEnemyHpMult,
+  getContractScrapMult,
+  type BlackMarketContractId,
+} from '../data/blackMarket';
+import {
   calcDraftSkipScrap,
   calcEmpBossDamage,
   calcEmpEnemyDamage,
   createDefaultModules,
   DEFAULT_DRAFT_REROLLS,
+  getCursedDmgMult,
+  getCursedRofMult,
+  getCursedScrapMult,
   getNaniteKillThreshold,
   getRapidCoreOdMult,
   getRapidCoreRofMult,
   hasSynergy,
+  MODULE_CONFIGS,
   rollDraftChoices,
   type ModuleId,
   type RunModulesState,
@@ -150,6 +160,7 @@ export class GameEngine {
   private feverTimer = 0;
   private emergencyEmpLeft = 0;
   private modules: RunModulesState = createDefaultModules();
+  private activeContracts: BlackMarketContractId[] = [];
   private draftChoices: ModuleId[] = [];
   private draftRerollsLeft = DEFAULT_DRAFT_REROLLS;
   private inNovaShatter = false;
@@ -261,6 +272,7 @@ export class GameEngine {
     this.feverTimer = 0;
     this.emergencyEmpLeft = gearFx.emergencyEmpCharges;
     this.modules = createDefaultModules();
+    this.activeContracts = [];
     this.draftChoices = [];
     this.draftRerollsLeft = DEFAULT_DRAFT_REROLLS;
     this.inNovaShatter = false;
@@ -294,6 +306,35 @@ export class GameEngine {
     );
     if (gearFx.wave1Shield) {
       this.player.shield = true;
+    }
+    // Wave C: Apply affordable Pre-Run Black Market contracts
+    if (this.save.armedContracts.length > 0) {
+      const remaining: BlackMarketContractId[] = [];
+      for (const cid of this.save.armedContracts) {
+        const cfg = getContractConfig(cid);
+        if (this.save.totalScrap >= cfg.cost) {
+          this.save.totalScrap -= cfg.cost;
+          this.activeContracts.push(cid);
+          this.saveDirty = true;
+        } else {
+          remaining.push(cid);
+        }
+      }
+      this.save.armedContracts = remaining;
+      if (this.activeContracts.includes('extra_reroll')) {
+        this.draftRerollsLeft += 2;
+      }
+      if (this.activeContracts.includes('start_shield')) {
+        this.player.shield = true;
+        this.player.bombs += 1;
+      }
+      if (this.activeContracts.includes('start_module')) {
+        const nonCursed = MODULE_CONFIGS.filter((m) => !m.cursed);
+        const rng = this.dailyRng ?? Math.random;
+        const pick = nonCursed[Math.floor(rng() * nonCursed.length)];
+        if (pick) this.modules[pick.id] = 1;
+      }
+      this.flushSave();
     }
     if (this.runMode === 'boss_rush') {
       // Combat-ready Boss Rush start: Lv.4 MK-II STRIKER + min Weapon T3
@@ -638,6 +679,23 @@ export class GameEngine {
     return this.applyShopResult(purchaseOrEquipGear(this.save, id));
   }
 
+  toggleBlackMarketContract(id: BlackMarketContractId): boolean {
+    const idx = this.save.armedContracts.indexOf(id);
+    if (idx >= 0) {
+      this.save.armedContracts.splice(idx, 1);
+    } else {
+      const cfg = getContractConfig(id);
+      if (this.save.totalScrap < cfg.cost) return false;
+      this.save.armedContracts.push(id);
+    }
+    this.audio.unlock();
+    this.saveDirty = true;
+    this.flushSave();
+    this.audio.powerUp();
+    this.emitHud();
+    return true;
+  }
+
   claimMedal(id: MedalId): boolean {
     if (!claimMedalReward(this.save, id)) return false;
     this.audio.unlock();
@@ -656,6 +714,15 @@ export class GameEngine {
     if (this.mode !== 'DRAFT' || !this.draftChoices.includes(id)) return;
     this.audio.unlock();
     this.modules[id] = (this.modules[id] ?? 0) + 1;
+    if (id === 'glass_cannon') {
+      this.player.maxHp = Math.max(1, this.player.maxHp - 1);
+      this.player.hp = Math.min(this.player.hp, this.player.maxHp);
+      this.player.gearDmgMult =
+        getGearEffectBonus(this.save.gear).dmgMult * getCursedDmgMult(this.modules.glass_cannon);
+      this.spawnFloatingText(this.player.x, this.player.y - 24, '+45% DMG / -1 HP', '#f43f5e');
+    } else if (id === 'overvolt_core') {
+      this.spawnFloatingText(this.player.x, this.player.y - 24, '+35% ROF / -25% SCR', '#f59e0b');
+    }
     this.draftChoices = [];
     this.mode = 'PLAYING';
     this.lastTs = performance.now();
@@ -927,7 +994,9 @@ export class GameEngine {
   private grantScrap(baseAmount: number): number {
     const dailyMult = this.runMode === 'daily' ? 1.25 : 1;
     const heatMult = this.runMode === 'arcade' ? getHeatConfig(this.activeHeat).scrapMult : 1;
-    this.scrapFrac += baseAmount * getScrapMultiplier(this.save.upgrades.greed) * dailyMult * heatMult;
+    const contractScrapMult = getContractScrapMult(this.activeContracts);
+    const cursedScrapMult = getCursedScrapMult(this.modules.overvolt_core);
+    this.scrapFrac += baseAmount * getScrapMultiplier(this.save.upgrades.greed) * dailyMult * heatMult * contractScrapMult * cursedScrapMult;
     const whole = Math.floor(this.scrapFrac);
     if (whole > 0) {
       this.scrapFrac -= whole;
@@ -1303,7 +1372,7 @@ export class GameEngine {
       overdrive: this.overdriveTimer > 0,
       pierce: this.modules.pierce,
       repairPodEx: hasSynergy(this.modules, 'repair_pod'),
-      rofMult: getRapidCoreRofMult(this.modules.rapid_core),
+      rofMult: getRapidCoreRofMult(this.modules.rapid_core) * getCursedRofMult(this.modules.overvolt_core),
       hyperRailEx: hasSynergy(this.modules, 'hyper_rail'),
     };
     if (this.player.tryFire(this.playerBullets, fireOpts)) {
@@ -1325,7 +1394,7 @@ export class GameEngine {
           this.runMode === 'boss_rush'
             ? this.waveDirector.currentWave * 5
             : this.waveDirector.currentWave;
-        this.boss.spawn(sp.hpScale, bossWave);
+        this.boss.spawn(sp.hpScale * getContractEnemyHpMult(this.activeContracts), bossWave);
         this.lastBossPhase = 1;
       } else if (sp.type === 'meteor') {
         const mx =
@@ -1340,7 +1409,14 @@ export class GameEngine {
         });
       } else {
         const enemy = createEnemyFromSpawn(sp, this.player.x);
-        if (enemy) this.enemies.push(enemy);
+        if (enemy) {
+          const cHpMult = getContractEnemyHpMult(this.activeContracts);
+          if (cHpMult > 1) {
+            enemy.hp = Math.round(enemy.hp * cHpMult);
+            enemy.maxHp = enemy.hp;
+          }
+          this.enemies.push(enemy);
+        }
       }
     }
 
@@ -1751,6 +1827,8 @@ export class GameEngine {
         ranks: { ...this.save.gear.ranks },
       },
       claimedMedals: [...this.save.claimedMedals],
+      armedContracts: [...this.save.armedContracts],
+      activeContracts: [...this.activeContracts],
       grazeCount: this.grazeCount,
       combo: this.combo,
       comboTimer: this.comboTimer,

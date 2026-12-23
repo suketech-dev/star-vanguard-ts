@@ -123,7 +123,7 @@ import {
 
 describe('v4.0.0: Module Draft 2.0 (8 Modules, 6 Synergies, Reroll & Skip)', () => {
   it('exposes 8 modules and 6 synergies including Salvo Storm, Hyper Rail, and Supernova', () => {
-    expect(MODULE_CONFIGS.length).toBe(8);
+    expect(MODULE_CONFIGS.length).toBe(10);
     expect(SYNERGY_CONFIGS.length).toBe(6);
 
     const base = createDefaultModules();

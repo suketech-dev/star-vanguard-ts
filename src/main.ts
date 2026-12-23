@@ -1,5 +1,6 @@
 import './style.css';
 import { getHeatConfig } from './data/ascension';
+import { BLACK_MARKET_CONTRACTS, calcArmedContractsCost } from './data/blackMarket';
 import { getEvoFormConfig } from './data/evolution';
 import { hasClaimableMedal } from './data/medals';
 import { getShipConfig } from './data/ships';
@@ -136,6 +137,9 @@ function bootstrap(): void {
   const heatUpBtn = document.getElementById('btn-heat-up') as HTMLButtonElement;
   const heatTitleEl = document.getElementById('heat-title') as HTMLElement;
   const heatSubEl = document.getElementById('heat-sub') as HTMLElement;
+  const bmCostEl = document.getElementById('bm-cost') as HTMLElement;
+  const bmGridEl = document.getElementById('bm-grid') as HTMLElement;
+  let lastBmKey = '';
   const menuShipIcon = document.getElementById('menu-ship-icon') as HTMLCanvasElement;
   const menuShipName = document.getElementById('menu-ship-name') as HTMLElement;
   const menuScrapEl = document.getElementById('menu-scrap') as HTMLElement;
@@ -315,6 +319,33 @@ function bootstrap(): void {
           : heatCfg.desc;
     heatDownBtn.disabled = s.selectedHeat <= 0;
     heatUpBtn.disabled = s.selectedHeat >= s.maxUnlockedHeat;
+    const bmCost = calcArmedContractsCost(s.armedContracts);
+    bmCostEl.textContent = bmCost > 0 ? `${bmCost} SCR` : '0 SCR';
+    const bmKey = `${s.totalScrap}|${s.armedContracts.join(',')}`;
+    if (bmKey !== lastBmKey) {
+      lastBmKey = bmKey;
+      bmGridEl.innerHTML = '';
+      for (const c of BLACK_MARKET_CONTRACTS) {
+        const armed = s.armedContracts.includes(c.id);
+        const canAfford = armed || s.totalScrap >= c.cost;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `bm-pill${armed ? ' is-armed' : ''}${!canAfford ? ' is-locked' : ''}`;
+        btn.style.setProperty('--bm-color', c.color);
+        btn.title = c.desc;
+        btn.disabled = !armed && s.totalScrap < c.cost;
+        const lbl = document.createElement('span');
+        lbl.textContent = c.shortLabel;
+        const pr = document.createElement('span');
+        pr.className = 'bm-price';
+        pr.textContent = `${c.cost}`;
+        btn.append(lbl, pr);
+        btn.addEventListener('click', () => {
+          engine.toggleBlackMarketContract(c.id);
+        });
+        bmGridEl.appendChild(btn);
+      }
+    }
     menuScrapEl.textContent = String(s.totalScrap);
     const canAffordUpg = UPGRADE_CONFIGS.some((u) => {
       const lv = s.upgrades[u.key] ?? 0;

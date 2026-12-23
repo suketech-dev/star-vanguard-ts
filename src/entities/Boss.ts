@@ -76,7 +76,7 @@ export class Boss {
     this.name = cfg.displayName;
     this.x = LOGICAL_W / 2;
     this.y = -48;
-    const tierScale = 1 + Math.max(0, cfg.tier - 1) * 0.45;
+    const tierScale = 1 + Math.max(0, cfg.tier - 1) * 0.9;
     this.hp = Math.round(cfg.baseHp * hpScale * tierScale);
     this.maxHp = this.hp;
     this.phase = 1;
