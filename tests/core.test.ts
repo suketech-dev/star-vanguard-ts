@@ -16,6 +16,7 @@ import {
   getExpRequiredForNextLevel,
 } from '../src/data/evolution';
 import { buildEvolvedRows, SHIP_SPRITES } from '../src/systems/ShipSprites';
+import { getBulletToneRamp, PLAYER_PROJECTILE_SPRITES } from '../src/systems/ProjectileSprites';
 import {
   createDefaultGearState,
   getGearEffectBonus,
@@ -749,5 +750,32 @@ describe('v2.3.0: Boss Rush Mode Gauntlet', () => {
     const spawns = dir.update(0.5);
     expect(spawns).toHaveLength(1);
     expect(spawns[0].type).toBe('boss');
+  });
+});
+
+
+describe('v2.4.0: 16-Bit Projectile Sprite Design System', () => {
+  it('provides valid 2-frame rectangular pixel grids for all 5 player weapon kinds', () => {
+    const kinds = ['plasma', 'laser', 'lance', 'crystal', 'missile'] as const;
+    for (const kind of kinds) {
+      const set = PLAYER_PROJECTILE_SPRITES[kind];
+      expect(set.frames).toHaveLength(2);
+      for (const frame of set.frames) {
+        expect(frame.length).toBeGreaterThanOrEqual(8);
+        const w = frame[0].length;
+        expect(w).toBeGreaterThanOrEqual(5);
+        for (const row of frame) {
+          expect(row.length).toBe(w);
+        }
+      }
+    }
+  });
+
+  it('derives valid 3-tone hex shading ramps for bullet palettes', () => {
+    const ramp = getBulletToneRamp('#c084fc', '#f5d0fe');
+    expect(ramp.deep).toMatch(/^#[0-9a-f]{6}$/);
+    expect(ramp.mid).toBe('#c084fc');
+    expect(ramp.glow).toMatch(/^#[0-9a-f]{6}$/);
+    expect(ramp.high).toBe('#f5d0fe');
   });
 });
