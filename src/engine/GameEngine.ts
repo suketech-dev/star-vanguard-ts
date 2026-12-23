@@ -48,6 +48,7 @@ import { AudioSynth } from '../systems/AudioSynth';
 import { BackgroundFX } from '../systems/BackgroundFX';
 import { renderGameScene } from './GameRenderer';
 import { purchaseGearUpgrade, purchaseOrEquipGear, purchaseShipMastery, purchaseUpgrade, selectOrPurchaseShip, type ShopResult } from '../systems/ShopService';
+import { checkBossLaserHit, updateEnemyBulletsCombat, updateScrapMagnetCombat } from '../systems/CombatSystem';
 import { emitExplosion, emitFloatingText, emitRingParticle } from '../systems/VfxSystem';
 import { CollisionSystem } from '../systems/CollisionSystem';
 import { WaveDirector } from '../systems/WaveDirector';
@@ -1179,87 +1180,39 @@ export class GameEngine {
     // Boss
     this.boss.update(dt, this.enemyBullets, () => this.audio.bossWarn(), this.player.x, this.player.y);
     this.syncBgm();
-    if (this.boss.active && this.boss.phase === 2 && this.boss.laser.firing) {
-      const hw = this.boss.laser.width * 0.5;
-      if (this.player.y > this.boss.y + 16) {
-        for (const lx of this.boss.getLaserBeams()) {
-          if (Math.abs(this.player.x - lx) <= hw + this.player.hitboxR) {
-            this.damagePlayer();
-            break;
-          }
-        }
-      }
+    if (checkBossLaserHit(this.boss, this.player)) {
+      this.damagePlayer();
     }
 
-    // Enemy bullets
-    for (const b of this.enemyBullets.items) {
-      if (!b.active) continue;
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-      if (b.y < -14 || b.y > LOGICAL_H + 14 || b.x < -14 || b.x > LOGICAL_W + 14) {
-        b.active = false;
-        continue;
-      }
-      if (
-        CollisionSystem.circleHit(
-          this.player.x,
-          this.player.y,
-          this.player.hitboxR,
-          b.x,
-          b.y,
-          b.r
-        )
-      ) {
-        b.active = false;
-        this.damagePlayer();
-      } else if (
-        !b.grazed &&
-        CollisionSystem.circleHit(
-          this.player.x,
-          this.player.y,
-          this.player.hitboxR + 13 + getShipConfig(this.player.shipId).grazeBonus + getShipMasteryBonus(this.player.shipId, this.player.masteryLevel).grazeBonus,
-          b.x,
-          b.y,
-          b.r
-        )
-      ) {
-        b.grazed = true;
+    // Enemy bullets & Graze
+    const grazeBonus =
+      getShipConfig(this.player.shipId).grazeBonus +
+      getShipMasteryBonus(this.player.shipId, this.player.masteryLevel).grazeBonus;
+    updateEnemyBulletsCombat(this.enemyBullets, this.player, dt, grazeBonus, {
+      onPlayerHit: () => this.damagePlayer(),
+      onGraze: () => {
         this.grazeCount += 1;
         this.addScore(25);
         this.comboTimer = Math.min(2.6, this.comboTimer + 0.45);
         this.addOverdrive(14);
         this.audio.graze();
         this.spawnRingParticle(this.player.x, this.player.y, '#fde047', 8);
-      }
-    }
+      },
+    });
 
     // Scrap magnet & collection
-    for (const s of this.scraps.items) {
-      if (!s.active) continue;
-      s.life -= dt;
-      s.vy += 120 * dt;
-      const dx = this.player.x - s.x;
-      const dy = this.player.y - s.y;
-      const d = Math.hypot(dx, dy);
-      const magnetR = 56 + this.save.upgrades.magnet * 24;
-      if (d < magnetR) {
-        const pull = (240 + this.save.upgrades.magnet * 30) * dt;
-        s.x += (dx / (d || 1)) * pull;
-        s.y += (dy / (d || 1)) * pull;
-      } else {
-        s.x += s.vx * dt;
-        s.y += s.vy * dt;
-      }
-      if (d < 14) {
-        s.active = false;
-        const gain = this.feverTimer > 0 ? 2 : 1;
+    updateScrapMagnetCombat(
+      this.scraps,
+      this.player,
+      dt,
+      this.save.upgrades.magnet,
+      this.feverTimer > 0,
+      (gain, value) => {
         this.grantScrap(gain);
-        this.addScore(s.value);
+        this.addScore(value);
         this.audio.scrap();
-      } else if (s.y > LOGICAL_H + 16 || s.life <= 0) {
-        s.active = false;
       }
-    }
+    );
 
     // Power-ups
     for (let i = this.powerUps.length - 1; i >= 0; i--) {
