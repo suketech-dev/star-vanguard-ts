@@ -177,6 +177,7 @@ describe('SaveManager', () => {
       shipMastery: { vanguard: 0, phantom: 0, titan: 0, nova: 0, spectre: 0 },
       gear: createDefaultGearState(),
       claimedMedals: [],
+      armedContracts: [],
     });
   });
 
@@ -226,6 +227,7 @@ describe('SaveManager', () => {
         },
       },
       claimedMedals: [],
+      armedContracts: [],
     });
     expect(mgr.load()).toEqual({
       highScore: 12345,
@@ -260,6 +262,7 @@ describe('SaveManager', () => {
         },
       },
       claimedMedals: [],
+      armedContracts: [],
     });
   });
 });
@@ -315,7 +318,7 @@ describe('Post-Boss Module Draft & EMP Scaling', () => {
     expect(firstRoll.length).toBe(3);
     expect(new Set(firstRoll.map((m) => m.id)).size).toBe(3);
 
-    const allMaxed = { pierce: 2, drones: 2, chain: 2, nanite: 2, emp_charge: 2, missiles: 2, rapid_core: 2, blast_nova: 2 };
+    const allMaxed = { pierce: 2, drones: 2, chain: 2, nanite: 2, emp_charge: 2, missiles: 2, rapid_core: 2, blast_nova: 2, glass_cannon: 1, overvolt_core: 1 };
     expect(rollDraftChoices(allMaxed, 3)).toEqual([]);
   });
 
