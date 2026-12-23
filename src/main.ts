@@ -6,7 +6,12 @@ import { getShipConfig } from './data/ships';
 import { getUpgradeCost, UPGRADE_CONFIGS } from './data/upgrades';
 import { GameEngine } from './engine/GameEngine';
 import { PixelFont } from './systems/PixelFont';
-import { APP_VERSION, applyHardUpdate, checkForRemoteUpdate } from './systems/UpdateChecker';
+import {
+  APP_VERSION,
+  applyHardUpdate,
+  checkForRemoteUpdateDetailed,
+  type UpdateCheckResult,
+} from './systems/UpdateChecker';
 import { LOGICAL_H, LOGICAL_W, WEAPON_TIERS, type HudSnapshot } from './types';
 import { renderHangarView, resetHangarCache } from './ui/HangarView';
 import { renderDraftView, renderMissionsView, renderModChipsView, resetDraftCache } from './ui/HudView';
@@ -552,26 +557,63 @@ bootstrap();
 fitCanvasToSlot();
 runLoadScreen();
 
-function showForceUpdateGate(nextWorker: ServiceWorker | null, remoteVersion?: string): void {
+let pendingUpdateInfo: UpdateCheckResult | null = null;
+let dismissedOptionalVersion: string | null = null;
+let patchCheckInFlight = false;
+const PATCH_POLL_INTERVAL_MS = 180_000;
+
+function showForceUpdateGate(
+  nextWorker: ServiceWorker | null,
+  info: UpdateCheckResult
+): void {
+  if (!info.mandatory && dismissedOptionalVersion === info.version) return;
   if (nextWorker) pendingUpdateWorker = nextWorker;
-  if (remoteVersion) pendingRemoteVersion = remoteVersion;
+  pendingRemoteVersion = info.version;
+  pendingUpdateInfo = info;
 
   const overlay = document.getElementById('overlay-update');
+  const panelEl = document.getElementById('update-panel');
+  const badgeEl = document.getElementById('update-badge');
+  const titleEl = document.getElementById('update-title');
   const curEl = document.getElementById('update-cur-ver');
   const newEl = document.getElementById('update-new-ver');
+  const notesEl = document.getElementById('update-notes');
+  const descEl = document.getElementById('update-desc');
   const btn = document.getElementById('btn-force-update') as HTMLButtonElement | null;
+  const laterBtn = document.getElementById('btn-update-later') as HTMLButtonElement | null;
   if (!overlay || !btn) return;
 
+  if (panelEl) panelEl.classList.toggle('is-mandatory', info.mandatory);
+  if (badgeEl) {
+    badgeEl.textContent = info.mandatory ? 'REQUIRED' : 'OPTIONAL';
+    badgeEl.classList.toggle('is-optional', !info.mandatory);
+  }
+  if (titleEl) {
+    titleEl.textContent = info.mandatory ? 'FORCE UPDATE' : 'PATCH AVAILABLE';
+  }
   if (curEl) curEl.textContent = `v${APP_VERSION}`;
-  if (newEl) newEl.textContent = remoteVersion ? `v${remoteVersion}` : 'NEW VER';
+  if (newEl) newEl.textContent = `v${info.version}`;
+  if (notesEl) {
+    if (info.notes) {
+      notesEl.textContent = info.notes;
+      notesEl.hidden = false;
+    } else {
+      notesEl.hidden = true;
+    }
+  }
 
   // Pause active run immediately so player stays safe & update copy if mid-run
   const inRun = Boolean(activeGameEngine?.hasActiveRun());
   if (inRun) {
     activeGameEngine?.pauseIfPlaying();
-    const descEl = overlay.querySelector('.update-desc');
-    if (descEl) {
+  }
+  if (descEl) {
+    if (inRun) {
       descEl.innerHTML = 'YOUR CURRENT RUN IS SAVED.<br />TAP BELOW TO UPDATE<br />AND RESUME RIGHT AWAY.';
+    } else if (info.mandatory) {
+      descEl.innerHTML = 'A MANDATORY UPDATE IS REQUIRED<br />TO KEEP PLAYING.<br />TAP BELOW TO INSTALL.';
+    } else {
+      descEl.innerHTML = 'A NEW PATCH IS READY.<br />UPDATE NOW FOR THE LATEST<br />FEATURES AND FIXES.';
     }
   }
 
@@ -580,7 +622,7 @@ function showForceUpdateGate(nextWorker: ServiceWorker | null, remoteVersion?: s
     if (el.id !== 'overlay-update') el.classList.remove('show');
   });
 
-  // Block game entry & pause if a run was active
+  // Lock game entry when mandatory (or while update dialog is open)
   if (!updateGateLocked) {
     updateGateLocked = true;
     const startBtn = document.getElementById('btn-start') as HTMLButtonElement | null;
@@ -589,26 +631,77 @@ function showForceUpdateGate(nextWorker: ServiceWorker | null, remoteVersion?: s
     if (startBtn) startBtn.disabled = true;
     if (rushBtn) rushBtn.disabled = true;
     if (dailyBtn) dailyBtn.disabled = true;
+    if (info.mandatory) {
+      try {
+        window.history.pushState({ forceUpdateLock: true }, '');
+      } catch {
+        // Ignore history restrictions in WebViews
+      }
+    }
   }
   overlay.classList.add('show');
 
+  btn.disabled = false;
+  btn.textContent = 'UPDATE NOW';
   btn.onclick = () => {
     btn.disabled = true;
     btn.textContent = 'UPDATING...';
     activeGameEngine?.saveOtaCheckpoint();
-    void applyHardUpdate(pendingUpdateWorker, pendingRemoteVersion);
+    void applyHardUpdate(
+      pendingUpdateWorker,
+      pendingRemoteVersion,
+      pendingUpdateInfo?.downloadUrl ?? null
+    );
   };
+
+  if (laterBtn) {
+    laterBtn.hidden = info.mandatory;
+    laterBtn.onclick = () => {
+      if (pendingUpdateInfo?.mandatory) return;
+      dismissedOptionalVersion = info.version;
+      updateGateLocked = false;
+      overlay.classList.remove('show');
+      const startBtn = document.getElementById('btn-start') as HTMLButtonElement | null;
+      const rushBtn = document.getElementById('btn-boss-rush') as HTMLButtonElement | null;
+      const dailyBtn = document.getElementById('btn-daily') as HTMLButtonElement | null;
+      if (startBtn) startBtn.disabled = false;
+      if (rushBtn) rushBtn.disabled = false;
+      if (dailyBtn) dailyBtn.disabled = false;
+      const menuOverlay = document.getElementById('overlay-menu');
+      const pauseOverlay = document.getElementById('overlay-pause');
+      if (activeGameEngine?.hasActiveRun()) {
+        pauseOverlay?.classList.add('show');
+      } else {
+        menuOverlay?.classList.add('show');
+      }
+    };
+  }
 }
 
 async function runPatchCheck(): Promise<void> {
-  if (!import.meta.env.PROD) return;
-  const remoteVer = await checkForRemoteUpdate(APP_VERSION);
-  if (remoteVer) {
-    showForceUpdateGate(pendingUpdateWorker, remoteVer);
+  if (!import.meta.env.PROD || patchCheckInFlight) return;
+  patchCheckInFlight = true;
+  try {
+    const info = await checkForRemoteUpdateDetailed(APP_VERSION);
+    if (info) {
+      showForceUpdateGate(pendingUpdateWorker, info);
+    }
+  } finally {
+    patchCheckInFlight = false;
   }
 }
 
 if (import.meta.env.PROD) {
+  window.addEventListener('popstate', () => {
+    if (updateGateLocked && pendingUpdateInfo?.mandatory) {
+      try {
+        window.history.pushState({ forceUpdateLock: true }, '');
+      } catch {
+        // Ignore history restrictions
+      }
+    }
+  });
+
   window.addEventListener('load', () => {
     void runPatchCheck();
     if ('serviceWorker' in navigator) {
@@ -618,9 +711,9 @@ if (import.meta.env.PROD) {
           void reg.update().catch(() => undefined);
           const verifyOrActivateWorker = async (worker: ServiceWorker) => {
             pendingUpdateWorker = worker;
-            const remoteVer = await checkForRemoteUpdate(APP_VERSION);
-            if (remoteVer) {
-              showForceUpdateGate(worker, remoteVer);
+            const info = await checkForRemoteUpdateDetailed(APP_VERSION);
+            if (info) {
+              showForceUpdateGate(worker, info);
             } else {
               // Already running latest APP_VERSION: silently promote SW without false-positive popup
               worker.postMessage({ type: 'SKIP_WAITING' });
@@ -641,6 +734,16 @@ if (import.meta.env.PROD) {
           // Ignore SW registration failure in restricted WebViews
         });
     }
+
+    window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void runPatchCheck();
+      }
+    }, PATCH_POLL_INTERVAL_MS);
+  });
+
+  window.addEventListener('online', () => {
+    void runPatchCheck();
   });
 
   document.addEventListener('visibilitychange', () => {

@@ -1,4 +1,7 @@
 {
-  "version": "4.1.0",
-  "notes": "Phase 2: Ascension Difficulty (Heat 0-5 Ladder, Menu Selector & Ascension Medals)"
+  "version": "4.2.0",
+  "minVersion": "4.1.0",
+  "forceUpdate": true,
+  "notes": "Force Update System: minVersion gate, release notes, periodic & online checks, hard SW/cache purge.",
+  "downloadUrl": ""
 }

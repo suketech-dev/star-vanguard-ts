@@ -2013,3 +2013,41 @@ button[disabled],
   letter-spacing: 0.04em;
   color: #cbd5e1;
 }
+
+/* Force Update System (v4.2.0) */
+.update-panel.is-mandatory {
+  border-color: #f43f5e;
+  box-shadow: inset 2px 2px 0 #881337, inset -2px -2px 0 var(--ink), 4px 4px 0 var(--shadow-ink);
+}
+.update-badge {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 3px 8px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #fff;
+  background: #e11d48;
+  border: 2px solid #fda4af;
+}
+.update-badge.is-optional {
+  background: #0284c7;
+  border-color: #7dd3fc;
+}
+.update-notes {
+  width: 100%;
+  margin: 8px 0;
+  padding: 7px 9px;
+  font-size: 8px;
+  line-height: 1.55;
+  text-align: left;
+  color: #e2e8f0;
+  background: rgba(10, 8, 22, 0.85);
+  border: 2px solid #334155;
+}
+.update-later-btn {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  font-size: 10px;
+}

@@ -3,6 +3,16 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.2.0] - 2026-12-23
+### Added
+- **Force Update System (`src/systems/UpdateChecker.ts`, `public/version.json`, `src/main.ts`)**:
+  - Extended `public/version.json` with `minVersion`, `forceUpdate`, `notes`, and optional `downloadUrl` (for native APK / store redirect when needed).
+  - Added `isBelowVersion()` and `checkForRemoteUpdateDetailed()` enforcing a mandatory hard-lock whenever `current < minVersion` or `forceUpdate !== false`, while supporting optional dismissible updates (`LATER`) when `forceUpdate: false` and `current >= minVersion`.
+  - Upgraded `applyHardUpdate()` to promote waiting Service Workers (`SKIP_WAITING` + `controllerchange` race), purge all Cache Storage entries, and hard-reload with cache-busting params while preserving mid-run `RunCheckpoint` state.
+  - Added periodic polling (every 3 minutes while visible), `online` reconnect trigger, in-flight request deduplication, and `popstate` back-button lock during mandatory updates.
+- **Force Update Modal UI (`index.html`, `src/style.css`)**: Added crimson mandatory border/badge (`REQUIRED` / `OPTIONAL`), release notes box (`#update-notes`), and conditional `LATER` button (`44px` touch target).
+- **Tests (`tests/update.test.ts`)**: Added 4 unit tests covering SemVer comparison, `minVersion` mandatory override, optional update flow, and offline/up-to-date handling (70 tests across 8 suites).
+
 ## [4.1.0] - 2026-12-23
 ### Added
 - **Ascension Difficulty (Heat 0–5)**: Added `src/data/ascension.ts` with 6 escalating difficulty tiers (`STANDARD`, `IGNITION`, `OVERHEAT`, `INFERNO`, `CATACLYSM`, `NIGHTMARE`) scaling enemy/boss HP (`1.0x–2.45x`), speed (`1.0x–1.38x`), Scrap (`1.0x–2.6x`), and Score (`1.0x–2.5x`).
