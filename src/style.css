@@ -1924,3 +1924,10 @@ button[disabled],
 .overlay .panel.go-panel {
   max-width: min(396px, 100%);
 }
+
+/* v3.7.3: Solid opaque backdrop for Mandatory Update Gate (zero visual bleed/overlap) */
+.overlay.update-overlay {
+  background-color: var(--void);
+  background-image: none;
+  z-index: 120;
+}

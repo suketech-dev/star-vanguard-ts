@@ -1,6 +1,6 @@
 {
   "name": "star-vanguard-ts",
-  "version": "3.7.2",
+  "version": "3.7.3",
   "private": true,
   "type": "module",
   "description": "Pure 16-bit pixel art vertical arcade shoot 'em up built with Vite + TypeScript + Capacitor Android OTA",

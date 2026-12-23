@@ -500,6 +500,11 @@ function showForceUpdateGate(nextWorker: ServiceWorker | null, remoteVersion?: s
   if (curEl) curEl.textContent = `v${APP_VERSION}`;
   if (newEl) newEl.textContent = remoteVersion ? `v${remoteVersion}` : 'NEW VER';
 
+  // Hide any underlying overlays so modals never stack/overlap visually
+  document.querySelectorAll('.overlay.show').forEach((el) => {
+    if (el.id !== 'overlay-update') el.classList.remove('show');
+  });
+
   // Block game entry & pause if a run was active
   if (!updateGateLocked) {
     updateGateLocked = true;
@@ -535,13 +540,23 @@ if (import.meta.env.PROD) {
         .register('/sw.js')
         .then((reg) => {
           void reg.update().catch(() => undefined);
-          if (reg.waiting) showForceUpdateGate(reg.waiting);
+          const verifyOrActivateWorker = async (worker: ServiceWorker) => {
+            pendingUpdateWorker = worker;
+            const remoteVer = await checkForRemoteUpdate(APP_VERSION);
+            if (remoteVer) {
+              showForceUpdateGate(worker, remoteVer);
+            } else {
+              // Already running latest APP_VERSION: silently promote SW without false-positive popup
+              worker.postMessage({ type: 'SKIP_WAITING' });
+            }
+          };
+          if (reg.waiting) void verifyOrActivateWorker(reg.waiting);
           reg.addEventListener('updatefound', () => {
             const next = reg.installing;
             if (!next) return;
             next.addEventListener('statechange', () => {
               if (next.state === 'installed' && navigator.serviceWorker.controller) {
-                showForceUpdateGate(next);
+                void verifyOrActivateWorker(next);
               }
             });
           });

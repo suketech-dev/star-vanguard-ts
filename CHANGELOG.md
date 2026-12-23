@@ -3,6 +3,11 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [3.7.3] - 2026-12-23
+### Fixed (Update Gate Overlap & False-Positive NEW VER Loop)
+- Hidden all underlying `.overlay.show` modals when `#overlay-update` opens and set `.overlay.update-overlay` to a solid opaque backdrop (`var(--void)`) so panels never visually stack or bleed through (`src/main.ts`, `src/style.css`).
+- Verified waiting/newly installed Service Workers against `/version.json` before showing `#overlay-update`; if `APP_VERSION` is already current, silently promotes the SW via `SKIP_WAITING` instead of showing a false `vX.Y.Z -> NEW VER` popup.
+
 ## [3.7.2] - 2026-12-23
 ### Fixed (Mobile Overlay & Hangar Width Expansion)
 - Fixed `.panel` (296px) overriding `.hangar-panel` due to CSS source order and double horizontal padding inside `.overlay`.
