@@ -3,6 +3,13 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [3.6.0] - 2026-12-23
+### Added / Changed (Phase D4 — Mobile Ergonomics & WCAG 2.1 AA Pass)
+- Added descriptive `aria-label` attributes on compact/icon controls (`#btn-bomb`, `#btn-hangar-menu`, `#btn-export-save`, `#btn-import-save`, and all 4 Hangar tabs).
+- Added `touch-action: manipulation` on all buttons/tabs, safe-area inset padding (`env(safe-area-inset-top/bottom)`) for `.hud-top-bar` and `.hud-footer`, and safe modal scrolling (`max-height: 100dvh` minus insets).
+- Added unmistakable `:disabled` state styling (`opacity: 0.55`, `grayscale(0.4)`, `cursor: not-allowed`) for locked Update Gate and unavailable shop buttons.
+- Enforced `min-height: 44px` on Hangar item action buttons (`.upg-btn`, `.buy-btn`, `.ship-btn`, `.medal-btn`).
+
 ## [3.5.1] - 2026-12-23
 ### Added
 - `scripts/check-version.mjs` automated guard verifying exact version parity across `package.json`, `public/version.json`, `public/sw.js`, `src/systems/UpdateChecker.ts`, and `index.html`.
