@@ -1,3 +1,4 @@
+import type { BlackMarketContractId } from '../data/blackMarket';
 import type { EvoForm } from '../data/evolution';
 import type { RunMission } from '../data/missions';
 import type { ModuleId, RunModulesState } from '../data/modules';
@@ -13,6 +14,7 @@ export interface RunCheckpoint {
   mode: 'PLAYING' | 'PAUSED' | 'DRAFT';
   runMode: RunMode;
   heatLevel?: number;
+  activeContracts?: BlackMarketContractId[];
   dailyDateKey: string;
   waveNum: number;
   score: number;

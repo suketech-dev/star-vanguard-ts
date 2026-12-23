@@ -9,6 +9,7 @@ import {
   getContractConfig,
   getContractEnemyHpMult,
   getContractScrapMult,
+  normalizeArmedContracts,
   type BlackMarketContractId,
 } from '../data/blackMarket';
 import {
@@ -442,6 +443,7 @@ export class GameEngine {
       modules: { ...this.modules },
       draftChoices: [...this.draftChoices],
       draftRerollsLeft: this.draftRerollsLeft,
+      activeContracts: [...this.activeContracts],
       runMissions: this.runMissions.map((m) => ({ ...m })),
       player: {
         shipId: this.player.shipId,
@@ -497,6 +499,7 @@ export class GameEngine {
     this.isNewBest = Boolean(cp.isNewBest);
     this.runStartHighScore = Math.max(0, cp.runStartHighScore);
     this.pendingBossDraft = Boolean(cp.pendingBossDraft);
+    this.activeContracts = normalizeArmedContracts(cp.activeContracts);
     this.modules = { ...createDefaultModules(), ...cp.modules };
     this.draftChoices = Array.isArray(cp.draftChoices) ? [...cp.draftChoices] : [];
     this.draftRerollsLeft =
@@ -522,7 +525,7 @@ export class GameEngine {
       shipId,
       this.save.shipMastery[shipId] ?? 0,
       gearFx.hpDelta,
-      gearFx.dmgMult
+      gearFx.dmgMult * getCursedDmgMult(this.modules.glass_cannon)
     );
     this.player.maxHp = Math.max(1, cp.player.maxHp);
     this.player.hp = Math.max(1, Math.min(this.player.maxHp, cp.player.hp));

@@ -1,7 +1,7 @@
 {
-  "version": "4.5.0",
+  "version": "4.5.1",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Wave C: Pre-Run Black Market (สัญญาเสริม 4 แบบก่อนเริ่มรัน), Cursed Modules 2 ชิ้น (GLASS CANNON, OVERVOLT CORE) และปรับสเกลเลือดบอส MK-2+ ให้โหดขึ้น",
+  "notes": "Final Polish v4.5.1: คืนค่า Black Market contracts และโบนัสดาเมจ GLASS CANNON หลัง Force Update กลางรัน พร้อมซิงก์ชุดเทสต์ครบ 80 เคส",
   "downloadUrl": ""
 }

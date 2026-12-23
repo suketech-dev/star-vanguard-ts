@@ -3,6 +3,11 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.5.1] - 2026-12-23
+### Fixed (Final Polish — OTA Checkpoint Parity)
+- **RunCheckpoint (`src/storage/RunCheckpoint.ts`, `src/engine/GameEngine.ts`)**: บันทึกและกู้คืน `activeContracts` (Black Market) และคำนวณ `glass_cannon` (`getCursedDmgMult`) ซ้ำตอน resume หลัง Force Update กลางรัน
+- **Tests (`tests/core.test.ts`)**: ซิงก์ `armedContracts: []` ในเทสต์ `SaveManager` ทั้ง 3 จุด และเพิ่ม `glass_cannon: 1, overvolt_core: 1` ใน `allMaxed` ให้ครบ `80/80`
+
 ## [4.5.0] - 2026-12-23
 ### Added (Wave C — Endgame Scrap Sink & Cursed Modules)
 - **Pre-Run Black Market** (`src/data/blackMarket.ts`): สัญญาเสริม 4 แบบก่อนเริ่มรัน (`extra_reroll` 60 SCR, `start_shield` 90 SCR, `start_module` 120 SCR, `double_scrap` 150 SCR) แบบ toggle ได้บนเมนูหลัก หัก Scrap เมื่อเริ่มรันจริง
