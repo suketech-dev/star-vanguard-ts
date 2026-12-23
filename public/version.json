@@ -1,7 +1,7 @@
 {
-  "version": "4.2.0",
+  "version": "4.2.1",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Force Update System: minVersion gate, release notes, periodic & online checks, hard SW/cache purge.",
+  "notes": "Mobile Layout & Proportions Polish: safe-area overlays, pinned Hangar scroll, 16-bit Heat Bar (44px) & balanced HUD.",
   "downloadUrl": ""
 }

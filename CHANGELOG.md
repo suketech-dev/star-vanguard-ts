@@ -3,6 +3,15 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.2.1] - 2026-12-23
+### Changed
+- **Mobile Proportions & Safe-Area Polish (`src/style.css`)**:
+  - Added `env(safe-area-inset-top)` and `env(safe-area-inset-bottom)` framing to `.overlay` so modals never collide with Android notches or gesture bars.
+  - Restored pinned header, 4 tabs, and `BACK` button inside `.hangar-panel` (`overflow: hidden`) so only `.hangar-list` scrolls.
+  - Rebalanced `.hud-top` grid (`minmax(74px, 82px) minmax(0, 1fr) minmax(74px, 82px)`) and added `white-space: nowrap` to `.mini-stats` / `.wave-tag` so `W# H#` never wraps on 360px screens.
+  - Unified 8px vertical rhythm across Main Menu sections, restyled `.heat-bar` with 16-bit pixel bevel tokens, and enlarged `.heat-step-btn` to `44px × 44px` mobile touch targets.
+  - Refined Force Update modal proportions (`.update-panel`, `.update-badge`, scrollable `.update-notes`, and `44px` `.update-later-btn`) plus `@media (max-height: 700px)` compact rules.
+
 ## [4.2.0] - 2026-12-23
 ### Added
 - **Force Update System (`src/systems/UpdateChecker.ts`, `public/version.json`, `src/main.ts`)**:
