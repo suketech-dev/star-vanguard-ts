@@ -58,6 +58,7 @@ export class Boss {
   public ringAngle = 0;
   public sweepDir = 1;
   public hitFlash = 0;
+  public hpTrailRatio = 1;
   public subParts: BossSubPart[] = [];
   public laser: BossLaserState = {
     timer: 0,
@@ -86,6 +87,7 @@ export class Boss {
     this.ringAngle = 0;
     this.sweepDir = 1;
     this.hitFlash = 0;
+    this.hpTrailRatio = 1;
     this.laser = {
       timer: 0,
       firing: false,
@@ -217,6 +219,12 @@ export class Boss {
     this.age += dt;
     this.ringAngle += dt * (this.phase === 2 ? 2.4 : 1.35);
     if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt);
+    const targetRatio = Math.max(0, this.hp / Math.max(1, this.maxHp));
+    if (this.hpTrailRatio > targetRatio) {
+      this.hpTrailRatio = Math.max(targetRatio, this.hpTrailRatio - dt * 0.45);
+    } else {
+      this.hpTrailRatio = targetRatio;
+    }
     for (const part of this.subParts) {
       if (part.hitFlash > 0) part.hitFlash = Math.max(0, part.hitFlash - dt);
     }
@@ -497,15 +505,32 @@ export class Boss {
     const pulse = Math.floor(this.age * 12) % 2 === 0;
     const frame = Math.floor(this.age * 6) % 2;
     const wave = Math.floor(Math.sin(this.age * 5) * 3);
+    const hpRatio = Math.max(0, this.hp / Math.max(1, this.maxHp));
 
     this.renderLasers(ctx, y, pulse);
-    BackgroundFX.drawPixelShadow(ctx, x + 4, y + 28, 34, 9);
+    BackgroundFX.drawPixelShadow(ctx, x + 4, y + 29, 36, 9);
+
+    // Phase 2 Overload: pulsing crimson-gold energy aura behind boss torso
+    if (this.phase === 2) {
+      const auraR = (this.archetype === 'omega_core' ? 37 : 31) + (pulse ? 2 : 0);
+      BackgroundFX.drawPixelOutlineCircle(ctx, x, y, auraR, pulse ? '#f43f5e' : '#b91c1c');
+      BackgroundFX.drawPixelOutlineCircle(ctx, x, y, auraR - 3, '#fde047');
+      for (let i = 0; i < 4; i++) {
+        const ang = this.age * 3.6 + (i * Math.PI) / 2;
+        const sx = Math.floor(x + Math.cos(ang) * auraR);
+        const sy = Math.floor(y + Math.sin(ang) * auraR);
+        BackgroundFX.pRect(ctx, sx - 1, sy - 1, 2, 2, i % 2 === 0 ? '#fde047' : '#ffffff');
+      }
+    }
 
     if (this.archetype === 'seraph') {
-      // W10 BOSS: SOLAR PHOENIX — Blazing cosmic bird kaiju with destructible feathered fire wings
-      // Animated tail ember sparks
-      BackgroundFX.pRect(ctx, x - 3 + (pulse ? 1 : -1), y - 24, 6, 4, '#ea580c');
-      BackgroundFX.pRect(ctx, x - 1, y - 27 - (pulse ? 2 : 0), 2, 4, '#fde047');
+      // W10 BOSS: SOLAR PHOENIX — Blazing cosmic bird kaiju with solar corona & feathered fire wings
+      const coronaR = 23 + (pulse ? 2 : 0);
+      BackgroundFX.drawPixelOutlineCircle(ctx, x, y - 2, coronaR, this.phase === 2 ? '#f43f5e' : '#f59e0b');
+      // Twin blazing tail ember plumes
+      BackgroundFX.pRect(ctx, x - 5 + (pulse ? 1 : -1), y - 24, 10, 4, '#ea580c');
+      BackgroundFX.pRect(ctx, x - 3, y - 28 - (pulse ? 2 : 0), 6, 5, '#f59e0b');
+      BackgroundFX.pRect(ctx, x - 1, y - 31 - (pulse ? 2 : 0), 2, 4, '#fde047');
 
       for (const wing of this.subParts) {
         if (!wing.alive) continue;
@@ -514,22 +539,24 @@ export class Boss {
         const wy = Math.floor(pos.y) + wave;
         const wFlash = wing.hitFlash > 0;
         const isRight = wing.id === 'right';
+        // Wingtip ember spark trail
+        BackgroundFX.pRect(ctx, wx + (isRight ? 10 : -12), wy + (pulse ? 5 : 3), 2, 2, '#fde047');
         drawMonsterSprite(ctx, 'boss_phoenix_wing', wx, wy, frame, wFlash, isRight);
 
         const wRatio = Math.max(0, wing.hp / wing.maxHp);
-        BackgroundFX.pRect(ctx, wx - 10, wy - 16, 20, 3, '#0a0816');
-        BackgroundFX.pRect(ctx, wx - 9, wy - 15, Math.max(1, Math.round(18 * wRatio)), 1, '#fde047');
+        BackgroundFX.pRect(ctx, wx - 11, wy - 17, 22, 4, '#0a0816');
+        BackgroundFX.pRect(ctx, wx - 10, wy - 16, 20, 2, '#1e1b4b');
+        BackgroundFX.pRect(ctx, wx - 10, wy - 16, Math.max(1, Math.round(20 * wRatio)), 2, wRatio < 0.35 ? '#f43f5e' : '#fde047');
       }
 
       drawMonsterSprite(ctx, 'boss_phoenix_body', x, y, frame, flash);
     } else if (this.archetype === 'hydra') {
-      // W15 BOSS: VOID HYDRA — 3-headed venomous space serpent kaiju
+      // W15 BOSS: VOID HYDRA — 3-headed venomous space serpent kaiju with spiked necks & glowing sacs
       for (const head of this.subParts) {
         if (!head.alive) continue;
         const pos = this.getSubPartWorldPos(head);
         const hx = Math.floor(pos.x);
         const hy = Math.floor(pos.y);
-        // Overlapping scaly serpent neck rings
         for (let s = 1; s <= 4; s++) {
           const t = s / 5;
           const nx = Math.floor(x + (hx - x) * t);
@@ -537,21 +564,27 @@ export class Boss {
           BackgroundFX.drawPixelFilledCircle(ctx, nx, ny, 5, '#0a0816');
           BackgroundFX.drawPixelFilledCircle(ctx, nx, ny, 4, '#581c87');
           BackgroundFX.pRect(ctx, nx - 2, ny - 2, 3, 2, '#a855f7');
-          if (s % 2 === 0) BackgroundFX.pRect(ctx, nx, ny, 2, 2, '#4ade80');
+          // Dorsal spine spike + pulsing toxic venom sac
+          BackgroundFX.pRect(ctx, nx, ny - 5, 1, 2, '#d8b4fe');
+          if (s % 2 === 0) {
+            BackgroundFX.pRect(ctx, nx - 1, ny, 2, 2, pulse ? '#bef264' : '#4ade80');
+          }
         }
         const hFlash = head.hitFlash > 0;
         drawMonsterSprite(ctx, 'boss_hydra_head', hx, hy, 0, hFlash);
 
         const hRatio = Math.max(0, head.hp / head.maxHp);
-        BackgroundFX.pRect(ctx, hx - 9, hy - 14, 18, 3, '#0a0816');
-        BackgroundFX.pRect(ctx, hx - 8, hy - 13, Math.max(1, Math.round(16 * hRatio)), 1, '#4ade80');
+        BackgroundFX.pRect(ctx, hx - 10, hy - 15, 20, 4, '#0a0816');
+        BackgroundFX.pRect(ctx, hx - 9, hy - 14, 18, 2, '#1e1b4b');
+        BackgroundFX.pRect(ctx, hx - 9, hy - 14, Math.max(1, Math.round(18 * hRatio)), 2, hRatio < 0.35 ? '#f43f5e' : '#4ade80');
       }
 
       drawMonsterSprite(ctx, 'boss_hydra_body', x, y, frame, flash);
     } else if (this.archetype === 'omega_core') {
-      // W20+ BOSS: ELDRITCH OVERLORD — Giant cosmic demon eyeball + orbiting watcher eyes & crimson fangs
-      const outerR = this.phase === 2 ? 34 : 30;
-      BackgroundFX.drawPixelOutlineCircle(ctx, x, y, outerR, this.phase === 2 ? '#f43f5e' : '#581c87');
+      // W20+ BOSS: ELDRITCH OVERLORD — Cosmic demon eyeball + dual counter-rotating rune rings & watcher eyes
+      const outerR = this.phase === 2 ? 35 : 31;
+      BackgroundFX.drawPixelOutlineCircle(ctx, x, y, outerR, this.phase === 2 ? '#f43f5e' : '#7e22ce');
+      BackgroundFX.drawPixelOutlineCircle(ctx, x, y, 23, this.phase === 2 ? '#fde047' : '#a855f7');
 
       // 4 orbiting armored watcher-eye sprites
       for (let i = 0; i < 4; i++) {
@@ -562,37 +595,51 @@ export class Boss {
       }
       // 4 inner counter-rotating crimson fangs
       for (let i = 0; i < 4; i++) {
-        const a = -this.ringAngle * 1.4 + (i * Math.PI) / 2;
+        const a = -this.ringAngle * 1.45 + (i * Math.PI) / 2;
         const ix = Math.floor(x + Math.cos(a) * 23);
         const iy = Math.floor(y + Math.sin(a) * 23);
         BackgroundFX.pRect(ctx, ix - 3, iy - 3, 6, 6, '#0a0816');
         BackgroundFX.pRect(ctx, ix - 2, iy - 2, 4, 4, '#f43f5e');
-        BackgroundFX.pRect(ctx, ix - 1, iy - 1, 2, 2, '#fde047');
+        BackgroundFX.pRect(ctx, ix - 1, iy - 1, 2, 2, pulse ? '#ffffff' : '#fde047');
       }
 
       drawMonsterSprite(ctx, 'boss_eldritch_body', x, y, frame, flash);
     } else {
-      // W5 BOSS: ABYSSAL KRAKEN — Deep-space squid kaiju with 6 articulated waving tentacles & suction cups
+      // W5 BOSS: ABYSSAL KRAKEN — Deep-space squid kaiju with 6 articulated 5-segment bioluminescent tentacles
       const tentacles: readonly [number, number, number][] = [
-        [-26, 6, 0.0],
+        [-27, 6, 0.0],
         [-17, 13, 1.1],
         [-8, 16, 2.2],
         [8, 16, 3.3],
         [17, 13, 4.4],
-        [26, 6, 5.5],
+        [27, 6, 5.5],
       ];
       for (const [ox, oy, ph] of tentacles) {
         const side = ox < 0 ? -1 : 1;
-        for (let seg = 0; seg < 4; seg++) {
-          const sway = Math.round(Math.sin(this.age * 5.2 + ph + seg * 0.85) * (2 + seg * 1.2));
+        for (let seg = 0; seg < 5; seg++) {
+          const sway = Math.round(Math.sin(this.age * 5.4 + ph + seg * 0.8) * (2 + seg * 1.25));
           const sx = x + ox + sway + side * seg;
-          const sy = y + oy + seg * 5;
+          const sy = y + oy + seg * 4;
           const rad = Math.max(2, 4 - Math.floor(seg / 2));
           BackgroundFX.drawPixelFilledCircle(ctx, sx, sy, rad + 1, '#0a0816');
-          BackgroundFX.drawPixelFilledCircle(ctx, sx, sy, rad, flash ? '#ffffff' : seg < 2 ? '#3730a3' : '#4f46e5');
-          // Glowing cyan/pink suction cup dot
+          BackgroundFX.drawPixelFilledCircle(
+            ctx,
+            sx,
+            sy,
+            rad,
+            flash ? '#ffffff' : seg < 2 ? '#312e81' : seg < 4 ? '#4f46e5' : '#6366f1'
+          );
+          // Bioluminescent suction cup / Phase 2 bio-lightning tip
           if (seg >= 1) {
-            BackgroundFX.pRect(ctx, sx - (side > 0 ? 1 : 0), sy, 2, 1, this.phase === 2 ? '#fde047' : '#38bdf8');
+            const cupCol =
+              seg === 4 && this.phase === 2
+                ? pulse
+                  ? '#ffffff'
+                  : '#fde047'
+                : this.phase === 2
+                  ? '#f43f5e'
+                  : '#67e8f9';
+            BackgroundFX.pRect(ctx, sx - (side > 0 ? 1 : 0), sy, 2, 1, cupCol);
           }
         }
       }
@@ -600,26 +647,68 @@ export class Boss {
       drawMonsterSprite(ctx, 'boss_kraken_body', x, y, frame, flash);
     }
 
-    // Top boss HP bar
-    const hpRatio = Math.max(0, this.hp / this.maxHp);
-    const barW = 166;
-    const bx = Math.floor((LOGICAL_W - barW) / 2);
-    const by = 10;
-    BackgroundFX.pRect(ctx, bx - 2, by - 2, barW + 4, 10, '#0a0816');
-    BackgroundFX.pRect(ctx, bx - 1, by - 1, barW + 2, 8, '#312e81');
-    BackgroundFX.pRect(ctx, bx, by, barW, 6, '#1e1b4b');
-    const fillW = Math.round(barW * hpRatio);
-    if (fillW > 0) {
-      BackgroundFX.pRect(
-        ctx,
-        bx,
-        by,
-        fillW,
-        6,
-        this.phase === 2 ? '#f43f5e' : this.config.trim
-      );
-      BackgroundFX.pRect(ctx, bx, by, fillW, 2, '#ffffff');
+    // Hull breakdown sparks when boss drops below 50% HP
+    if (hpRatio < 0.5) {
+      const sparkTick = Math.floor(this.age * 16);
+      const sOffX = ((sparkTick * 13) % 30) - 15;
+      const sOffY = ((sparkTick * 7) % 18) - 9;
+      BackgroundFX.pRect(ctx, x + sOffX, y + sOffY, 2, 2, pulse ? '#ffffff' : '#fde047');
+      if (hpRatio < 0.25) {
+        const sOffX2 = (((sparkTick + 5) * 17) % 32) - 16;
+        const sOffY2 = (((sparkTick + 3) * 11) % 18) - 9;
+        BackgroundFX.pRect(ctx, x + sOffX2, y + sOffY2, 2, 2, '#f43f5e');
+      }
     }
-    PixelFont.drawCentered(ctx, this.name, LOGICAL_W / 2, by + 13, '#fde047', 1, '#0a0816');
+
+    // Upgraded 16-Bit Arcade Boss HP Gauge (Crest + Delayed Damage Trail + 50% Phase Notch + P2 Tag)
+    const barW = 160;
+    const bx = Math.floor((LOGICAL_W - barW) / 2) + 5;
+    const by = 9;
+
+    // 7x7 Boss Skull Crest emblem on left of HP bar
+    const ex = bx - 11;
+    const ey = by - 1;
+    BackgroundFX.pRect(ctx, ex, ey, 9, 9, '#0a0816');
+    BackgroundFX.pRect(ctx, ex + 1, ey + 1, 7, 7, this.phase === 2 ? '#f43f5e' : '#f59e0b');
+    BackgroundFX.pRect(ctx, ex + 2, ey + 2, 5, 4, '#f8fafc');
+    BackgroundFX.pRect(ctx, ex + 2, ey + 3, 1, 1, '#0a0816');
+    BackgroundFX.pRect(ctx, ex + 6, ey + 3, 1, 1, '#0a0816');
+    BackgroundFX.pRect(ctx, ex + 3, ey + 6, 3, 1, '#cbd5e1');
+
+    // Outer beveled frame
+    BackgroundFX.pRect(ctx, bx - 2, by - 2, barW + 4, 11, '#0a0816');
+    BackgroundFX.pRect(ctx, bx - 1, by - 1, barW + 2, 9, this.phase === 2 ? '#f43f5e' : '#6f6a99');
+    BackgroundFX.pRect(ctx, bx, by, barW, 7, '#121026');
+
+    // Delayed damage trail bar (Street Fighter / Shmup style)
+    const trailW = Math.round(barW * this.hpTrailRatio);
+    const fillW = Math.round(barW * hpRatio);
+    if (trailW > fillW) {
+      BackgroundFX.pRect(ctx, bx + fillW, by, trailW - fillW, 7, '#fef08a');
+    }
+
+    // 3-tone shaded active HP fill
+    if (fillW > 0) {
+      BackgroundFX.pRect(ctx, bx, by, fillW, 7, this.phase === 2 ? '#f43f5e' : this.config.trim);
+      BackgroundFX.pRect(ctx, bx, by, fillW, 2, '#ffffff');
+      BackgroundFX.pRect(ctx, bx, by + 5, fillW, 2, '#0a0816');
+    }
+
+    // 50% Phase 2 threshold notch
+    const midX = bx + Math.floor(barW / 2);
+    BackgroundFX.pRect(ctx, midX, by - 1, 2, 9, '#0a0816');
+    BackgroundFX.pRect(ctx, midX, by, 1, 7, '#fde047');
+
+    // Boss Name + Phase Tag
+    const titleLabel = this.phase === 2 ? `${this.name} [P2]` : this.name;
+    PixelFont.drawCentered(
+      ctx,
+      titleLabel,
+      LOGICAL_W / 2,
+      by + 14,
+      this.phase === 2 ? (pulse ? '#fde047' : '#f43f5e') : '#fde047',
+      1,
+      '#0a0816'
+    );
   }
 }

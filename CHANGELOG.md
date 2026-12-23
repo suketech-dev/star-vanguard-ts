@@ -3,6 +3,11 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [3.8.0] - 2026-12-23
+### Changed (16-Bit Boss Visual & HUD Overhaul)
+- Upgraded all 4 boss presentations in `src/entities/Boss.ts`: Phase 2 Overload pulsing crimson-gold energy aura + orbiting sparks, hull breakdown sparks below 50%/25% HP, Solar Phoenix corona + twin ember plumes, Void Hydra dorsal neck spines + pulsing venom sacs, Eldritch Overlord dual counter-rotating rune rings, and Abyssal Kraken 5-segment bioluminescent tentacles.
+- Overhauled Boss HP Bar into a 16-bit Arcade Boss Gauge featuring a `7×7` boss crest emblem, delayed damage trail (`hpTrailRatio`), 3-tone shaded fill, 50% Phase 2 threshold notch, flashing `[P2]` tag, and beveled sub-part mini HP bars.
+
 ## [3.7.3] - 2026-12-23
 ### Fixed (Update Gate Overlap & False-Positive NEW VER Loop)
 - Hidden all underlying `.overlay.show` modals when `#overlay-update` opens and set `.overlay.update-overlay` to a solid opaque backdrop (`var(--void)`) so panels never visually stack or bleed through (`src/main.ts`, `src/style.css`).
