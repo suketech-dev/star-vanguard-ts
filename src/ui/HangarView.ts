@@ -82,12 +82,14 @@ export function renderHangarView(s: HudSnapshot, deps: HangarViewDeps): void {
 
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'px-btn';
+      btn.className = 'upg-buy medal-btn';
       if (ev.claimed) {
         btn.textContent = 'CLAIMED';
+        btn.classList.add('medal-claimed-btn');
         btn.disabled = true;
       } else if (ev.unlocked) {
         btn.textContent = `CLAIM +${ev.config.reward}`;
+        btn.classList.add('medal-claim-ready');
         btn.addEventListener('click', () => {
           deps.engine.claimMedal(ev.config.id);
         });
@@ -114,8 +116,8 @@ export function renderHangarView(s: HudSnapshot, deps: HangarViewDeps): void {
 
       const preview = document.createElement('canvas');
       preview.className = 'ship-preview';
-      preview.width = 28;
-      preview.height = 28;
+      preview.width = 32;
+      preview.height = 32;
       preview.style.borderColor = skinOn ? '#fde047' : ship.color;
       drawShipPreview(preview, ship.id, skinOn);
 
@@ -279,8 +281,9 @@ export function renderHangarView(s: HudSnapshot, deps: HangarViewDeps): void {
           });
         } else if (equipped) {
           eqBtn.textContent = 'EQUIPPED';
-          eqBtn.style.borderColor = '#fde047';
-          eqBtn.style.color = '#fde047';
+          eqBtn.style.borderColor = '#4ade80';
+          eqBtn.style.color = '#4ade80';
+          eqBtn.style.background = '#0f291e';
           eqBtn.addEventListener('click', () => {
             deps.engine.buyOrEquipGear(cfg.id);
           });

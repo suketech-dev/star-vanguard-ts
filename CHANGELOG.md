@@ -3,6 +3,12 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [3.7.1] - 2026-12-23
+### Fixed (Hangar Shop Mobile UI Polish)
+- Fixed Medal tab buttons using `px-btn` (44×44 square HUD icon class) which caused `LOCKED` text overflow and system sans-serif fallback; switched to `upg-buy medal-btn` with crisp pixel font, gold `CLAIM` CTA styling, and emerald `CLAIMED` badge (`src/ui/HangarView.ts`, `src/style.css`).
+- Increased Hangar Ship preview canvas from `28×28` to `32×32` so wider `30×26` `Titan` and `Nova` sprites never clip at wingtips.
+- Differentiated Gear `EQUIPPED` state with emerald highlight (`#4ade80` / `#0f291e`) distinct from gold Scrap purchase buttons, and compacted maxed `ACE SKIN` badge height (`28px`).
+
 ## [3.7.0] - 2026-12-23
 ### Changed (16-Bit Starfighter Visual Overhaul)
 - Upgraded all 4 player starfighter pixel matrices in `src/systems/ShipSprites.ts` (`Vanguard` & `Phantom` 28×26, `Titan` & `Nova` 30×26) with deeper 4-tone hull shading, panel seams, and sharper silhouettes across both Standard and Lv5 Ace Skins.

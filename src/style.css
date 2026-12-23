@@ -1849,3 +1849,58 @@ button[disabled],
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+/* v3.7.1: Hangar UI Polish (Medal buttons, Ace Skin badge, Gear & UPG layout) */
+.upg-buy {
+  min-width: 82px;
+  min-height: 44px;
+  padding: 6px 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-family: inherit;
+  font-size: var(--fs-micro);
+}
+
+.upg-buy.medal-btn {
+  min-width: 88px;
+  padding: 6px 6px;
+  line-height: 1.35;
+}
+
+.upg-buy.medal-claim-ready {
+  background: var(--amber);
+  color: var(--ink);
+  border-color: var(--gold);
+  box-shadow: inset 1px 1px 0 var(--gold-hi), inset -1px -1px 0 var(--gold-dk), 2px 2px 0 var(--shadow-ink);
+}
+
+.upg-buy.medal-claim-ready:active {
+  transform: translate(1px, 1px);
+  box-shadow: inset -1px -1px 0 var(--gold-hi), inset 1px 1px 0 var(--gold-dk), 1px 1px 0 var(--shadow-ink);
+}
+
+.upg-buy.medal-claimed-btn:disabled {
+  opacity: 0.85;
+  filter: none;
+  border-color: var(--emerald);
+  color: var(--emerald);
+  background: var(--surface-card);
+}
+
+.mastery-btn {
+  min-height: 36px;
+  padding: 4px 8px;
+  font-size: var(--fs-micro);
+}
+
+.mastery-btn.is-max:disabled {
+  min-height: 28px;
+  padding: 4px 8px;
+  font-size: var(--fs-micro);
+  filter: none;
+}
+
+.upg-desc {
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+}
