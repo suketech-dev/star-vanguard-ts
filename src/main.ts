@@ -85,6 +85,9 @@ function bootstrap(): void {
   const muteBtn = document.getElementById('btn-mute') as HTMLButtonElement;
   const bgmBtn = document.getElementById('btn-bgm') as HTMLButtonElement;
   const crtBtn = document.getElementById('btn-crt') as HTMLButtonElement;
+  const shakeBtn = document.getElementById('btn-shake') as HTMLButtonElement;
+  const exportSaveBtn = document.getElementById('btn-export-save') as HTMLButtonElement;
+  const importSaveBtn = document.getElementById('btn-import-save') as HTMLButtonElement;
   const sensBtn = document.getElementById('btn-sens') as HTMLButtonElement;
 
   const orbEls = [1, 2, 3, 4].map((i) => document.getElementById(`orb-${i}`) as HTMLElement);
@@ -227,6 +230,7 @@ function bootstrap(): void {
     appEl.classList.toggle('crt-off', !s.crtScanlines);
     bgmBtn.textContent = s.bgmEnabled ? 'BGM: ON' : 'BGM: OFF';
     crtBtn.textContent = s.crtScanlines ? 'CRT: ON' : 'CRT: OFF';
+    shakeBtn.textContent = s.shakeEnabled ? 'SHAKE: ON' : 'SHAKE: OFF';
     const sensLabel =
       s.touchSensitivity <= 1.0 ? 'LOW' : s.touchSensitivity >= 1.35 ? 'HIGH' : 'MED';
     sensBtn.textContent = `TOUCH: ${sensLabel}`;
@@ -335,6 +339,34 @@ function bootstrap(): void {
   muteBtn.addEventListener('click', () => engine.toggleMute());
   bgmBtn.addEventListener('click', () => engine.toggleBgm());
   crtBtn.addEventListener('click', () => engine.toggleCrtScanlines());
+  shakeBtn.addEventListener('click', () => engine.toggleShake());
+  exportSaveBtn.addEventListener('click', () => {
+    const code = engine.getSaveBackupCode();
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(code).then(
+        () => {
+          exportSaveBtn.textContent = 'COPIED!';
+          setTimeout(() => {
+            exportSaveBtn.textContent = 'EXPORT SAVE';
+          }, 1400);
+        },
+        () => {
+          window.prompt('COPY YOUR SAVE CODE:', code);
+        }
+      );
+    } else {
+      window.prompt('COPY YOUR SAVE CODE:', code);
+    }
+  });
+  importSaveBtn.addEventListener('click', () => {
+    const raw = window.prompt('PASTE SAVE CODE (SV2:...):');
+    if (!raw) return;
+    const ok = engine.applySaveBackupCode(raw);
+    importSaveBtn.textContent = ok ? 'LOADED!' : 'INVALID!';
+    setTimeout(() => {
+      importSaveBtn.textContent = 'IMPORT SAVE';
+    }, 1500);
+  });
   sensBtn.addEventListener('click', () => engine.cycleTouchSensitivity());
   bombBtn.addEventListener('click', () => engine.triggerBomb());
 

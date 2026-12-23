@@ -37,7 +37,7 @@ import { Boss } from '../src/entities/Boss';
 import { createEnemyFromSpawn, rollEliteModifier } from '../src/entities/Enemy';
 import { Player } from '../src/entities/Player';
 import { createEnemyBullet, createPlayerBullet } from '../src/entities/Projectile';
-import { SaveManager } from '../src/storage/SaveManager';
+import { exportSaveCode, importSaveCode, SaveManager } from '../src/storage/SaveManager';
 import { AudioSynth } from '../src/systems/AudioSynth';
 import { purchaseGearUpgrade, purchaseOrEquipGear, purchaseShipMastery, purchaseUpgrade, selectOrPurchaseShip } from '../src/systems/ShopService';
 import { emitExplosion, emitFloatingText, emitRingParticle } from '../src/systems/VfxSystem';
@@ -162,6 +162,7 @@ describe('SaveManager', () => {
       muted: false,
       bgmEnabled: true,
       crtScanlines: true,
+      shakeEnabled: true,
       touchSensitivity: 1.15,
       totalScrap: 0,
       upgrades: { hull: 0, weapon: 0, magnet: 0, emp: 0, greed: 0 },
@@ -192,6 +193,7 @@ describe('SaveManager', () => {
       muted: true,
       bgmEnabled: false,
       crtScanlines: false,
+      shakeEnabled: false,
       touchSensitivity: 5,
       totalScrap: 42.8,
       upgrades: { hull: 2, weapon: 9, magnet: -1, emp: 1, greed: 7 },
@@ -218,6 +220,7 @@ describe('SaveManager', () => {
       muted: true,
       bgmEnabled: false,
       crtScanlines: false,
+      shakeEnabled: false,
       touchSensitivity: 1.8,
       totalScrap: 42,
       upgrades: { hull: 2, weapon: 5, magnet: 0, emp: 1, greed: 5 },
@@ -922,5 +925,36 @@ describe('v2.6.0: Phase 2 Refactor (ShopService & VfxSystem)', () => {
 
     emitFloatingText(texts, 80, 90, '+100', '#fde047');
     expect(texts.activeCount()).toBe(1);
+  });
+});
+
+
+describe('v2.9.0: Save Backup Export/Import & Shake Accessibility', () => {
+  it('round-trips SaveData via portable SV2 backup code and rejects invalid inputs', () => {
+    const base = new SaveManager('nonexistent_backup').load();
+    base.highScore = 888888;
+    base.bestWave = 14;
+    base.bestBossRush = 5;
+    base.totalScrap = 1234;
+    base.shakeEnabled = false;
+    base.selectedShip = 'titan';
+    base.unlockedShips = ['vanguard', 'titan'];
+
+    const code = exportSaveCode(base);
+    expect(code.startsWith('SV2:')).toBe(true);
+
+    const restored = importSaveCode(code);
+    expect(restored).not.toBeNull();
+    expect(restored?.highScore).toBe(888888);
+    expect(restored?.bestWave).toBe(14);
+    expect(restored?.bestBossRush).toBe(5);
+    expect(restored?.totalScrap).toBe(1234);
+    expect(restored?.shakeEnabled).toBe(false);
+    expect(restored?.selectedShip).toBe('titan');
+    expect(restored?.unlockedShips).toEqual(['vanguard', 'titan']);
+
+    expect(importSaveCode('BAD:abc')).toBeNull();
+    expect(importSaveCode('SV2:not-base64!!!')).toBeNull();
+    expect(importSaveCode('')).toBeNull();
   });
 });

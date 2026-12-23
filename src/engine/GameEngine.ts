@@ -43,7 +43,7 @@ import {
   type PlayerBullet,
   type ScrapItem,
 } from '../entities/Projectile';
-import { clampTouchSensitivity, SaveManager, type SaveData } from '../storage/SaveManager';
+import { clampTouchSensitivity, exportSaveCode, importSaveCode, SaveManager, type SaveData } from '../storage/SaveManager';
 import { AudioSynth } from '../systems/AudioSynth';
 import { BackgroundFX } from '../systems/BackgroundFX';
 import { renderGameScene } from './GameRenderer';
@@ -133,6 +133,7 @@ export class GameEngine {
   private waveClearDelay = 0;
   private empFlash = 0;
   private hitstopTimer = 0;
+  private lastBossPhase = 1;
   private bossDeathTimer = 0;
   private bossDeathBurstTimer = 0;
   private bossDeathX = 0;
@@ -330,11 +331,40 @@ export class GameEngine {
     this.emitHud();
   }
 
+  private shake(intensity: number, duration: number): void {
+    if (!this.save.shakeEnabled) return;
+    this.bg.addShake(intensity, duration);
+  }
+
   toggleCrtScanlines(): void {
     this.save.crtScanlines = !this.save.crtScanlines;
     this.saveDirty = true;
     this.flushSave();
     this.emitHud();
+  }
+
+  toggleShake(): void {
+    this.save.shakeEnabled = !this.save.shakeEnabled;
+    this.saveDirty = true;
+    this.flushSave();
+    this.emitHud();
+  }
+
+  getSaveBackupCode(): string {
+    return exportSaveCode(this.save);
+  }
+
+  applySaveBackupCode(code: string): boolean {
+    const parsed = importSaveCode(code);
+    if (!parsed) return false;
+    this.save = parsed;
+    this.audio.setMuted(parsed.muted);
+    this.audio.setBgmEnabled(parsed.bgmEnabled);
+    this.saveDirty = true;
+    this.flushSave();
+    this.audio.powerUp();
+    this.emitHud();
+    return true;
   }
 
   cycleTouchSensitivity(): void {
@@ -421,7 +451,7 @@ export class GameEngine {
     this.overdriveTriggers += 1;
     this.audio.overdrive();
     this.vibrate([25, 20, 45]);
-    this.bg.addShake(4, 0.22);
+    this.shake(4, 0.22);
     this.callbacks.onPilotMood('power');
     this.pilotMoodTimer = 1.2;
 
@@ -468,7 +498,7 @@ export class GameEngine {
     this.player.bombs -= 1;
     this.usedEmpThisWave = true;
     this.empFlash = 0.42;
-    this.bg.addShake(6, 0.35);
+    this.shake(6, 0.35);
     this.audio.bomb();
     this.vibrate(55);
 
@@ -680,7 +710,7 @@ export class GameEngine {
       e.kind === 'carrier';
     this.spawnExplosion(e.x, e.y, heavy);
     this.audio.explosion(heavy);
-    this.bg.addShake(isMiniBoss ? 6 : heavy ? 3.5 : 1.5, isMiniBoss ? 0.32 : heavy ? 0.14 : 0.1);
+    this.shake(isMiniBoss ? 6 : heavy ? 3.5 : 1.5, isMiniBoss ? 0.32 : heavy ? 0.14 : 0.1);
     if (isMiniBoss) {
       this.hitstopTimer = Math.max(this.hitstopTimer, 0.055);
       this.vibrate([30, 25, 50]);
@@ -797,7 +827,7 @@ export class GameEngine {
     this.spawnPowerUp(bx - 12, by, 'P');
     this.spawnPowerUp(bx + 12, by, 'H');
     this.audio.explosion(true);
-    this.bg.addShake(8, 0.65);
+    this.shake(8, 0.65);
     this.vibrate([45, 35, 85]);
     this.spawnFloatingText(bx, by, this.boss.archetype === 'omega_core' ? 'OVERLORD SLAIN!' : this.boss.archetype === 'hydra' ? 'HYDRA SLAIN!' : this.boss.archetype === 'seraph' ? 'PHOENIX SLAIN!' : 'KRAKEN SLAIN!', '#4ade80');
     this.grantExp(isRush ? 220 : getEnemyExpReward('boss', false), bx, by);
@@ -823,7 +853,7 @@ export class GameEngine {
         }
       }
       this.audio.evolve(isApex);
-      this.bg.addShake(isApex ? 6.5 : 4.5, isApex ? 0.35 : 0.24);
+      this.shake(isApex ? 6.5 : 4.5, isApex ? 0.35 : 0.24);
       this.vibrate(isApex ? [35, 25, 65] : [25, 20, 40]);
       this.spawnRingParticle(this.player.x, this.player.y, isApex ? '#fde047' : '#67e8f9', isApex ? 34 : 26);
       if (!isApex && !res.weaponUpgraded) {
@@ -859,7 +889,7 @@ export class GameEngine {
     if (this.player.shield) {
       this.player.shield = false;
       this.player.invulnTimer = 1.1;
-      this.bg.addShake(3, 0.2);
+      this.shake(3, 0.2);
       this.audio.playerHit();
       this.spawnFloatingText(this.player.x, this.player.y - 16, 'SHIELD BREAK', '#67e8f9');
       this.emitHud();
@@ -871,7 +901,7 @@ export class GameEngine {
     this.combo = 1;
     this.comboTimer = 0;
     this.player.invulnTimer = 1.45;
-    this.bg.addShake(5, 0.28);
+    this.shake(5, 0.28);
     this.audio.playerHit();
     this.vibrate(40);
     this.callbacks.onPilotMood('hit');
@@ -882,7 +912,7 @@ export class GameEngine {
     if (this.player.hp === 1 && this.emergencyEmpLeft > 0) {
       this.emergencyEmpLeft -= 1;
       this.empFlash = 0.36;
-      this.bg.addShake(5, 0.25);
+      this.shake(5, 0.25);
       this.audio.bomb();
       for (const b of this.enemyBullets.items) {
         if (!b.active) continue;
@@ -950,7 +980,7 @@ export class GameEngine {
         const oy = (Math.random() - 0.5) * 32;
         this.spawnExplosion(this.bossDeathX + ox, this.bossDeathY + oy, true);
         this.audio.explosion(true);
-        this.bg.addShake(5, 0.16);
+        this.shake(5, 0.16);
       }
       dt = rawDt * 0.45;
     }
@@ -1005,6 +1035,7 @@ export class GameEngine {
             ? this.waveDirector.currentWave * 5
             : this.waveDirector.currentWave;
         this.boss.spawn(sp.hpScale, bossWave);
+        this.lastBossPhase = 1;
       } else if (sp.type === 'meteor') {
         const mx =
           sp.pattern === 'aimed'
@@ -1179,6 +1210,14 @@ export class GameEngine {
 
     // Boss
     this.boss.update(dt, this.enemyBullets, () => this.audio.bossWarn(), this.player.x, this.player.y);
+    if (this.boss.active && this.boss.phase === 2 && this.lastBossPhase < 2) {
+      this.lastBossPhase = 2;
+      this.hitstopTimer = 0.05;
+      this.shake(6, 0.3);
+      this.spawnRingParticle(this.boss.x, this.boss.y, '#f43f5e', 44);
+      this.callbacks.onBanner('PHASE 2', 'BOSS OVERLOAD');
+      this.audio.bossWarn();
+    }
     this.syncBgm();
     if (checkBossLaserHit(this.boss, this.player)) {
       this.damagePlayer();
@@ -1431,6 +1470,7 @@ export class GameEngine {
       muted: this.audio.isMuted(),
       bgmEnabled: this.audio.isBgmEnabled(),
       crtScanlines: this.save.crtScanlines,
+      shakeEnabled: this.save.shakeEnabled,
       touchSensitivity: this.save.touchSensitivity,
       boss: {
         active: this.boss.active,

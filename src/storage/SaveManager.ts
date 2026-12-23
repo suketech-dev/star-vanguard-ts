@@ -23,6 +23,7 @@ export interface SaveData {
   muted: boolean;
   bgmEnabled: boolean;
   crtScanlines: boolean;
+  shakeEnabled: boolean;
   touchSensitivity: number;
   totalScrap: number;
   upgrades: UpgradesState;
@@ -39,6 +40,7 @@ const DEFAULT_SAVE: SaveData = {
   muted: false,
   bgmEnabled: true,
   crtScanlines: true,
+  shakeEnabled: true,
   touchSensitivity: 1.15,
   totalScrap: 0,
   upgrades: { ...DEFAULT_UPGRADES },
@@ -128,6 +130,8 @@ export class SaveManager {
         bgmEnabled: typeof parsed.bgmEnabled === 'boolean' ? parsed.bgmEnabled : true,
         crtScanlines:
           typeof parsed.crtScanlines === 'boolean' ? parsed.crtScanlines : true,
+        shakeEnabled:
+          typeof parsed.shakeEnabled === 'boolean' ? parsed.shakeEnabled : true,
         touchSensitivity: clampTouchSensitivity(parsed.touchSensitivity),
         totalScrap:
           typeof parsed.totalScrap === 'number' && Number.isFinite(parsed.totalScrap)
@@ -163,6 +167,7 @@ export class SaveManager {
           muted: Boolean(data.muted),
           bgmEnabled: typeof data.bgmEnabled === 'boolean' ? data.bgmEnabled : true,
           crtScanlines: Boolean(data.crtScanlines),
+          shakeEnabled: typeof data.shakeEnabled === 'boolean' ? data.shakeEnabled : true,
           touchSensitivity: clampTouchSensitivity(data.touchSensitivity),
           totalScrap: Math.max(0, Math.floor(data.totalScrap)),
           upgrades: normalizeUpgrades(data.upgrades),
@@ -175,5 +180,93 @@ export class SaveManager {
     } catch {
       // Ignore storage quota or sandbox restrictions
     }
+  }
+}
+
+const SAVE_BACKUP_PREFIX = 'SV2:';
+
+function encodeBase64Utf8(str: string): string {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) {
+    bin += String.fromCharCode(bytes[i]);
+  }
+  return btoa(bin);
+}
+
+function decodeBase64Utf8(b64: string): string {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) {
+    bytes[i] = bin.charCodeAt(i);
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+/**
+ * Exports a portable backup code (SV2:...) representing the full player save state.
+ */
+export function exportSaveCode(data: SaveData): string {
+  const clean: SaveData = {
+    highScore: Math.max(0, Math.floor(data.highScore)),
+    bestWave: Math.max(1, Math.floor(data.bestWave)),
+    bestBossRush: Math.max(0, Math.floor(data.bestBossRush ?? 0)),
+    muted: Boolean(data.muted),
+    bgmEnabled: typeof data.bgmEnabled === 'boolean' ? data.bgmEnabled : true,
+    crtScanlines: Boolean(data.crtScanlines),
+    shakeEnabled: typeof data.shakeEnabled === 'boolean' ? data.shakeEnabled : true,
+    touchSensitivity: clampTouchSensitivity(data.touchSensitivity),
+    totalScrap: Math.max(0, Math.floor(data.totalScrap)),
+    upgrades: normalizeUpgrades(data.upgrades),
+    selectedShip: normalizeSelectedShip(data.selectedShip, normalizeUnlockedShips(data.unlockedShips)),
+    unlockedShips: normalizeUnlockedShips(data.unlockedShips),
+    shipMastery: normalizeShipMastery(data.shipMastery),
+    gear: normalizeGearState(data.gear),
+  };
+  return SAVE_BACKUP_PREFIX + encodeBase64Utf8(JSON.stringify(clean));
+}
+
+/**
+ * Parses and safely sanitizes an exported SV2:... backup code. Returns null if invalid.
+ */
+export function importSaveCode(code: string): SaveData | null {
+  try {
+    const trimmed = code.trim();
+    if (!trimmed.startsWith(SAVE_BACKUP_PREFIX)) return null;
+    const json = decodeBase64Utf8(trimmed.slice(SAVE_BACKUP_PREFIX.length));
+    const parsed = JSON.parse(json) as Partial<SaveData>;
+    if (!parsed || typeof parsed !== 'object') return null;
+    const unlockedShips = normalizeUnlockedShips(parsed.unlockedShips);
+    const selectedShip = normalizeSelectedShip(parsed.selectedShip, unlockedShips);
+    return {
+      highScore:
+        typeof parsed.highScore === 'number' && Number.isFinite(parsed.highScore)
+          ? Math.max(0, Math.floor(parsed.highScore))
+          : 0,
+      bestWave:
+        typeof parsed.bestWave === 'number' && Number.isFinite(parsed.bestWave)
+          ? Math.max(1, Math.floor(parsed.bestWave))
+          : 1,
+      bestBossRush:
+        typeof parsed.bestBossRush === 'number' && Number.isFinite(parsed.bestBossRush)
+          ? Math.max(0, Math.floor(parsed.bestBossRush))
+          : 0,
+      muted: Boolean(parsed.muted),
+      bgmEnabled: typeof parsed.bgmEnabled === 'boolean' ? parsed.bgmEnabled : true,
+      crtScanlines: typeof parsed.crtScanlines === 'boolean' ? parsed.crtScanlines : true,
+      shakeEnabled: typeof parsed.shakeEnabled === 'boolean' ? parsed.shakeEnabled : true,
+      touchSensitivity: clampTouchSensitivity(parsed.touchSensitivity),
+      totalScrap:
+        typeof parsed.totalScrap === 'number' && Number.isFinite(parsed.totalScrap)
+          ? Math.max(0, Math.floor(parsed.totalScrap))
+          : 0,
+      upgrades: normalizeUpgrades(parsed.upgrades),
+      selectedShip,
+      unlockedShips,
+      shipMastery: normalizeShipMastery(parsed.shipMastery),
+      gear: normalizeGearState(parsed.gear),
+    };
+  } catch {
+    return null;
   }
 }

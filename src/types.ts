@@ -101,6 +101,7 @@ export interface HudSnapshot {
   muted: boolean;
   bgmEnabled: boolean;
   crtScanlines: boolean;
+  shakeEnabled: boolean;
   touchSensitivity: number;
   boss: {
     active: boolean;
