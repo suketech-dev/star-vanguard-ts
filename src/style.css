@@ -1904,3 +1904,23 @@ button[disabled],
   font-size: var(--fs-micro);
   line-height: 1.5;
 }
+
+/* v3.7.2: Full-Width Mobile Overlay & Hangar Expansion */
+.overlay {
+  padding: 10px 8px;
+}
+
+.overlay .panel {
+  width: 100%;
+  max-width: min(396px, 100%);
+}
+
+.overlay .panel.hangar-panel {
+  max-width: min(414px, 100%);
+  padding: 14px 12px 12px;
+}
+
+.overlay .panel.draft-panel,
+.overlay .panel.go-panel {
+  max-width: min(396px, 100%);
+}

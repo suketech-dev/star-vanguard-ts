@@ -3,6 +3,11 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [3.7.2] - 2026-12-23
+### Fixed (Mobile Overlay & Hangar Width Expansion)
+- Fixed `.panel` (296px) overriding `.hangar-panel` due to CSS source order and double horizontal padding inside `.overlay`.
+- Reduced `.overlay` horizontal padding to `8px` and expanded `.overlay .panel` / `.draft-panel` / `.go-panel` to `min(396px, 100%)` and `.overlay .panel.hangar-panel` to `min(414px, 100%)` for wide, comfortable mobile readability.
+
 ## [3.7.1] - 2026-12-23
 ### Fixed (Hangar Shop Mobile UI Polish)
 - Fixed Medal tab buttons using `px-btn` (44×44 square HUD icon class) which caused `LOCKED` text overflow and system sans-serif fallback; switched to `upg-buy medal-btn` with crisp pixel font, gold `CLAIM` CTA styling, and emerald `CLAIMED` badge (`src/ui/HangarView.ts`, `src/style.css`).
