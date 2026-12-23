@@ -44,6 +44,7 @@ import {
   type ScrapItem,
 } from '../entities/Projectile';
 import { clampTouchSensitivity, exportSaveCode, importSaveCode, SaveManager, type SaveData } from '../storage/SaveManager';
+import { consumeRunCheckpoint, saveRunCheckpoint, type RunCheckpoint } from '../storage/RunCheckpoint';
 import { AudioSynth } from '../systems/AudioSynth';
 import { createSeededRng, getDailyChallengeInfo, getTodayDateKey } from '../data/daily';
 import { claimMedalReward, type MedalId } from '../data/medals';
@@ -343,6 +344,143 @@ export class GameEngine {
       this.flushSave();
       this.emitHud();
     }
+  }
+
+  hasActiveRun(): boolean {
+    return this.mode === 'PLAYING' || this.mode === 'PAUSED' || this.mode === 'DRAFT';
+  }
+
+  saveOtaCheckpoint(): boolean {
+    this.flushSave();
+    if (!this.hasActiveRun()) return false;
+    const cp: RunCheckpoint = {
+      v: 1,
+      savedAt: Date.now(),
+      mode: this.mode as 'PLAYING' | 'PAUSED' | 'DRAFT',
+      runMode: this.runMode,
+      dailyDateKey: this.dailyDateKey,
+      waveNum: Math.max(1, this.waveDirector.currentWave),
+      score: this.score,
+      kills: this.kills,
+      scrapCount: this.scrapCount,
+      grazeCount: this.grazeCount,
+      combo: this.combo,
+      maxCombo: this.maxCombo,
+      overdrive: this.overdrive,
+      emergencyEmpLeft: this.emergencyEmpLeft,
+      naniteKills: this.naniteKills,
+      damageTaken: this.damageTaken,
+      bossKills: this.bossKills,
+      noEmpBossKill: this.noEmpBossKill,
+      overdriveTriggers: this.overdriveTriggers,
+      isNewBest: this.isNewBest,
+      runStartHighScore: this.runStartHighScore,
+      pendingBossDraft: this.pendingBossDraft,
+      modules: { ...this.modules },
+      draftChoices: [...this.draftChoices],
+      runMissions: this.runMissions.map((m) => ({ ...m })),
+      player: {
+        shipId: this.player.shipId,
+        hp: this.player.hp,
+        maxHp: this.player.maxHp,
+        bombs: this.player.bombs,
+        shield: this.player.shield,
+        weaponLevel: this.player.weaponLevel,
+        overclockTimer: this.player.overclockTimer,
+        level: this.player.level,
+        exp: this.player.exp,
+        evoForm: this.player.evoForm,
+      },
+    };
+    return saveRunCheckpoint(cp);
+  }
+
+  tryRestoreOtaCheckpoint(): boolean {
+    const cp = consumeRunCheckpoint();
+    if (!cp) return false;
+
+    this.runMode = cp.runMode;
+    this.dailyDateKey = cp.dailyDateKey || getTodayDateKey();
+    const dailyInfo = getDailyChallengeInfo(this.dailyDateKey);
+    this.dailyFeaturedShip = dailyInfo.featuredShip;
+    this.dailyRng = this.runMode === 'daily' ? createSeededRng(dailyInfo.seed) : null;
+
+    const gearFx = getGearEffectBonus(this.save.gear);
+    this.overdriveDuration = OVERDRIVE_DURATION * gearFx.odDurationMult;
+    this.score = Math.max(0, cp.score);
+    this.kills = Math.max(0, cp.kills);
+    this.scrapCount = Math.max(0, cp.scrapCount);
+    this.scrapFrac = 0;
+    this.grazeCount = Math.max(0, cp.grazeCount);
+    this.combo = Math.max(1, cp.combo);
+    this.comboTimer = this.combo > 1 ? 2.6 : 0;
+    this.maxCombo = Math.max(1, cp.maxCombo);
+    this.overdrive = Math.max(0, Math.min(100, cp.overdrive));
+    this.overdriveTimer = 0;
+    this.feverTimer = 0;
+    this.emergencyEmpLeft = Math.max(0, cp.emergencyEmpLeft);
+    this.naniteKills = Math.max(0, cp.naniteKills);
+    this.damageTaken = Math.max(0, cp.damageTaken);
+    this.bossKills = Math.max(0, cp.bossKills);
+    this.usedEmpThisWave = false;
+    this.noEmpBossKill = Boolean(cp.noEmpBossKill);
+    this.overdriveTriggers = Math.max(0, cp.overdriveTriggers);
+    this.isNewBest = Boolean(cp.isNewBest);
+    this.runStartHighScore = Math.max(0, cp.runStartHighScore);
+    this.pendingBossDraft = Boolean(cp.pendingBossDraft);
+    this.modules = { ...createDefaultModules(), ...cp.modules };
+    this.draftChoices = Array.isArray(cp.draftChoices) ? [...cp.draftChoices] : [];
+    this.runMissions =
+      Array.isArray(cp.runMissions) && cp.runMissions.length > 0
+        ? cp.runMissions.map((m) => ({ ...m }))
+        : rollRunMissions(3);
+    this.lastRunBonusScrap = 0;
+    this.waveClearDelay = 0;
+    this.empFlash = 0;
+    this.hitstopTimer = 0;
+    this.bossDeathTimer = 0;
+    this.bossDeathBurstTimer = 0;
+    this.accumulator = 0;
+    this.pilotMoodTimer = 0;
+
+    const shipId = cp.player.shipId;
+    this.player.reset(
+      this.save.upgrades,
+      shipId,
+      this.save.shipMastery[shipId] ?? 0,
+      gearFx.hpDelta,
+      gearFx.dmgMult
+    );
+    this.player.maxHp = Math.max(1, cp.player.maxHp);
+    this.player.hp = Math.max(1, Math.min(this.player.maxHp, cp.player.hp));
+    this.player.bombs = Math.max(0, cp.player.bombs);
+    this.player.shield = Boolean(cp.player.shield);
+    this.player.weaponLevel = Math.max(1, Math.min(4, cp.player.weaponLevel));
+    this.player.overclockTimer = Math.max(0, cp.player.overclockTimer);
+    this.player.level = Math.max(1, cp.player.level);
+    this.player.exp = Math.max(0, cp.player.exp);
+    this.player.evoForm = cp.player.evoForm;
+    this.player.invulnTimer = 1.8;
+
+    this.boss.reset();
+    this.bg.reset();
+    this.input.clearDrag();
+    this.enemies = [];
+    this.powerUps = [];
+    this.meteorWarnings = [];
+    this.arcs = [];
+    this.playerBullets.clear();
+    this.enemyBullets.clear();
+    this.particles.clear();
+    this.scraps.clear();
+    this.texts.clear();
+
+    this.loadWave(cp.waveNum);
+    this.mode = cp.mode === 'DRAFT' && this.draftChoices.length > 0 ? 'DRAFT' : 'PAUSED';
+    this.syncBgm();
+    this.callbacks.onBanner('PATCH UPDATED', 'TAP RESUME TO CONTINUE');
+    this.emitHud();
+    return true;
   }
 
   toggleMute(): void {

@@ -3,6 +3,13 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [3.9.0] - 2026-12-23
+### Added (Seamless OTA Mid-Run Resume)
+- Added `src/storage/RunCheckpoint.ts` (`saveRunCheckpoint`, `consumeRunCheckpoint`, `clearRunCheckpoint`) with 2-hour expiry and one-shot consumption so tapping `UPDATE NOW` mid-run preserves the active run.
+- Added `hasActiveRun()`, `saveOtaCheckpoint()`, and `tryRestoreOtaCheckpoint()` in `src/engine/GameEngine.ts`, restoring wave, score, kills, combo, overdrive, modules, missions, ship, HP, shield, EMPs, weapon tier, evolution form, and `DRAFT`/`PAUSED` state with 1.8s spawn invulnerability.
+- Wired `src/main.ts` to auto-pause active runs when the Update Gate appears, display a reassurance message, snapshot the run before reload, and resume seamlessly upon boot.
+- Added `tests/checkpoint.test.ts` (2 unit tests; total 59 unit tests across 6 files).
+
 ## [3.8.0] - 2026-12-23
 ### Changed (16-Bit Boss Visual & HUD Overhaul)
 - Upgraded all 4 boss presentations in `src/entities/Boss.ts`: Phase 2 Overload pulsing crimson-gold energy aura + orbiting sparks, hull breakdown sparks below 50%/25% HP, Solar Phoenix corona + twin ember plumes, Void Hydra dorsal neck spines + pulsing venom sacs, Eldritch Overlord dual counter-rotating rune rings, and Abyssal Kraken 5-segment bioluminescent tentacles.

@@ -405,6 +405,8 @@ function bootstrap(): void {
     }
   });
 
+  activeGameEngine = engine;
+  engine.tryRestoreOtaCheckpoint();
   engine.startLoop();
 }
 
@@ -483,6 +485,7 @@ bootstrap();
 fitCanvasToSlot();
 runLoadScreen();
 
+let activeGameEngine: GameEngine | null = null;
 let pendingUpdateWorker: ServiceWorker | null = null;
 let updateGateLocked = false;
 let pendingRemoteVersion: string | undefined;
@@ -499,6 +502,16 @@ function showForceUpdateGate(nextWorker: ServiceWorker | null, remoteVersion?: s
 
   if (curEl) curEl.textContent = `v${APP_VERSION}`;
   if (newEl) newEl.textContent = remoteVersion ? `v${remoteVersion}` : 'NEW VER';
+
+  // Pause active run immediately so player stays safe & update copy if mid-run
+  const inRun = Boolean(activeGameEngine?.hasActiveRun());
+  if (inRun) {
+    activeGameEngine?.pauseIfPlaying();
+    const descEl = overlay.querySelector('.update-desc');
+    if (descEl) {
+      descEl.innerHTML = 'YOUR CURRENT RUN IS SAVED.<br />TAP BELOW TO UPDATE<br />AND RESUME RIGHT AWAY.';
+    }
+  }
 
   // Hide any underlying overlays so modals never stack/overlap visually
   document.querySelectorAll('.overlay.show').forEach((el) => {
@@ -520,6 +533,7 @@ function showForceUpdateGate(nextWorker: ServiceWorker | null, remoteVersion?: s
   btn.onclick = () => {
     btn.disabled = true;
     btn.textContent = 'UPDATING...';
+    activeGameEngine?.saveOtaCheckpoint();
     void applyHardUpdate(pendingUpdateWorker, pendingRemoteVersion);
   };
 }
