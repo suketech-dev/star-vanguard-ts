@@ -537,6 +537,7 @@ export class GameEngine {
     this.save = parsed;
     this.audio.setMuted(parsed.muted);
     this.audio.setBgmEnabled(parsed.bgmEnabled);
+    this.input.setTouchSensitivity(parsed.touchSensitivity);
     this.saveDirty = true;
     this.flushSave();
     this.audio.powerUp();
@@ -1550,6 +1551,7 @@ export class GameEngine {
       totalScrap: this.save.totalScrap,
       upgrades: { ...this.save.upgrades },
       selectedShip: this.save.selectedShip,
+      activeShip: this.mode === 'MENU' ? this.save.selectedShip : this.player.shipId,
       unlockedShips: [...this.save.unlockedShips],
       shipMastery: { ...this.save.shipMastery },
       gear: {

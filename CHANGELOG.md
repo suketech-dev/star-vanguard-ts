@@ -3,6 +3,14 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [3.9.3] - 2026-12-23
+### Fixed & Optimized (Batch 2 SW Hygiene, State Sync & Mobile Perf)
+- Guarded navigation caching in `public/sw.js` with `if (res.ok)` and normalized cache key to `'/index.html'` so OTA query URLs never pollute SW cache or store error responses.
+- Stripped one-time `?_ota` / `?v` query parameters via `history.replaceState` after OTA reload in `src/main.ts`.
+- Synced `input.setTouchSensitivity()` after `applySaveBackupCode()` in `src/engine/GameEngine.ts` and exposed `activeShip` on `HudSnapshot` so the in-game HUD pilot portrait matches `dailyFeaturedShip` during Daily Challenge runs.
+- Optimized `src/ui/HangarView.ts` to rebuild only the active tab instead of all 4 tabs and ship canvases on every interaction.
+- Cached `canvas.getBoundingClientRect()` in `src/engine/InputManager.ts` (refreshed on `pointerdown` and invalidated on `resize`/`orientationchange`) to eliminate synchronous layout thrashing during touch drags.
+
 ## [3.9.2] - 2026-12-23
 ### Fixed (Batch 1 Stability & Gameplay Bug Fixes)
 - Fixed potential re-entrant array-mutation `TypeError` in `src/engine/GameEngine.ts` when `NOVA` Overdrive triggers mid-loop during `triggerBomb()`, `AUTO EMP`, or `activateOverdrive()` via `damageEnemiesSafely()` and `activatingOverdrive` guard.

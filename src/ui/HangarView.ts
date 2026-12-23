@@ -55,6 +55,7 @@ export function renderHangarView(s: HudSnapshot, deps: HangarViewDeps): void {
     deps.medalListEl.classList.toggle('hidden', deps.hangarTab !== 'medals');
 
     deps.hangarScrapEl.textContent = String(s.totalScrap);
+    if (deps.hangarTab === 'medals') {
     deps.medalListEl.innerHTML = '';
     const medalEvals = evaluateMedals(s);
     const unlockedMedals = medalEvals.filter((ev) => ev.unlocked).length;
@@ -100,6 +101,7 @@ export function renderHangarView(s: HudSnapshot, deps: HangarViewDeps): void {
       row.append(info, btn);
       deps.medalListEl.appendChild(row);
     }
+    } else if (deps.hangarTab === 'ships') {
     deps.shipListEl.innerHTML = '';
     for (const ship of SHIP_CONFIGS) {
       const unlocked = s.unlockedShips.includes(ship.id);
@@ -187,7 +189,7 @@ export function renderHangarView(s: HudSnapshot, deps: HangarViewDeps): void {
 
       deps.shipListEl.appendChild(row);
     }
-
+    } else if (deps.hangarTab === 'upgrades') {
     deps.hangarListEl.innerHTML = '';
     for (const cfg of UPGRADE_CONFIGS) {
       const lvl = s.upgrades[cfg.key];
@@ -230,7 +232,7 @@ export function renderHangarView(s: HudSnapshot, deps: HangarViewDeps): void {
       row.append(info, btn);
       deps.hangarListEl.appendChild(row);
     }
-
+    } else if (deps.hangarTab === 'gear') {
     deps.gearListEl.innerHTML = '';
     for (const slot of ['core', 'charm'] as const) {
       const heading = document.createElement('div');
@@ -330,6 +332,7 @@ export function renderHangarView(s: HudSnapshot, deps: HangarViewDeps): void {
 
         deps.gearListEl.appendChild(row);
       }
+    }
     }
   };
   renderHangar(s);

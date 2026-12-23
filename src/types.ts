@@ -73,6 +73,7 @@ export interface HudSnapshot {
   totalScrap: number;
   upgrades: UpgradesState;
   selectedShip: ShipId;
+  activeShip: ShipId;
   unlockedShips: ShipId[];
   shipMastery: ShipMasteryState;
   gear: GearState;

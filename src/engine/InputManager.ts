@@ -21,12 +21,14 @@ export class InputManager {
   private dragDeltaX = 0;
   private dragDeltaY = 0;
   private touchSensitivity = 1.15;
+  private cachedRect: DOMRect | null = null;
   private canvas: HTMLCanvasElement;
   private callbacks: InputCallbacks;
 
   private readonly onPointerDownBound: (e: PointerEvent) => void;
   private readonly onPointerMoveBound: (e: PointerEvent) => void;
   private readonly onPointerUpBound: (e: PointerEvent) => void;
+  private readonly onInvalidateRectBound: () => void;
 
   constructor(canvas: HTMLCanvasElement, callbacks: InputCallbacks) {
     this.canvas = canvas;
@@ -35,15 +37,26 @@ export class InputManager {
     this.onPointerDownBound = (e) => this.handlePointerDown(e);
     this.onPointerMoveBound = (e) => this.handlePointerMove(e);
     this.onPointerUpBound = (e) => this.handlePointerUp(e);
+    this.onInvalidateRectBound = () => {
+      this.cachedRect = null;
+    };
 
     canvas.addEventListener('pointerdown', this.onPointerDownBound);
     window.addEventListener('pointermove', this.onPointerMoveBound, { passive: true });
     window.addEventListener('pointerup', this.onPointerUpBound);
     window.addEventListener('pointercancel', this.onPointerUpBound);
+    window.addEventListener('resize', this.onInvalidateRectBound);
+    window.addEventListener('orientationchange', this.onInvalidateRectBound);
+  }
+
+  private refreshRect(): DOMRect {
+    const rect = this.canvas.getBoundingClientRect();
+    this.cachedRect = rect;
+    return rect;
   }
 
   private toLogical(clientX: number, clientY: number): { x: number; y: number } {
-    const rect = this.canvas.getBoundingClientRect();
+    const rect = this.cachedRect ?? this.refreshRect();
     const scaleX = LOGICAL_W / Math.max(1, rect.width);
     const scaleY = LOGICAL_H / Math.max(1, rect.height);
     return {
@@ -55,6 +68,7 @@ export class InputManager {
   private handlePointerDown(e: PointerEvent): void {
     this.callbacks.onUnlockAudio();
     if (this.dragPointerId !== null) return;
+    this.refreshRect();
     this.dragging = true;
     this.dragPointerId = e.pointerId;
     const p = this.toLogical(e.clientX, e.clientY);
@@ -102,5 +116,7 @@ export class InputManager {
     window.removeEventListener('pointermove', this.onPointerMoveBound);
     window.removeEventListener('pointerup', this.onPointerUpBound);
     window.removeEventListener('pointercancel', this.onPointerUpBound);
+    window.removeEventListener('resize', this.onInvalidateRectBound);
+    window.removeEventListener('orientationchange', this.onInvalidateRectBound);
   }
 }

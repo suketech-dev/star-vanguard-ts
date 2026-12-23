@@ -115,6 +115,7 @@ function bootstrap(): void {
   const hangarListEl = document.getElementById('hangar-list') as HTMLElement;
   let lastHud: HudSnapshot | null = null;
   let lastPilotKey = '';
+  let lastMenuShipKey = '';
   let hangarTab: 'upgrades' | 'ships' | 'gear' | 'medals' = 'upgrades';
   let hangarOpen = false;
 
@@ -216,11 +217,16 @@ function bootstrap(): void {
     expWrapEl.setAttribute('aria-valuenow', String(expPct));
 
     renderModChips(s);
-    const pKey = `${s.selectedShip}|${s.shipMastery[s.selectedShip] ?? 0}`;
+    const pKey = `${s.activeShip}|${s.shipMastery[s.activeShip] ?? 0}`;
     if (pKey !== lastPilotKey) {
       lastPilotKey = pKey;
+      const activeMastery = s.shipMastery[s.activeShip] ?? 0;
+      drawPilotPortrait(pilotCanvas, 'normal', s.activeShip, activeMastery);
+    }
+    const menuShipKey = `${s.selectedShip}|${s.shipMastery[s.selectedShip] ?? 0}`;
+    if (menuShipKey !== lastMenuShipKey) {
+      lastMenuShipKey = menuShipKey;
       const mLv = s.shipMastery[s.selectedShip] ?? 0;
-      drawPilotPortrait(pilotCanvas, 'normal', s.selectedShip, mLv);
       drawShipPreview(menuShipIcon, s.selectedShip, mLv >= 5);
       const shipCfg = getShipConfig(s.selectedShip);
       menuShipName.textContent = mLv >= 5 ? `${shipCfg.name} [ACE]` : shipCfg.name;
@@ -314,7 +320,7 @@ function bootstrap(): void {
   const engine = new GameEngine(gameCanvas, {
     onHudUpdate: updateHud,
     onBanner: showBanner,
-    onPilotMood: (mood) => drawPilotPortrait(pilotCanvas, mood, lastHud?.selectedShip ?? 'vanguard', lastHud ? (lastHud.shipMastery[lastHud.selectedShip] ?? 0) : 0),
+    onPilotMood: (mood) => drawPilotPortrait(pilotCanvas, mood, lastHud?.activeShip ?? 'vanguard', lastHud ? (lastHud.shipMastery[lastHud.activeShip] ?? 0) : 0),
   });
 
   const openHangar = () => {
@@ -498,6 +504,19 @@ let activeGameEngine: GameEngine | null = null;
 let pendingUpdateWorker: ServiceWorker | null = null;
 let updateGateLocked = false;
 let pendingRemoteVersion: string | undefined;
+
+// Clean up one-time OTA cache-busting query params from address bar
+try {
+  const cleanUrl = new URL(window.location.href);
+  if (cleanUrl.searchParams.has('_ota') || cleanUrl.searchParams.has('v')) {
+    cleanUrl.searchParams.delete('_ota');
+    cleanUrl.searchParams.delete('v');
+    const nextPath = cleanUrl.pathname + (cleanUrl.search || '') + (cleanUrl.hash || '');
+    window.history.replaceState({}, '', nextPath);
+  }
+} catch {
+  // Ignore history restrictions in WebViews
+}
 
 bootstrap();
 fitCanvasToSlot();
