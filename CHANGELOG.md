@@ -3,6 +3,13 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.6.1] - 2026-12-24
+### Balanced (Endless & Heat 5 Balance Hotfix)
+- **Speed Cap (`src/data/waves.ts`)**: ย้าย cap `speedScale` ไปหลังคูณ `heatCfg.speedMult` (สูงสุด `2.55x`) แก้ปัญหาความเร็วพุ่งถึง `3.24x` บน Heat 5
+- **Bonus Spawn Caps (`src/data/waves.ts`)**: จำกัดฝูงสุ่มไม่ให้เกิด `miniboss` เกิน `1` ตัว/เวฟ และ `carrier` เกิน `2` ตัว/เวฟ
+- **Smooth Endless HP Curve (`src/data/waves.ts`)**: ลดตัวคูณกำลังสองจาก `0.08` เหลือ `0.04` (W6: `1.69x`, W11: `2.46x`, W51: `11.50x`)
+- **Boss Tier Scaling (`src/entities/Boss.ts`)**: เปลี่ยน `tierScale` เป็นแบบ exponential `Math.pow(2.15, tier - 1)` เพื่อให้บอส `W55 KRAKEN MK-3` เลือดสูงกว่า `W50 CHRONO WEAVER MK-2` อย่างต่อเนื่อง
+
 ## [4.6.0] - 2026-12-24
 ### Added / Changed (Endless Escalation & Randomized Swarms)
 - **Endless Loop Scaling (`src/data/waves.ts`)**: เปลี่ยนสูตร `hpScale` เป็นแบบทวีความโหด `(1 + loopTier * 0.65 + loopTier * loopTier * 0.08) * heat.hpMult` (W6: `1.73x`, W11: `2.62x`, W51: `15.50x`), ปรับ `speedScale` โตไวขึ้น (cap `2.35`), และเร่งจังหวะ spawn + เพิ่มจำนวนศัตรูต่อฝูงตาม `loopTier`

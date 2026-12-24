@@ -1,7 +1,7 @@
 {
-  "version": "4.6.0",
+  "version": "4.6.1",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Endless Escalation v4.6.0: วนลูปไม่รู้จบแบบทวีความโหด (HP/Speed scaling + สุ่มสลับเวฟ W11+), เพิ่มจำนวนและสุ่มฝูงศัตรูหลากหลายขึ้นทุกเวฟ",
+  "notes": "Balance Hotfix v4.6.1: คุมเพดานความเร็วหลังคูณ Heat (max 2.55x), จำกัด miniboss สุ่ม 1 ตัว/เวฟ, ปรับสเกลบอส MK-2/MK-3 ไม่ให้เลือดลด และลดกำแพง HP ช่วงเวฟสูง",
   "downloadUrl": ""
 }

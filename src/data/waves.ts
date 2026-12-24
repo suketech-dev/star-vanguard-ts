@@ -137,8 +137,8 @@ export function getWaveScript(
   const heatCfg = getHeatConfig(heatLevel);
 
   // Endless compounding escalation: gets steadily tougher forever while keeping early W1-W5 fair
-  const hpScale = (1 + loopTier * 0.65 + loopTier * loopTier * 0.08) * heatCfg.hpMult;
-  const speedScale = Math.min(2.35, 1 + loopTier * 0.16) * heatCfg.speedMult;
+  const hpScale = (1 + loopTier * 0.65 + loopTier * loopTier * 0.04) * heatCfg.hpMult;
+  const speedScale = Math.min(2.55, (1 + loopTier * 0.14) * heatCfg.speedMult);
 
   if (isBossWave) {
     return {
@@ -178,8 +178,17 @@ export function getWaveScript(
   const pool = RANDOM_ENEMY_POOL.filter((entry) => entry.minLoop <= loopTier);
   const bonusSquads =
     loopTier === 0 ? 1 : Math.min(6, 2 + Math.floor(Math.max(0, loopTier - 1) * 0.75));
+  let bonusMinibosses = 0;
+  let bonusCarriers = 0;
   for (let i = 0; i < bonusSquads; i++) {
-    const pick = pool[Math.floor(rand() * pool.length)];
+    let pick = pool[Math.floor(rand() * pool.length)];
+    if (pick.type === 'miniboss' && bonusMinibosses >= 1) {
+      pick = pool[Math.floor(rand() * Math.min(4, pool.length))];
+    } else if (pick.type === 'carrier' && bonusCarriers >= 2) {
+      pick = pool[Math.floor(rand() * Math.min(4, pool.length))];
+    }
+    if (pick.type === 'miniboss') bonusMinibosses += 1;
+    if (pick.type === 'carrier') bonusCarriers += 1;
     const pattern = pick.patterns[Math.floor(rand() * pick.patterns.length)];
     const timeSlot = Number((1.4 + rand() * 11.4).toFixed(2));
     const countBoost =
@@ -225,7 +234,7 @@ export function getBossRushScript(stageNum: number): ScaledWaveScript {
     waveNum: safeStage,
     cycleWave: 5,
     loopTier,
-    hpScale: 1 + loopTier * 0.55 + loopTier * loopTier * 0.06,
-    speedScale: Math.min(2.2, 1 + loopTier * 0.12),
+    hpScale: 1 + loopTier * 0.55 + loopTier * loopTier * 0.04,
+    speedScale: Math.min(2.35, 1 + loopTier * 0.12),
   };
 }

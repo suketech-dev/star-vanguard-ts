@@ -17,11 +17,11 @@ describe('v4.6.0: Endless Loop Escalation & Randomized Swarms', () => {
     const w51 = getWaveScript(51);
 
     expect(w1.hpScale).toBeCloseTo(1.0);
-    expect(w6.hpScale).toBeCloseTo(1.73, 2);
-    expect(w11.hpScale).toBeCloseTo(2.62, 2);
+    expect(w6.hpScale).toBeCloseTo(1.69, 2);
+    expect(w11.hpScale).toBeCloseTo(2.46, 2);
     expect(w26.hpScale).toBeGreaterThan(w11.hpScale);
     expect(w51.hpScale).toBeGreaterThan(w26.hpScale);
-    expect(w51.speedScale).toBeLessThanOrEqual(2.35);
+    expect(getWaveScript(51, 5).speedScale).toBeLessThanOrEqual(2.55);
     expect(w26.subtitle).toContain('APEX');
   });
 
@@ -47,5 +47,11 @@ describe('v4.6.0: Endless Loop Escalation & Randomized Swarms', () => {
     const sigA = sA.events.map((e) => `${e.type}:${e.pattern}:${e.count}`).join('|');
     const sigB = sB.events.map((e) => `${e.type}:${e.pattern}:${e.count}`).join('|');
     expect(sigA).not.toBe(sigB);
+  });
+
+  it('caps randomized minibosses per wave at 1 (plus at most 1 scripted)', () => {
+    const s = getWaveScript(33, 5, () => 0.99);
+    const minibosses = s.events.filter((e) => e.type === 'miniboss').length;
+    expect(minibosses).toBeLessThanOrEqual(2);
   });
 });
