@@ -1,7 +1,7 @@
 {
-  "version": "4.5.2",
+  "version": "4.6.0",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "จัดเรียงเมนูหลักใหม่ให้ไหลลื่นและกดง่ายขึ้นด้วยนิ้วโป้ง: ยาน/Hangar -> Heat -> Black Market -> PLAY ARCADE / Boss Rush / Daily Run",
+  "notes": "Endless Escalation v4.6.0: วนลูปไม่รู้จบแบบทวีความโหด (HP/Speed scaling + สุ่มสลับเวฟ W11+), เพิ่มจำนวนและสุ่มฝูงศัตรูหลากหลายขึ้นทุกเวฟ",
   "downloadUrl": ""
 }

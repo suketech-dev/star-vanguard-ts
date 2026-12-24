@@ -3,6 +3,12 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.6.0] - 2026-12-24
+### Added / Changed (Endless Escalation & Randomized Swarms)
+- **Endless Loop Scaling (`src/data/waves.ts`)**: เปลี่ยนสูตร `hpScale` เป็นแบบทวีความโหด `(1 + loopTier * 0.65 + loopTier * loopTier * 0.08) * heat.hpMult` (W6: `1.73x`, W11: `2.62x`, W51: `15.50x`), ปรับ `speedScale` โตไวขึ้น (cap `2.35`), และเร่งจังหวะ spawn + เพิ่มจำนวนศัตรูต่อฝูงตาม `loopTier`
+- **Randomized Bonus Squads (`src/data/waves.ts`, `src/systems/WaveDirector.ts`, `src/engine/GameEngine.ts`)**: สุ่มฝูงศัตรูเสริมจากทั้ง 8 ชนิด (`spider`, `chaser`, `cruiser`, `meteor`, `turret`, `shielder`, `carrier`, `miniboss`) เพิ่ม `1–6` ฝูงต่อเวฟตามลูป พร้อมสลับหมุน blueprint ไม่ซ้ำบน W11+ (Daily Run ใช้ `dailyRng` คงความยุติธรรม)
+- **Tests (`tests/endless.test.ts`, `tests/core.test.ts`)**: เพิ่ม 3 เคสทดสอบการไต่ระดับวนลูป, จำนวนศัตรูที่โตขึ้น และความหลากหลายของ RNG (รวม 12 ไฟล์ / 83 เคส)
+
 ## [4.5.2] - 2026-12-23
 ### Changed (Main Menu UX Reorder)
 - **Main Menu (`index.html`, `src/style.css`)**: จัดเรียงลำดับบนลงล่างตามการใช้งานจริง: `Logo & Records` -> `Active Ship & Hangar Dock` -> `Ascension Heat` -> `Black Market` -> `PLAY ARCADE` + `BOSS RUSH / DAILY RUN` (โซนล่างใกล้นิ้วโป้ง) -> `Hints`

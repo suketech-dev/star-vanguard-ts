@@ -76,25 +76,126 @@ export const WAVE_BLUEPRINTS: Readonly<Record<number, WaveBlueprint>> = {
   },
 };
 
-export function getWaveScript(waveNum: number, heatLevel = 0): ScaledWaveScript {
+const RANDOM_ENEMY_POOL: readonly {
+  readonly type: SpawnKind;
+  readonly minLoop: number;
+  readonly baseCount: number;
+  readonly interval: number;
+  readonly patterns: readonly string[];
+}[] = [
+  { type: 'spider', minLoop: 0, baseCount: 4, interval: 0.34, patterns: ['lineLeft', 'lineRight', 'vForm', 'dualSine'] },
+  { type: 'chaser', minLoop: 0, baseCount: 3, interval: 0.6, patterns: ['aimed', 'flanks'] },
+  { type: 'cruiser', minLoop: 0, baseCount: 2, interval: 0.95, patterns: ['flanks', 'center'] },
+  { type: 'meteor', minLoop: 0, baseCount: 3, interval: 0.5, patterns: ['randomX', 'aimed'] },
+  { type: 'turret', minLoop: 1, baseCount: 2, interval: 0.75, patterns: ['flanks', 'center'] },
+  { type: 'shielder', minLoop: 1, baseCount: 2, interval: 0.9, patterns: ['flanks', 'center'] },
+  { type: 'carrier', minLoop: 1, baseCount: 1, interval: 0, patterns: ['center', 'left', 'right'] },
+  { type: 'miniboss', minLoop: 2, baseCount: 1, interval: 0, patterns: ['center'] },
+];
+
+function createWaveSeededRng(waveNum: number, heatLevel: number): () => number {
+  let s = ((waveNum * 2654435761) ^ (heatLevel * 1597334677) ^ 0x9e3779b9) >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Generates an endless escalating wave script with randomized bonus enemy squads.
+ * Passing `rng` customizes randomization (e.g., Math.random for live Arcade or seeded RNG for Daily/tests).
+ */
+export function getWaveScript(
+  waveNum: number,
+  heatLevel = 0,
+  rng?: () => number
+): ScaledWaveScript {
   const safeWave = Math.max(1, Math.floor(waveNum));
   const cycleWave = ((safeWave - 1) % 5) + 1;
   const loopTier = Math.floor((safeWave - 1) / 5);
-  const base = WAVE_BLUEPRINTS[cycleWave];
-  const subtitle = base.isBoss
-    ? getBossConfig(safeWave).displayName
-    : loopTier >= 1
-      ? `ELITE ${base.subtitle}`
-      : base.subtitle;
+  const rand = rng ?? createWaveSeededRng(safeWave, heatLevel);
 
-  // Inject Mid-Wave Supply Convoy (extra chests) on Wave 3 cycle & Carrier on Loop 2+
-  const events: WaveEventConfig[] = [...base.events];
+  // Endless Loop 3+ (W11+): rotate non-boss blueprint indices so waves feel fresh every loop
+  const isBossWave = cycleWave === 5;
+  const blueprintIdx = isBossWave
+    ? 5
+    : loopTier >= 2
+      ? ((cycleWave - 1 + loopTier) % 4) + 1
+      : cycleWave;
+  const base = WAVE_BLUEPRINTS[blueprintIdx];
+
+  const subtitle = isBossWave
+    ? getBossConfig(safeWave).displayName
+    : loopTier >= 3
+      ? `APEX ${base.subtitle} L${loopTier + 1}`
+      : loopTier >= 1
+        ? `ELITE ${base.subtitle}`
+        : base.subtitle;
+
+  const heatCfg = getHeatConfig(heatLevel);
+
+  // Endless compounding escalation: gets steadily tougher forever while keeping early W1-W5 fair
+  const hpScale = (1 + loopTier * 0.65 + loopTier * loopTier * 0.08) * heatCfg.hpMult;
+  const speedScale = Math.min(2.35, 1 + loopTier * 0.16) * heatCfg.speedMult;
+
+  if (isBossWave) {
+    return {
+      ...base,
+      events: [...base.events],
+      subtitle,
+      waveNum: safeWave,
+      cycleWave,
+      loopTier,
+      hpScale,
+      speedScale,
+    };
+  }
+
+  // Scale base squad counts up and tighten spawn intervals smoothly on endless loops
+  const bonusPerSquad = Math.min(5, Math.floor(loopTier / 2));
+  const intervalTighten = Math.pow(0.9, Math.min(loopTier, 5));
+  const events: WaveEventConfig[] = base.events.map((ev) => {
+    if (ev.type === 'chest' || ev.type === 'miniboss') return { ...ev };
+    return {
+      ...ev,
+      count: ev.count + bonusPerSquad,
+      interval: ev.interval > 0 ? Math.max(0.16, Number((ev.interval * intervalTighten).toFixed(2))) : 0,
+    };
+  });
+
+  // Mid-Wave Supply Convoy on Wave 3 cycle (every loop)
   if (cycleWave === 3) {
     events.push({ t: 4.5, type: 'chest', count: 1, interval: 0, pattern: 'left' });
     events.push({ t: 9.2, type: 'chest', count: 1, interval: 0, pattern: 'right' });
   }
   if (loopTier >= 1 && (cycleWave === 2 || cycleWave === 4)) {
     events.push({ t: 5.0, type: 'carrier', count: 1, interval: 0, pattern: 'center' });
+  }
+
+  // Inject randomized bonus enemy squads (1 on Loop 0, 2 on Loop 1, scaling up to 6 at high loops!)
+  const pool = RANDOM_ENEMY_POOL.filter((entry) => entry.minLoop <= loopTier);
+  const bonusSquads =
+    loopTier === 0 ? 1 : Math.min(6, 2 + Math.floor(Math.max(0, loopTier - 1) * 0.75));
+  for (let i = 0; i < bonusSquads; i++) {
+    const pick = pool[Math.floor(rand() * pool.length)];
+    const pattern = pick.patterns[Math.floor(rand() * pick.patterns.length)];
+    const timeSlot = Number((1.4 + rand() * 11.4).toFixed(2));
+    const countBoost =
+      pick.type === 'miniboss' || pick.type === 'carrier'
+        ? 0
+        : Math.min(4, Math.floor(loopTier / 2));
+    events.push({
+      t: timeSlot,
+      type: pick.type,
+      count: pick.baseCount + countBoost,
+      interval:
+        pick.interval > 0
+          ? Math.max(0.16, Number((pick.interval * intervalTighten).toFixed(2)))
+          : 0,
+      pattern,
+    });
   }
 
   return {
@@ -104,15 +205,13 @@ export function getWaveScript(waveNum: number, heatLevel = 0): ScaledWaveScript 
     waveNum: safeWave,
     cycleWave,
     loopTier,
-    hpScale:
-      (1 + loopTier * 0.55 + Math.max(0, loopTier - 1) * 0.15) * getHeatConfig(heatLevel).hpMult,
-    speedScale: (1 + loopTier * 0.14) * getHeatConfig(heatLevel).speedMult,
+    hpScale,
+    speedScale,
   };
 }
 
-
 /**
- * Generates a back-to-back Boss Rush gauntlet stage (Stage 1=Kraken, 2=Phoenix, 3=Hydra, 4=Overlord, 5+=MK-2+).
+ * Generates a back-to-back Boss Rush gauntlet stage with compounding endless scaling.
  */
 export function getBossRushScript(stageNum: number): ScaledWaveScript {
   const safeStage = Math.max(1, Math.floor(stageNum));
@@ -126,7 +225,7 @@ export function getBossRushScript(stageNum: number): ScaledWaveScript {
     waveNum: safeStage,
     cycleWave: 5,
     loopTier,
-    hpScale: 1 + loopTier * 0.48,
-    speedScale: 1 + loopTier * 0.1,
+    hpScale: 1 + loopTier * 0.55 + loopTier * loopTier * 0.06,
+    speedScale: Math.min(2.2, 1 + loopTier * 0.12),
   };
 }

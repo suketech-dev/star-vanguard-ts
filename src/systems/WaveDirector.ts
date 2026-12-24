@@ -36,8 +36,8 @@ export class WaveDirector {
     return this.loadScript(getBossRushScript(stageNum));
   }
 
-  loadWave(waveNum: number, heatLevel = 0): ScaledWaveScript {
-    return this.loadScript(getWaveScript(waveNum, heatLevel));
+  loadWave(waveNum: number, heatLevel = 0, rng?: () => number): ScaledWaveScript {
+    return this.loadScript(getWaveScript(waveNum, heatLevel, rng));
   }
 
   /**

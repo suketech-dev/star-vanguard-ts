@@ -631,8 +631,8 @@ describe('v1.6.0: NOVA Endgame Ship, Pilot Gear & Loop 3+ Scaling', () => {
   it('applies progressive +15% Loop 3+ HP scaling on W11+', () => {
     const w6 = getWaveScript(6); // loopTier = 1
     const w11 = getWaveScript(11); // loopTier = 2
-    expect(w6.hpScale).toBeCloseTo(1.55);
-    expect(w11.hpScale).toBeCloseTo(2.25);
+    expect(w6.hpScale).toBeCloseTo(1.73, 2);
+    expect(w11.hpScale).toBeCloseTo(2.62, 2);
   });
 });
 

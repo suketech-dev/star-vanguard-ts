@@ -954,7 +954,7 @@ export class GameEngine {
     const isRush = this.runMode === 'boss_rush';
     const script = isRush
       ? this.waveDirector.loadBossRushStage(waveNum)
-      : this.waveDirector.loadWave(waveNum, this.activeHeat);
+      : this.waveDirector.loadWave(waveNum, this.activeHeat, this.dailyRng ?? Math.random);
     if (!isRush && waveNum > this.save.bestWave) {
       this.save.bestWave = waveNum;
       this.saveDirty = true;
