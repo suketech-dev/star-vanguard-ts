@@ -3,6 +3,12 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.12.0] - 2026-12-26
+### Changed (Head Panel & Bottom Panel Redesign)
+- **Head Panel (`#hud-header`, `src/style.css`)**: ออกแบบใหม่สไตล์ Glass-Steel Tactical Cockpit — ตัดกรอบหนาซ้อน, ใช้เส้น laser rail cyan ด้านล่าง, Pilot Pod กะทัดรัดพร้อม HP Bar เต็มช่อง, Telemetry กลางโปร่งอ่านง่าย และเกจ `CMB` / `OD` แบ่ง 2 คอลัมน์เท่ากัน
+- **Bottom Panel (`#hud-footer`, `src/style.css`)**: เส้น laser rail cyan ด้านบนคู่ขนานกับ Head Panel, Weapon Dock โปร่งสะอาด, tier pips (`.orb`) ทรงแคปซูลเรืองแสง และปุ่มควบคุมแยกสีชัด (`FOC` สเลท-ทีล / `DASH` ไซแอน / `EMP` ทอง-อำพันพร้อม badge ตัวเลขเข้ม)
+- **Responsive (`<= 360px`)**: ปรับ grid/min-width รองรับจอมือถือเล็กโดยไม่เบียดหรือตัดข้อความ
+
 ## [4.11.1] - 2026-12-26
 ### Fixed (`@fix-and-refactor` Audit Hotfix)
 - **Wave/Boss Banner Alignment (`src/style.css`)**: แก้ `@keyframes svBannerIn` จาก `translate(-50%, ...)` เป็น `translateY(...)` เพราะ `#banner` เป็น full-width (`left: 0; right: 0;`) เดิมจะดันแบนเนอร์หลุดไปทางซ้ายครึ่งจอ

@@ -1,7 +1,7 @@
 {
-  "version": "4.11.1",
+  "version": "4.12.0",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Bugfix Hotfix v4.11.1: แก้แบนเนอร์เวฟ/บอสเลื่อนหลุดขอบซ้ายจาก translate(-50%) และแก้สี/ป้าย [P3] กับความเร็วหมุน omega_core ใน Boss Phase 3",
+  "notes": "Head & Bottom Panel Redesign v4.12.0: ออกแบบ #hud-header และ #hud-footer ใหม่สไตล์ Glass-Steel Tactical Cockpit ลดกรอบซ้อน, ขยายพื้นที่ telemetry, เกจ CMB/OD แบบ 2 คอลัมน์, tier pips ทรงแคปซูล และปุ่ม FOC/DASH/EMP แยกสีชัดเจน",
   "downloadUrl": ""
 }
