@@ -181,6 +181,8 @@ export class GameEngine {
   private empFlash = 0;
   private hitstopTimer = 0;
   private lastBossPhase = 1;
+  private focusHeld = false;
+  private readonly focusMoveScale = 0.46;
   private bossDeathTimer = 0;
   private bossDeathBurstTimer = 0;
   private bossDeathX = 0;
@@ -376,7 +378,7 @@ export class GameEngine {
     }
     if (this.boss.active) {
       const hpRatio = this.boss.hp / Math.max(1, this.boss.maxHp);
-      this.audio.setBgmTrack(hpRatio <= 0.25 ? 'boss3' : this.boss.phase === 2 ? 'boss2' : 'boss');
+      this.audio.setBgmTrack(this.boss.phase === 3 || hpRatio <= 0.25 ? 'boss3' : this.boss.phase === 2 ? 'boss2' : 'boss');
     } else {
       this.audio.setBgmTrack('stage');
     }
@@ -863,6 +865,14 @@ export class GameEngine {
     } finally {
       this.activatingOverdrive = false;
     }
+  }
+
+  setFocusHeld(held: boolean): void {
+    this.focusHeld = held;
+  }
+
+  isFocusActive(): boolean {
+    return this.mode === 'PLAYING' && (this.focusHeld || this.input.isSecondaryTouchHeld());
   }
 
   triggerDash(): void {
@@ -1369,7 +1379,8 @@ export class GameEngine {
 
     // Player movement & auto-fire
     const mv = this.input.consumeMovement();
-    this.player.move(mv.dx, mv.dy);
+    const scale = this.isFocusActive() ? this.focusMoveScale : 1;
+    this.player.move(mv.dx * scale, mv.dy * scale);
     this.player.updateTimers(dt);
     const fireOpts = {
       overdrive: this.overdriveTimer > 0,
@@ -1595,6 +1606,14 @@ export class GameEngine {
       this.callbacks.onBanner('PHASE 2', 'BOSS OVERLOAD');
       this.audio.bossWarn();
     }
+    if (this.boss.active && this.boss.phase === 3 && this.lastBossPhase < 3) {
+      this.lastBossPhase = 3;
+      this.hitstopTimer = 0.065;
+      this.shake(8, 0.36);
+      this.spawnRingParticle(this.boss.x, this.boss.y, '#ef4444', 52);
+      this.callbacks.onBanner('PHASE 3', 'ENRAGED CORE');
+      this.audio.bossWarn();
+    }
     this.syncBgm();
     if (checkBossLaserHit(this.boss, this.player)) {
       this.damagePlayer();
@@ -1780,6 +1799,7 @@ export class GameEngine {
       empFlash: this.empFlash,
       dimPlayerBullets: this.save.dimPlayerBullets,
       showHitbox: this.save.showHitbox,
+      isFocused: this.isFocusActive(),
     });
   }
 

@@ -41,6 +41,7 @@ export interface RenderSceneState {
   readonly empFlash: number;
   readonly dimPlayerBullets?: boolean;
   readonly showHitbox?: boolean;
+  readonly isFocused?: boolean;
 }
 
 export function renderGameScene(
@@ -143,7 +144,8 @@ export function renderGameScene(
     state.time,
     state.overdriveActive,
     state.droneLevel,
-    state.showHitbox ?? true
+    state.showHitbox ?? true,
+    state.isFocused ?? false
   );
 
   // Player bullets (optionally dimmed to keep enemy bullet curtains readable)

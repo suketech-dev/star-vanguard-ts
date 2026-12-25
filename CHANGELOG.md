@@ -3,6 +3,26 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.9.0] - 2026-12-25
+### Added (Boss Phase 3 & Focus Mode)
+- **Boss Phase 3 (`src/entities/Boss.ts`, `src/engine/GameEngine.ts`, `src/types.ts`)**: เพิ่ม Phase 3 (`ENRAGED CORE`) เมื่อ HP บอส `<= 25%` (เข้าชุดกับ BGM `boss3`) พร้อมเร่งความเร็ว/จังหวะยิง, เลเซอร์ต่อเนื่อง, วงกระสุนเสริมทุกบอส, hitstop/screen shake และ banner `PHASE 3`
+- **Focus Mode (`src/engine/InputManager.ts`, `src/entities/Player.ts`, `src/engine/GameEngine.ts`, `src/engine/GameRenderer.ts`, `index.html`, `src/main.ts`, `src/style.css`)**: โหมดหลบละเอียดความเร็ว `0.46x` พร้อมวงแหวน cyan/gold ชัดรอบ hitbox โดยกดค้างปุ่ม `FOC` หรือแตะนิ้วที่สองบนสนามรบ
+- **Tests (`tests/v490.test.ts`, `tests/core.test.ts`, `tests/endless.test.ts`)**: เพิ่มเทสต์ Boss Phase 3 และรวมแก้ assertion stale (`1.69`) กับ deterministic RNG ใน `endless.test.ts` (13 ไฟล์ / 85 เคส)
+
+## [4.8.0] - 2026-12-25
+### Changed (Full Arcade Cockpit Design Upgrade)
+- **Bottom HUD Deck (`src/style.css`)**: ยกเครื่อง `#hud-footer` ให้เข้าชุดกับ `#hud-header` (`v4.7.0`) ด้วยพื้นหลังเมทัลลิก ขอบบนเรือง cyan และช่อง recessed `.weapon-dock`
+- **Weapon Telemetry & Gauges (`src/style.css`)**: ขยาย `.exp-row` / `.exp-track` (`8px`) เต็มความกว้าง, เพิ่มแสง glow ให้ `.orb` ที่ทำงาน และใช้ `tabular-nums` บน `.tier-chip`
+- **Arcade Trigger Buttons (`src/style.css`)**: ปรับ `.dash-btn` (cyan glow เมื่อ `.is-ready`) และ `.bomb-btn` (gold bevel + glow) พร้อม tactile press sink, `:focus-visible` ring และ responsive `<= 360px`
+- **Playfield Frame & Banner (`src/style.css`)**: เพิ่ม inner rail accent บน `.canvas-slot` และพื้นหลัง pill เข้มให้ `#banner-sub` อ่านชัดเหนือพื้นหลังฉาก
+
+## [4.7.0] - 2026-12-24
+### Changed (Head Panel / Top HUD Upgrade)
+- **Top HUD (`src/style.css`)**: ยกเครื่อง `#hud-header` สไตล์ Arcade Cockpit แบ่ง 3 โซนสมมาตรชัดเจน:
+  - **Pilot Dock:** กรอบรูปนักบินขอบ cyan `42×42` พร้อมแถบ HP ขยายเต็มช่อง (`100% × 9px`) ไร้พื้นที่ว่างเกินจำเป็น
+  - **Telemetry Bay:** กล่องกลาง recessed, คะแนน `tabular-nums` + gold glow, ป้ายเวฟ `W# H#` แบบ pill, เกจ `CMB`/`OD` ใหญ่ขึ้น (`8px`) พร้อม glow เมื่อทำงาน
+  - **Action Controls:** ปุ่ม Mute/Pause ไล่เฉดเมทัลลิก `44×44` พร้อม `:focus-visible` ring และรองรับจอแคบ `<= 360px`
+
 ## [4.6.1] - 2026-12-24
 ### Balanced (Endless & Heat 5 Balance Hotfix)
 - **Speed Cap (`src/data/waves.ts`)**: ย้าย cap `speedScale` ไปหลังคูณ `heatCfg.speedMult` (สูงสุด `2.55x`) แก้ปัญหาความเร็วพุ่งถึง `3.24x` บน Heat 5

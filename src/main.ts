@@ -89,6 +89,7 @@ function bootstrap(): void {
   const bombCountEl = document.getElementById('bomb-count') as HTMLElement;
   const bombBtn = document.getElementById('btn-bomb') as HTMLButtonElement;
   const dashBtn = document.getElementById('btn-dash') as HTMLButtonElement;
+  const focusBtn = document.getElementById('btn-focus') as HTMLButtonElement;
   const dashCdEl = document.getElementById('dash-cd') as HTMLElement;
   const appEl = document.getElementById('app') as HTMLElement;
   const pauseBtn = document.getElementById('btn-pause') as HTMLButtonElement;
@@ -481,6 +482,19 @@ function bootstrap(): void {
   });
   sensBtn.addEventListener('click', () => engine.cycleTouchSensitivity());
   dashBtn.addEventListener('click', () => engine.triggerDash());
+  const setFocusUi = (active: boolean) => {
+    engine.setFocusHeld(active);
+    focusBtn.classList.toggle('is-active', active);
+    focusBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  };
+  focusBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    setFocusUi(true);
+  });
+  focusBtn.addEventListener('pointerup', () => setFocusUi(false));
+  focusBtn.addEventListener('pointercancel', () => setFocusUi(false));
+  focusBtn.addEventListener('pointerleave', () => setFocusUi(false));
+  window.addEventListener('blur', () => setFocusUi(false));
   window.addEventListener('keydown', (e) => {
     if (updateGateLocked) return;
     if (e.key === 'Shift' || e.key === 'x' || e.key === 'X') {

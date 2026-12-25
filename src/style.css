@@ -2373,3 +2373,382 @@ button[disabled],
   font-size: 9px;
   color: #cbd5e1;
 }
+
+/* v4.7.0: Upgraded Arcade Cockpit Head Panel (Top HUD) */
+.hud-top-bar {
+  background: linear-gradient(180deg, #1d1a3d 0%, #100e26 100%);
+  border-bottom: 2px solid #4c467a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 3px 0 #070614;
+  padding: max(4px, env(safe-area-inset-top)) 6px 5px;
+}
+
+.hud-top {
+  grid-template-columns: minmax(76px, 84px) minmax(0, 1fr) minmax(92px, 94px);
+  gap: 6px;
+  align-items: stretch;
+}
+
+.pilot-box {
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  background: rgba(7, 6, 20, 0.56);
+  border: 2px solid #353061;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.45);
+  padding: 3px;
+}
+
+.portrait-frame {
+  width: 42px;
+  height: 42px;
+  border-color: #67e8f9;
+  box-shadow:
+    inset 2px 2px 0 rgba(103, 232, 249, 0.16),
+    inset -2px -2px 0 var(--ink),
+    0 2px 0 var(--ink);
+}
+
+.hp-wrap {
+  width: 100%;
+  height: 9px;
+  border-color: #4c467a;
+  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+.score-box {
+  justify-content: center;
+  gap: 4px;
+  background: rgba(7, 6, 20, 0.72);
+  border: 2px solid #353061;
+  box-shadow:
+    inset 2px 2px 0 rgba(0, 0, 0, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  padding: 4px 6px;
+}
+
+.score-val {
+  font-size: clamp(13px, 3.8vw, 16px);
+  letter-spacing: 0.8px;
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    2px 2px 0 var(--ink),
+    -1px 0 0 var(--ink),
+    0 -1px 0 var(--ink),
+    0 0 8px rgba(253, 224, 71, 0.28);
+}
+
+.mini-stats {
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+}
+
+.wave-tag {
+  background: rgba(34, 211, 238, 0.14);
+  border: 1px solid var(--cyan);
+  padding: 1px 4px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.hud-bars-row {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-bars-row .combo-track-bar {
+  width: 52px;
+  height: 8px;
+  border-color: #4c467a;
+}
+
+.hud-bars-row .cmb-wrap.active .combo-track-bar {
+  border-color: var(--cyan);
+  box-shadow: 0 0 6px rgba(103, 232, 249, 0.35);
+}
+
+.hud-bars-row .od-track {
+  width: 58px;
+  height: 8px;
+  border-color: #4c467a;
+}
+
+.hud-bars-row .od-wrap.active .od-track {
+  border-color: var(--gold);
+  box-shadow: 0 0 6px rgba(253, 224, 71, 0.4);
+}
+
+.hud-actions {
+  align-items: center;
+  gap: 4px;
+}
+
+.hud-actions .px-btn {
+  background: linear-gradient(180deg, #272252 0%, #161332 100%);
+  border-color: #6b63a3;
+}
+
+.hud-actions .px-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+@media (max-width: 360px) {
+  .hud-top {
+    grid-template-columns: 72px minmax(0, 1fr) 92px;
+    gap: 4px;
+  }
+  .hud-bars-row .combo-track-bar,
+  .hud-bars-row .od-track {
+    width: 42px;
+  }
+}
+
+/* === v4.8.0: Full Arcade Cockpit Design Upgrade (Bottom Deck, Playfield Rail & Banner) === */
+.canvas-slot {
+  box-shadow:
+    inset 0 2px 0 rgba(103, 232, 249, 0.16),
+    inset 0 -2px 0 rgba(103, 232, 249, 0.14);
+}
+
+#banner-sub {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  background: rgba(7, 6, 20, 0.78);
+  border: 1px solid rgba(103, 232, 249, 0.45);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+  letter-spacing: 1px;
+}
+
+.hud-footer {
+  background: linear-gradient(180deg, #161332 0%, #0a0819 100%);
+  border-top: 2px solid #4c467a;
+  box-shadow:
+    inset 0 1px 0 rgba(103, 232, 249, 0.22),
+    0 -2px 0 var(--shadow-ink);
+  padding: 6px max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+}
+
+.hud-bottom {
+  align-items: stretch;
+  gap: 8px;
+}
+
+.footer-left {
+  justify-content: center;
+  gap: 4px;
+}
+
+.weapon-dock {
+  width: 100%;
+  background: rgba(7, 6, 20, 0.76);
+  border: 2px solid #353061;
+  box-shadow:
+    inset 2px 2px 0 rgba(0, 0, 0, 0.52),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 2px 0 var(--ink);
+  padding: 5px 8px;
+  gap: 4px;
+}
+
+.weapon-dock .orbs {
+  gap: 5px;
+}
+
+.weapon-dock .orb.on-1,
+.weapon-dock .orb.on-2,
+.weapon-dock .orb.on-3,
+.weapon-dock .orb.on-4 {
+  box-shadow: 0 0 6px currentColor;
+}
+
+.weapon-dock .tier-chip {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.4px;
+  text-shadow: 1px 1px 0 var(--ink);
+}
+
+.weapon-dock .exp-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.weapon-dock .exp-track {
+  flex: 1;
+  min-width: 48px;
+  height: 8px;
+  border-color: #4c467a;
+  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.65);
+}
+
+.mod-chip {
+  background: rgba(15, 13, 36, 0.92);
+  border-color: #4c467a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 1px 1px 0 var(--ink);
+}
+
+.deck-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.dash-btn {
+  min-width: 62px;
+  height: auto;
+  min-height: 46px;
+  background: linear-gradient(180deg, #1b1838 0%, #100e26 100%);
+  border: 2px solid #4c467a;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.08),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.45),
+    2px 2px 0 var(--shadow-ink);
+  transition: transform 60ms steps(2), filter 80ms linear;
+}
+
+.dash-btn.is-ready {
+  color: #ecfeff;
+  background: linear-gradient(180deg, #164e63 0%, #0e7490 52%, #155e75 100%);
+  border-color: #67e8f9;
+  box-shadow:
+    inset 2px 2px 0 rgba(165, 243, 252, 0.35),
+    inset -2px -2px 0 rgba(8, 51, 68, 0.8),
+    0 0 8px rgba(103, 232, 249, 0.32),
+    2px 2px 0 var(--shadow-ink);
+}
+
+.dash-btn .dash-cd {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.4px;
+}
+
+.dash-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow:
+    inset -1px -1px 0 rgba(165, 243, 252, 0.25),
+    inset 1px 1px 0 rgba(0, 0, 0, 0.6),
+    1px 1px 0 var(--shadow-ink);
+}
+
+.bomb-btn {
+  min-width: 104px;
+  height: auto;
+  min-height: 46px;
+  background: linear-gradient(180deg, #d97706 0%, #b45309 50%, #92400e 51%, #78350f 100%);
+  border: 2px solid #fde047;
+  box-shadow:
+    inset 2px 2px 0 rgba(254, 240, 138, 0.48),
+    inset -2px -2px 0 #451a03,
+    0 0 8px rgba(251, 191, 36, 0.28),
+    2px 2px 0 var(--shadow-ink);
+  transition: transform 60ms steps(2), filter 80ms linear;
+}
+
+.bomb-btn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow:
+    inset -1px -1px 0 rgba(254, 240, 138, 0.35),
+    inset 2px 2px 0 #451a03,
+    1px 1px 0 var(--shadow-ink);
+}
+
+.bomb-btn:disabled {
+  background: linear-gradient(180deg, #1e1a3a 0%, #141129 100%);
+  border-color: #353061;
+  color: #64748b;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.04), 2px 2px 0 var(--shadow-ink);
+}
+
+.dash-btn:focus-visible,
+.bomb-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@media (max-width: 360px) {
+  .hud-bottom {
+    gap: 5px;
+  }
+  .weapon-dock {
+    padding: 4px 6px;
+  }
+  .dash-btn {
+    min-width: 52px;
+    padding: 4px 6px;
+  }
+  .bomb-btn {
+    min-width: 88px;
+    padding: 0 8px;
+    font-size: var(--fs-xs);
+  }
+}
+
+/* === v4.9.0: Focus Mode Button Styles === */
+.focus-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 48px;
+  min-height: 46px;
+  padding: 4px 6px;
+  font-family: inherit;
+  font-size: var(--fs-micro);
+  color: #cbd5e1;
+  background: linear-gradient(180deg, #1b1838 0%, #100e26 100%);
+  border: 2px solid #4c467a;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.08),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.45),
+    2px 2px 0 var(--shadow-ink);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+
+.focus-btn .focus-sub {
+  font-size: 8px;
+  letter-spacing: 0.4px;
+  color: #94a3b8;
+}
+
+.focus-btn.is-active {
+  color: #fef9c3;
+  background: linear-gradient(180deg, #0e7490 0%, #155e75 100%);
+  border-color: #fde047;
+  box-shadow:
+    inset 1px 1px 0 rgba(254, 240, 138, 0.35),
+    0 0 8px rgba(103, 232, 249, 0.4),
+    1px 1px 0 var(--shadow-ink);
+  transform: translate(1px, 1px);
+}
+
+.focus-btn.is-active .focus-sub {
+  color: #67e8f9;
+}
+
+.focus-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@media (max-width: 360px) {
+  .focus-btn {
+    min-width: 42px;
+    padding: 4px;
+  }
+  .bomb-btn {
+    min-width: 76px;
+    padding: 0 6px;
+  }
+}

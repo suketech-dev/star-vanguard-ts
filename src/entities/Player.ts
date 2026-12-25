@@ -491,7 +491,8 @@ export class Player {
     time: number,
     overdriveActive = false,
     droneLevel = 0,
-    showHitbox = true
+    showHitbox = true,
+    isFocused = false
   ): void {
     if (this.invulnTimer > 0 && this.dashTimer <= 0 && Math.floor(this.invulnTimer * 16) % 2 === 0) {
       return;
@@ -626,12 +627,28 @@ export class Player {
       BackgroundFX.pRect(ctx, px - 1, py + 11, 2, 9, '#ffffff');
     }
 
-    // Crisp fair arcade core hitbox indicator (optional high-contrast ring in v4.3.0)
-    if (showHitbox) {
-      const hbColor = Math.floor(time * 12) % 2 === 0 ? '#f43f5e' : '#fde047';
+    // Focus Mode outer precision ring (v4.9.0)
+    if (isFocused) {
+      const focusR = 11 + (Math.floor(time * 10) % 2);
+      BackgroundFX.drawPixelOutlineCircle(ctx, px, py, focusR, '#67e8f9');
+      for (let i = 0; i < 4; i++) {
+        const a = time * 4 + (i * Math.PI) / 2;
+        const fx = Math.floor(px + Math.cos(a) * focusR);
+        const fy = Math.floor(py + Math.sin(a) * focusR);
+        BackgroundFX.pRect(ctx, fx, fy, 2, 2, '#fde047');
+      }
+    }
+
+    // Crisp fair arcade core hitbox indicator (always shown while focused)
+    if (showHitbox || isFocused) {
+      const hbColor = isFocused
+        ? '#67e8f9'
+        : Math.floor(time * 12) % 2 === 0
+          ? '#f43f5e'
+          : '#fde047';
       BackgroundFX.drawPixelOutlineCircle(ctx, px, py, Math.max(2, Math.round(this.hitboxR)), hbColor);
-      BackgroundFX.pRect(ctx, px - 1, py, 3, 1, '#f43f5e');
-      BackgroundFX.pRect(ctx, px, py - 1, 1, 3, '#f43f5e');
+      BackgroundFX.pRect(ctx, px - 1, py, 3, 1, isFocused ? '#fde047' : '#f43f5e');
+      BackgroundFX.pRect(ctx, px, py - 1, 1, 3, isFocused ? '#fde047' : '#f43f5e');
       BackgroundFX.pRect(ctx, px, py, 1, 1, '#ffffff');
     }
 

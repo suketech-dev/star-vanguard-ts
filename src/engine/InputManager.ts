@@ -16,6 +16,7 @@ export interface MoveVector {
 export class InputManager {
   private dragging = false;
   private dragPointerId: number | null = null;
+  private secondaryPointers = new Set<number>();
   private dragLastX = 0;
   private dragLastY = 0;
   private dragDeltaX = 0;
@@ -67,7 +68,10 @@ export class InputManager {
 
   private handlePointerDown(e: PointerEvent): void {
     this.callbacks.onUnlockAudio();
-    if (this.dragPointerId !== null) return;
+    if (this.dragPointerId !== null) {
+      if (e.pointerId !== this.dragPointerId) this.secondaryPointers.add(e.pointerId);
+      return;
+    }
     this.refreshRect();
     this.dragging = true;
     this.dragPointerId = e.pointerId;
@@ -86,10 +90,15 @@ export class InputManager {
   }
 
   private handlePointerUp(e: PointerEvent): void {
+    this.secondaryPointers.delete(e.pointerId);
     if (e.pointerId === this.dragPointerId) {
       this.dragging = false;
       this.dragPointerId = null;
     }
+  }
+
+  isSecondaryTouchHeld(): boolean {
+    return this.secondaryPointers.size > 0;
   }
 
   consumeMovement(): MoveVector {
@@ -107,6 +116,7 @@ export class InputManager {
   clearDrag(): void {
     this.dragging = false;
     this.dragPointerId = null;
+    this.secondaryPointers.clear();
     this.dragDeltaX = 0;
     this.dragDeltaY = 0;
   }

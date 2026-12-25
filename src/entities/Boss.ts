@@ -50,7 +50,7 @@ export class Boss {
   public hp = 360;
   public maxHp = 360;
   public r = 28;
-  public phase: 1 | 2 = 1;
+  public phase: 1 | 2 | 3 = 1;
   public age = 0;
   public shootTimer = 1.2;
   public ringTimer = 2.6;
@@ -193,7 +193,7 @@ export class Boss {
   }
 
   getLaserBeams(): number[] {
-    if (!this.active || this.phase !== 2 || !this.laser.firing) return [];
+    if (!this.active || this.phase < 2 || !this.laser.firing) return [];
     if (this.archetype === 'seraph') {
       const aliveWings = this.subParts.filter((p) => p.alive);
       if (aliveWings.length === 2) return [this.laser.x - 28, this.laser.x + 28];
@@ -217,11 +217,12 @@ export class Boss {
     onLaserStart?: () => void,
     playerX = LOGICAL_W / 2,
     playerY = 320,
-    phaseTwoThreshold = 0.5
+    phaseTwoThreshold = 0.5,
+    phaseThreeThreshold = 0.25
   ): void {
     if (!this.active) return;
     this.age += dt;
-    this.ringAngle += dt * (this.phase === 2 ? 2.4 : 1.35);
+    this.ringAngle += dt * (this.phase === 3 ? 3.4 : this.phase === 2 ? 2.4 : 1.35);
     if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt);
     const targetRatio = Math.max(0, this.hp / Math.max(1, this.maxHp));
     if (this.hpTrailRatio > targetRatio) {
@@ -238,15 +239,20 @@ export class Boss {
       return;
     }
 
-    const patrolAmp = this.archetype === 'omega_core' ? 54 : this.phase === 2 ? 62 : 48;
+    const patrolAmp =
+      this.archetype === 'omega_core' ? 54 : this.phase === 3 ? 66 : this.phase === 2 ? 62 : 48;
     const patrolSpeed =
       this.archetype === 'hydra'
-        ? this.phase === 2
-          ? 1.05
-          : 0.72
-        : this.phase === 2
-          ? 1.22
-          : 0.78;
+        ? this.phase === 3
+          ? 1.38
+          : this.phase === 2
+            ? 1.05
+            : 0.72
+        : this.phase === 3
+          ? 1.56
+          : this.phase === 2
+            ? 1.22
+            : 0.78;
     if (!this.laser.locked) {
       this.x = LOGICAL_W / 2 + Math.sin(this.age * patrolSpeed) * patrolAmp;
     }
@@ -259,9 +265,17 @@ export class Boss {
       this.laser.firing = false;
       this.laser.locked = false;
     }
+    if (this.phase === 2 && this.hp <= this.maxHp * phaseThreeThreshold) {
+      this.phase = 3;
+      this.shootTimer = 0.4;
+      this.ringTimer = 1.0;
+      this.laser.timer = Math.min(this.laser.timer, 1.9);
+      this.laser.firing = false;
+      this.laser.locked = false;
+    }
 
-    // Phase 2 Laser state machine (Hydra sweeps beam horizontally while firing!)
-    if (this.phase === 2) {
+    // Phase 2 & 3 Laser state machine (Hydra sweeps beam horizontally while firing!)
+    if (this.phase >= 2) {
       if (!this.laser.locked) {
         this.laser.x = this.x;
       }
@@ -270,7 +284,7 @@ export class Boss {
         this.laser.locked = true;
       }
       if (this.laser.firing && this.archetype === 'hydra') {
-        this.laser.x += this.sweepDir * 36 * dt;
+        this.laser.x += this.sweepDir * (this.phase === 3 ? 48 : 36) * dt;
         if (this.laser.x < 36) this.sweepDir = 1;
         if (this.laser.x > LOGICAL_W - 36) this.sweepDir = -1;
       }
@@ -284,21 +298,31 @@ export class Boss {
         } else {
           this.laser.firing = false;
           this.laser.locked = false;
-          this.laser.timer = this.archetype === 'omega_core' ? 2.6 : 3.1;
+          this.laser.timer = this.phase === 3 ? (this.archetype === 'omega_core' ? 2.0 : 2.3) : (this.archetype === 'omega_core' ? 2.6 : 3.1);
         }
       }
     }
 
     // Secondary ring bursts for Seraph (Phase 2) & Omega Core (Both Phases)
     if (
+      this.phase === 3 ||
       this.archetype === 'omega_core' ||
       this.archetype === 'chrono_weaver' ||
-      (this.archetype === 'seraph' && this.phase === 2)
+      (this.archetype === 'seraph' && this.phase >= 2)
     ) {
       this.ringTimer -= dt;
       if (this.ringTimer <= 0) {
-        this.ringTimer = this.phase === 2 ? 2.2 : 2.9;
-        const count = this.archetype === 'omega_core' ? (this.phase === 2 ? 14 : 10) : 10;
+        this.ringTimer = this.phase === 3 ? 1.75 : this.phase === 2 ? 2.2 : 2.9;
+        const count =
+          this.archetype === 'omega_core'
+            ? this.phase === 3
+              ? 16
+              : this.phase === 2
+                ? 14
+                : 10
+            : this.phase === 3
+              ? 12
+              : 10;
         for (let i = 0; i < count; i++) {
           const b = enemyBullets.acquire();
           if (!b) break;
@@ -326,10 +350,10 @@ export class Boss {
     if (this.shootTimer <= 0) {
       if (this.archetype === 'seraph') {
         const aliveWings = this.subParts.filter((p) => p.alive);
-        this.shootTimer = this.phase === 2 ? 0.65 : 0.85;
+        this.shootTimer = this.phase === 3 ? 0.5 : this.phase === 2 ? 0.65 : 0.85;
         for (const wing of aliveWings) {
           const pos = this.getSubPartWorldPos(wing);
-          const dirs = this.phase === 2 ? [-0.22, 0, 0.22] : [-0.14, 0.14];
+          const dirs = this.phase === 3 ? [-0.28, -0.1, 0.1, 0.28] : this.phase === 2 ? [-0.22, 0, 0.22] : [-0.14, 0.14];
           for (const ang of dirs) {
             const b = enemyBullets.acquire();
             if (!b) break;
@@ -361,7 +385,7 @@ export class Boss {
           c.grazed = false;
         }
       } else if (this.archetype === 'hydra') {
-        this.shootTimer = this.phase === 2 ? 0.62 : 0.82;
+        this.shootTimer = this.phase === 3 ? 0.48 : this.phase === 2 ? 0.62 : 0.82;
         // Aimed venom bolts from surviving side heads
         for (const head of this.subParts) {
           if (!head.alive) continue;
@@ -397,9 +421,9 @@ export class Boss {
           b.grazed = false;
         }
       } else if (this.archetype === 'omega_core') {
-        this.shootTimer = this.phase === 2 ? 0.21 : 0.34;
+        this.shootTimer = this.phase === 3 ? 0.16 : this.phase === 2 ? 0.21 : 0.34;
         this.spiralAngle += this.phase === 2 ? 0.48 : 0.38;
-        const arms = this.phase === 2 ? 3 : 2;
+        const arms = this.phase === 3 ? 4 : this.phase === 2 ? 3 : 2;
         for (let k = 0; k < arms; k++) {
           const b = enemyBullets.acquire();
           if (!b) break;
@@ -433,8 +457,8 @@ export class Boss {
             b.grazed = false;
           }
         } else {
-          this.shootTimer = 0.25;
-          this.spiralAngle += 0.42;
+          this.shootTimer = this.phase === 3 ? 0.19 : 0.25;
+          this.spiralAngle += this.phase === 3 ? 0.5 : 0.42;
           for (let k = 0; k < 2; k++) {
             const b = enemyBullets.acquire();
             if (!b) break;
@@ -455,7 +479,7 @@ export class Boss {
   }
 
   private renderLasers(ctx: CanvasRenderingContext2D, y: number, pulse: boolean): void {
-    if (this.phase !== 2 || this.y < this.targetY) return;
+    if (this.phase < 2 || this.y < this.targetY) return;
     const xs =
       this.archetype === 'seraph'
         ? this.subParts.filter((p) => p.alive).length > 0
@@ -524,7 +548,7 @@ export class Boss {
     BackgroundFX.drawPixelShadow(ctx, x + 4, y + 29, 36, 9);
 
     // Phase 2 Overload: pulsing crimson-gold energy aura behind boss torso
-    if (this.phase === 2) {
+    if (this.phase >= 2) {
       const auraR = (this.archetype === 'omega_core' ? 37 : 31) + (pulse ? 2 : 0);
       BackgroundFX.drawPixelOutlineCircle(ctx, x, y, auraR, pulse ? '#f43f5e' : '#b91c1c');
       BackgroundFX.drawPixelOutlineCircle(ctx, x, y, auraR - 3, '#fde047');
@@ -539,7 +563,7 @@ export class Boss {
     if (this.archetype === 'seraph') {
       // W10 BOSS: SOLAR PHOENIX — Blazing cosmic bird kaiju with solar corona & feathered fire wings
       const coronaR = 23 + (pulse ? 2 : 0);
-      BackgroundFX.drawPixelOutlineCircle(ctx, x, y - 2, coronaR, this.phase === 2 ? '#f43f5e' : '#f59e0b');
+      BackgroundFX.drawPixelOutlineCircle(ctx, x, y - 2, coronaR, this.phase >= 2 ? (this.phase === 3 ? '#ef4444' : '#f43f5e') : '#f59e0b');
       // Twin blazing tail ember plumes
       BackgroundFX.pRect(ctx, x - 5 + (pulse ? 1 : -1), y - 24, 10, 4, '#ea580c');
       BackgroundFX.pRect(ctx, x - 3, y - 28 - (pulse ? 2 : 0), 6, 5, '#f59e0b');
@@ -595,9 +619,9 @@ export class Boss {
       drawMonsterSprite(ctx, 'boss_hydra_body', x, y, frame, flash);
     } else if (this.archetype === 'omega_core') {
       // W20+ BOSS: ELDRITCH OVERLORD — Cosmic demon eyeball + dual counter-rotating rune rings & watcher eyes
-      const outerR = this.phase === 2 ? 35 : 31;
-      BackgroundFX.drawPixelOutlineCircle(ctx, x, y, outerR, this.phase === 2 ? '#f43f5e' : '#7e22ce');
-      BackgroundFX.drawPixelOutlineCircle(ctx, x, y, 23, this.phase === 2 ? '#fde047' : '#a855f7');
+      const outerR = this.phase === 3 ? 38 : this.phase === 2 ? 35 : 31;
+      BackgroundFX.drawPixelOutlineCircle(ctx, x, y, outerR, this.phase >= 2 ? (this.phase === 3 ? '#ef4444' : '#f43f5e') : '#7e22ce');
+      BackgroundFX.drawPixelOutlineCircle(ctx, x, y, 23, this.phase >= 2 ? '#fde047' : '#a855f7');
 
       // 4 orbiting armored watcher-eye sprites
       for (let i = 0; i < 4; i++) {
@@ -619,8 +643,8 @@ export class Boss {
       drawMonsterSprite(ctx, 'boss_eldritch_body', x, y, frame, flash);
     } else if (this.archetype === 'chrono_weaver') {
       // W25+ BOSS: CHRONO WEAVER — Clockwork celestial dial with 6 orbiting hourglass nodes
-      const dialR = this.phase === 2 ? 34 : 30;
-      BackgroundFX.drawPixelOutlineCircle(ctx, x, y, dialR, this.phase === 2 ? '#fde047' : '#2dd4bf');
+      const dialR = this.phase === 3 ? 37 : this.phase === 2 ? 34 : 30;
+      BackgroundFX.drawPixelOutlineCircle(ctx, x, y, dialR, this.phase >= 2 ? '#fde047' : '#2dd4bf');
       BackgroundFX.drawPixelOutlineCircle(ctx, x, y, 20, this.phase === 2 ? '#5eead4' : '#0f766e');
       for (let i = 0; i < 6; i++) {
         const a = this.ringAngle * (i % 2 === 0 ? 1 : -1.15) + (i * Math.PI) / 3;
@@ -701,7 +725,7 @@ export class Boss {
     const ex = bx - 11;
     const ey = by - 1;
     BackgroundFX.pRect(ctx, ex, ey, 9, 9, '#0a0816');
-    BackgroundFX.pRect(ctx, ex + 1, ey + 1, 7, 7, this.phase === 2 ? '#f43f5e' : '#f59e0b');
+    BackgroundFX.pRect(ctx, ex + 1, ey + 1, 7, 7, this.phase >= 2 ? (this.phase === 3 ? '#ef4444' : '#f43f5e') : '#f59e0b');
     BackgroundFX.pRect(ctx, ex + 2, ey + 2, 5, 4, '#f8fafc');
     BackgroundFX.pRect(ctx, ex + 2, ey + 3, 1, 1, '#0a0816');
     BackgroundFX.pRect(ctx, ex + 6, ey + 3, 1, 1, '#0a0816');
@@ -709,7 +733,7 @@ export class Boss {
 
     // Outer beveled frame
     BackgroundFX.pRect(ctx, bx - 2, by - 2, barW + 4, 11, '#0a0816');
-    BackgroundFX.pRect(ctx, bx - 1, by - 1, barW + 2, 9, this.phase === 2 ? '#f43f5e' : '#6f6a99');
+    BackgroundFX.pRect(ctx, bx - 1, by - 1, barW + 2, 9, this.phase >= 2 ? (this.phase === 3 ? '#ef4444' : '#f43f5e') : '#6f6a99');
     BackgroundFX.pRect(ctx, bx, by, barW, 7, '#121026');
 
     // Delayed damage trail bar (Street Fighter / Shmup style)
@@ -721,7 +745,7 @@ export class Boss {
 
     // 3-tone shaded active HP fill
     if (fillW > 0) {
-      BackgroundFX.pRect(ctx, bx, by, fillW, 7, this.phase === 2 ? '#f43f5e' : this.config.trim);
+      BackgroundFX.pRect(ctx, bx, by, fillW, 7, this.phase >= 2 ? (this.phase === 3 ? '#ef4444' : '#f43f5e') : this.config.trim);
       BackgroundFX.pRect(ctx, bx, by, fillW, 2, '#ffffff');
       BackgroundFX.pRect(ctx, bx, by + 5, fillW, 2, '#0a0816');
     }

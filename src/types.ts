@@ -125,7 +125,7 @@ export interface HudSnapshot {
   boss: {
     active: boolean;
     name: string;
-    phase: 1 | 2;
+    phase: 1 | 2 | 3;
     hpRatio: number;
   };
 }

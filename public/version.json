@@ -1,7 +1,7 @@
 {
-  "version": "4.6.1",
+  "version": "4.9.0",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Balance Hotfix v4.6.1: คุมเพดานความเร็วหลังคูณ Heat (max 2.55x), จำกัด miniboss สุ่ม 1 ตัว/เวฟ, ปรับสเกลบอส MK-2/MK-3 ไม่ให้เลือดลด และลดกำแพง HP ช่วงเวฟสูง",
+  "notes": "Boss Phase 3 & Focus Mode v4.9.0: เพิ่ม Phase 3 (ENRAGED CORE ที่ HP <= 25%) พร้อมเลเซอร์/วงกระสุนโหดขึ้น และ Focus Mode (0.46x precision movement) ผ่านปุ่ม FOC หรือกดนิ้วที่สอง",
   "downloadUrl": ""
 }
