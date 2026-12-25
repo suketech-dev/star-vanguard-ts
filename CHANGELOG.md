@@ -3,6 +3,13 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.10.0] - 2026-12-25
+### Changed (Gameplay Screen Proportions Upgrade)
+- **Dynamic Cabinet Framing (`src/style.css`)**: ปรับ `#stage` บน desktop/tablet ให้คำนวณความกว้างจากความสูงหน้าจอจริงตามสัดส่วน `9:16` ลดขอบดำด้านข้างในกรอบ พร้อมลวดลาย pixel rail บางๆ บน `.canvas-slot` และ `image-rendering: pixelated`
+- **Playfield Vertical Budget (`src/style.css`)**: กระชับ padding ของ `#hud-header` / `#hud-footer` คืนพื้นที่แนวตั้งให้สนามรบเพิ่ม ~26px (คงขนาดปุ่มสัมผัสขั้นต่ำ `44px`)
+- **Non-Shrinking Mod Chips (`src/style.css`)**: เปลี่ยน `.mod-chips` เป็นแถวเดียวเลื่อนแนวนอน (`overflow-x: auto`) เพื่อไม่ให้เก็บโมดูลเยอะแล้วดันความสูง footer จนสนามรบหด
+- **Menu Hint Strip (`index.html`)**: อัปเดตคำแนะนำการควบคุมเพิ่มปุ่ม **`FOC`** (Focus Mode)
+
 ## [4.9.0] - 2026-12-25
 ### Added (Boss Phase 3 & Focus Mode)
 - **Boss Phase 3 (`src/entities/Boss.ts`, `src/engine/GameEngine.ts`, `src/types.ts`)**: เพิ่ม Phase 3 (`ENRAGED CORE`) เมื่อ HP บอส `<= 25%` (เข้าชุดกับ BGM `boss3`) พร้อมเร่งความเร็ว/จังหวะยิง, เลเซอร์ต่อเนื่อง, วงกระสุนเสริมทุกบอส, hitstop/screen shake และ banner `PHASE 3`

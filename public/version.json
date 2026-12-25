@@ -1,7 +1,7 @@
 {
-  "version": "4.9.0",
+  "version": "4.10.0",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Boss Phase 3 & Focus Mode v4.9.0: เพิ่ม Phase 3 (ENRAGED CORE ที่ HP <= 25%) พร้อมเลเซอร์/วงกระสุนโหดขึ้น และ Focus Mode (0.46x precision movement) ผ่านปุ่ม FOC หรือกดนิ้วที่สอง",
+  "notes": "Gameplay Proportions Upgrade v4.10.0: ปรับกรอบ #stage หุ้มสนามรบ 9:16 พอดีไร้มิติว่างข้างจอ, ลดความสูง HUD คืนพื้นที่เล่นเพิ่ม ~26px, mod-chips เลื่อนแนวนอนไม่ดันจอหด และเพิ่มคำใบ้ FOC บนหน้าเมนู",
   "downloadUrl": ""
 }

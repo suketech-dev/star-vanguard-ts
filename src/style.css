@@ -2752,3 +2752,130 @@ button[disabled],
     padding: 0 6px;
   }
 }
+
+/* === v4.10.0: Gameplay Screen Proportions Upgrade (Maximize Playfield & Tight Cabinet Fit) === */
+#stage {
+  /* Dynamically hugs the 9:16 playfield + compact HUD height on desktop/tablet (eliminates side black bars) */
+  width: min(100vw, max(340px, min(480px, calc((min(100dvh, 920px) - 134px) * 9 / 16 + 6px))));
+  height: min(100dvh, 920px);
+}
+
+@media (max-width: 560px) {
+  #stage {
+    width: 100vw;
+    height: 100dvh;
+    border: 0;
+    box-shadow: none;
+  }
+}
+
+.canvas-slot {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(53, 48, 97, 0.14) 0px,
+      rgba(53, 48, 97, 0.14) 1px,
+      transparent 1px,
+      transparent 12px
+    ),
+    var(--void);
+}
+
+#game {
+  width: min(100cqw, calc(100cqh * 9 / 16));
+  height: min(100cqh, calc(100cqw * 16 / 9));
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Reclaim ~26px vertical height for playfield while keeping 44px touch targets */
+.hud-top-bar {
+  padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) 4px max(6px, env(safe-area-inset-left));
+}
+
+.pilot-box {
+  padding: 2px;
+  gap: 2px;
+}
+
+.portrait-frame {
+  width: 36px;
+  height: 36px;
+}
+
+.hp-wrap {
+  height: 8px;
+}
+
+.score-box {
+  padding: 3px 5px;
+  gap: 2px;
+}
+
+.hud-footer {
+  padding: 4px max(6px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  gap: 3px;
+}
+
+.hud-bottom {
+  gap: 6px;
+}
+
+.footer-left {
+  gap: 2px;
+  overflow: hidden;
+}
+
+/* Single scrollable row so drafting 5+ modules NEVER shrinks the live playfield */
+.mod-chips {
+  width: 100%;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  gap: 3px;
+}
+
+.mod-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.mod-chip {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 1px 4px;
+}
+
+.weapon-dock {
+  padding: 4px 6px;
+  gap: 2px;
+}
+
+.weapon-dock .exp-track {
+  height: 7px;
+}
+
+.focus-btn,
+.dash-btn,
+.bomb-btn {
+  min-height: 44px;
+}
+
+@media (max-width: 380px) {
+  .hud-top {
+    grid-template-columns: 66px minmax(0, 1fr) 90px;
+    gap: 4px;
+  }
+  .deck-actions {
+    gap: 4px;
+  }
+  .focus-btn {
+    min-width: 40px;
+  }
+  .dash-btn {
+    min-width: 48px;
+  }
+  .bomb-btn {
+    min-width: 74px;
+  }
+}
