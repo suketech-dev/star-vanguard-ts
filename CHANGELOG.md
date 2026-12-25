@@ -3,6 +3,13 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.11.0] - 2026-12-26
+### Changed (Visual Polish & Fluid Motion Pass)
+- **Smooth Motion (`src/style.css`)**: เพิ่ม `@keyframes svPanelPop` และ `svBannerIn` (GPU-composited `transform`/`opacity`), easing `cubic-bezier(0.22, 1, 0.36, 1)` บนปุ่มและ `.draft-card`
+- **Fluid HUD Gauges (`src/style.css`)**: ปรับ `.hp-fill`, `.exp-fill`, `.combo-fill`, `.od-fill` เป็น `transition: width 140ms cubic-bezier(0.22, 1, 0.36, 1)` ลื่นไหลแต่ยังคมแบบ 16-bit segmented
+- **Surface Depth & Living Triggers (`src/style.css`)**: เพิ่ม `backdrop-filter: blur(2px)` บน overlay, ambient rim shadow รอบ `#stage`, แสง glow หายใจเบาๆ บน `.dash-btn.is-ready` / `.bomb-btn:not(:disabled)` และแสงนุ่มบน `.cta-btn.primary`
+- **Accessibility (`src/style.css`)**: เพิ่ม `@media (prefers-reduced-motion: reduce)` ปิด animation/transition เมื่อผู้ใช้ตั้งลดการเคลื่อนไหว
+
 ## [4.10.0] - 2026-12-25
 ### Changed (Gameplay Screen Proportions Upgrade)
 - **Dynamic Cabinet Framing (`src/style.css`)**: ปรับ `#stage` บน desktop/tablet ให้คำนวณความกว้างจากความสูงหน้าจอจริงตามสัดส่วน `9:16` ลดขอบดำด้านข้างในกรอบ พร้อมลวดลาย pixel rail บางๆ บน `.canvas-slot` และ `image-rendering: pixelated`

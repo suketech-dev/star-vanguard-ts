@@ -1,7 +1,7 @@
 {
-  "version": "4.10.0",
+  "version": "4.11.0",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Gameplay Proportions Upgrade v4.10.0: ปรับกรอบ #stage หุ้มสนามรบ 9:16 พอดีไร้มิติว่างข้างจอ, ลดความสูง HUD คืนพื้นที่เล่นเพิ่ม ~26px, mod-chips เลื่อนแนวนอนไม่ดันจอหด และเพิ่มคำใบ้ FOC บนหน้าเมนู",
+  "notes": "Visual Polish & Fluid Motion v4.11.0: เพิ่ม animation เปิด panel/banner แบบนุ่มนวล, เกจ HP/EXP/CMB/OD ไหลลื่น 140ms, แสง glow หายใจบนปุ่ม DASH/EMP, มิติกรอบจอ และรองรับ prefers-reduced-motion",
   "downloadUrl": ""
 }

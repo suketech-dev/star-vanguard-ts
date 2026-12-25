@@ -2879,3 +2879,182 @@ button[disabled],
     min-width: 74px;
   }
 }
+
+/* === v4.11.0: Visual Polish & Fluid Motion Pass (60fps GPU-composited transitions) === */
+@keyframes svPanelPop {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes svBannerIn {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -8px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes svReadyGlow {
+  0%, 100% {
+    box-shadow:
+      inset 2px 2px 0 rgba(165, 243, 252, 0.34),
+      inset -2px -2px 0 rgba(8, 51, 68, 0.8),
+      0 0 6px rgba(103, 232, 249, 0.25),
+      2px 2px 0 var(--shadow-ink);
+  }
+  50% {
+    box-shadow:
+      inset 2px 2px 0 rgba(165, 243, 252, 0.48),
+      inset -2px -2px 0 rgba(8, 51, 68, 0.8),
+      0 0 13px rgba(103, 232, 249, 0.52),
+      2px 2px 0 var(--shadow-ink);
+  }
+}
+
+@keyframes svGoldPulse {
+  0%, 100% {
+    box-shadow:
+      inset 2px 2px 0 rgba(254, 240, 138, 0.44),
+      inset -2px -2px 0 #451a03,
+      0 0 6px rgba(251, 191, 36, 0.22),
+      2px 2px 0 var(--shadow-ink);
+  }
+  50% {
+    box-shadow:
+      inset 2px 2px 0 rgba(254, 240, 138, 0.62),
+      inset -2px -2px 0 #451a03,
+      0 0 13px rgba(251, 191, 36, 0.48),
+      2px 2px 0 var(--shadow-ink);
+  }
+}
+
+/* Soft depth rim around arcade cabinet on desktop/tablet */
+#stage {
+  box-shadow:
+    inset 2px 2px 0 var(--edge-hi),
+    inset -2px -2px 0 var(--ink),
+    0 0 0 3px var(--ink),
+    0 18px 48px rgba(0, 0, 0, 0.68),
+    0 0 28px rgba(103, 232, 249, 0.08);
+}
+
+/* Refined translucent backdrop with smooth reveal for overlays */
+.overlay {
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.overlay.show .panel {
+  animation: svPanelPop 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.overlay .panel {
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.08),
+    inset -2px -2px 0 var(--ink),
+    0 0 0 2px var(--ink),
+    0 10px 28px rgba(0, 0, 0, 0.72);
+}
+
+/* Smooth banner entrance */
+#banner.show {
+  animation: svBannerIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Silky-smooth HUD gauges while retaining segmented pixel texture */
+.hp-fill,
+.exp-fill,
+.combo-fill,
+.od-fill {
+  transition: width 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: width;
+}
+
+/* Crisp GPU-composited button & card micro-interactions */
+.cta-btn,
+.px-btn,
+.draft-card,
+.dash-btn,
+.bomb-btn,
+.focus-btn,
+.heat-step-btn,
+.dock-hangar-btn {
+  transition:
+    transform 110ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 120ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.cta-btn:active:not(:disabled),
+.px-btn:active:not(:disabled),
+.draft-card:active:not(:disabled),
+.dock-hangar-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+
+.draft-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+/* Subtle alive glow breathing on ready tactical triggers */
+.dash-btn.is-ready {
+  animation: svReadyGlow 2.4s ease-in-out infinite;
+}
+
+.bomb-btn:not(:disabled) {
+  animation: svGoldPulse 2.8s ease-in-out infinite;
+}
+
+.dash-btn.is-ready:active,
+.bomb-btn:not(:disabled):active {
+  animation: none;
+  transform: translateY(1px) scale(0.97);
+}
+
+/* Smooth scrolling for horizontal mod-chips strip */
+.mod-chips {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Polished ambient shine on primary play button */
+.cta-btn.primary {
+  box-shadow:
+    inset 2px 2px 0 rgba(254, 240, 138, 0.45),
+    inset -2px -2px 0 rgba(120, 53, 15, 0.8),
+    0 0 14px rgba(251, 191, 36, 0.22),
+    3px 3px 0 var(--shadow-ink);
+}
+
+/* Respect accessibility motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .overlay.show .panel,
+  #banner.show,
+  .dash-btn.is-ready,
+  .bomb-btn:not(:disabled) {
+    animation: none !important;
+  }
+  .hp-fill,
+  .exp-fill,
+  .combo-fill,
+  .od-fill,
+  .cta-btn,
+  .px-btn,
+  .draft-card,
+  .dash-btn,
+  .bomb-btn,
+  .focus-btn {
+    transition: none !important;
+  }
+}
