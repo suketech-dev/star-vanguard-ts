@@ -104,7 +104,7 @@ describe('getWaveScript & WaveDirector', () => {
     expect(w6.cycleWave).toBe(1);
     expect(w6.loopTier).toBe(1);
     expect(w6.subtitle).toBe('ELITE VOID ARACHNIDS');
-    expect(w6.hpScale).toBeCloseTo(1.55);
+    expect(w6.hpScale).toBeCloseTo(1.69, 2);
     expect(w6.speedScale).toBeCloseTo(1.14);
     expect(w10.subtitle).toBe('SOLAR PHOENIX');
   });

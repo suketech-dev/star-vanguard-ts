@@ -26,9 +26,10 @@ describe('v4.6.0: Endless Loop Escalation & Randomized Swarms', () => {
   });
 
   it('spawns significantly more enemies on higher endless loops', () => {
-    const c1 = totalNonChestEnemies(1, 0);
-    const c6 = totalNonChestEnemies(6, 0);
-    const c21 = totalNonChestEnemies(21, 0);
+    const detRng = () => 0.25;
+    const c1 = totalNonChestEnemies(1, 0, detRng);
+    const c6 = totalNonChestEnemies(6, 0, detRng);
+    const c21 = totalNonChestEnemies(21, 0, detRng);
     expect(c6).toBeGreaterThan(c1);
     expect(c21).toBeGreaterThan(c6);
   });
