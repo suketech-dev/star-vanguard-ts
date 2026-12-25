@@ -1,7 +1,7 @@
 {
-  "version": "4.11.0",
+  "version": "4.11.1",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Visual Polish & Fluid Motion v4.11.0: เพิ่ม animation เปิด panel/banner แบบนุ่มนวล, เกจ HP/EXP/CMB/OD ไหลลื่น 140ms, แสง glow หายใจบนปุ่ม DASH/EMP, มิติกรอบจอ และรองรับ prefers-reduced-motion",
+  "notes": "Bugfix Hotfix v4.11.1: แก้แบนเนอร์เวฟ/บอสเลื่อนหลุดขอบซ้ายจาก translate(-50%) และแก้สี/ป้าย [P3] กับความเร็วหมุน omega_core ใน Boss Phase 3",
   "downloadUrl": ""
 }

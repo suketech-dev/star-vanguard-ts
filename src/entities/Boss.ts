@@ -422,7 +422,7 @@ export class Boss {
         }
       } else if (this.archetype === 'omega_core') {
         this.shootTimer = this.phase === 3 ? 0.16 : this.phase === 2 ? 0.21 : 0.34;
-        this.spiralAngle += this.phase === 2 ? 0.48 : 0.38;
+        this.spiralAngle += this.phase === 3 ? 0.56 : this.phase === 2 ? 0.48 : 0.38;
         const arms = this.phase === 3 ? 4 : this.phase === 2 ? 3 : 2;
         for (let k = 0; k < arms; k++) {
           const b = enemyBullets.acquire();
@@ -645,7 +645,7 @@ export class Boss {
       // W25+ BOSS: CHRONO WEAVER — Clockwork celestial dial with 6 orbiting hourglass nodes
       const dialR = this.phase === 3 ? 37 : this.phase === 2 ? 34 : 30;
       BackgroundFX.drawPixelOutlineCircle(ctx, x, y, dialR, this.phase >= 2 ? '#fde047' : '#2dd4bf');
-      BackgroundFX.drawPixelOutlineCircle(ctx, x, y, 20, this.phase === 2 ? '#5eead4' : '#0f766e');
+      BackgroundFX.drawPixelOutlineCircle(ctx, x, y, 20, this.phase === 3 ? '#ef4444' : this.phase === 2 ? '#5eead4' : '#0f766e');
       for (let i = 0; i < 6; i++) {
         const a = this.ringAngle * (i % 2 === 0 ? 1 : -1.15) + (i * Math.PI) / 3;
         const nx = Math.floor(x + Math.cos(a) * dialR);
@@ -688,11 +688,11 @@ export class Boss {
           // Bioluminescent suction cup / Phase 2 bio-lightning tip
           if (seg >= 1) {
             const cupCol =
-              seg === 4 && this.phase === 2
+              seg === 4 && this.phase >= 2
                 ? pulse
                   ? '#ffffff'
                   : '#fde047'
-                : this.phase === 2
+                : this.phase >= 2
                   ? '#f43f5e'
                   : '#67e8f9';
             BackgroundFX.pRect(ctx, sx - (side > 0 ? 1 : 0), sy, 2, 1, cupCol);
@@ -756,13 +756,13 @@ export class Boss {
     BackgroundFX.pRect(ctx, midX, by, 1, 7, '#fde047');
 
     // Boss Name + Phase Tag
-    const titleLabel = this.phase === 2 ? `${this.name} [P2]` : this.name;
+    const titleLabel = this.phase === 3 ? `${this.name} [P3]` : this.phase === 2 ? `${this.name} [P2]` : this.name;
     PixelFont.drawCentered(
       ctx,
       titleLabel,
       LOGICAL_W / 2,
       by + 14,
-      this.phase === 2 ? (pulse ? '#fde047' : '#f43f5e') : '#fde047',
+      this.phase === 3 ? (pulse ? '#fde047' : '#ef4444') : this.phase === 2 ? (pulse ? '#fde047' : '#f43f5e') : '#fde047',
       1,
       '#0a0816'
     );

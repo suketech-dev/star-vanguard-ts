@@ -3,6 +3,11 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.11.1] - 2026-12-26
+### Fixed (`@fix-and-refactor` Audit Hotfix)
+- **Wave/Boss Banner Alignment (`src/style.css`)**: แก้ `@keyframes svBannerIn` จาก `translate(-50%, ...)` เป็น `translateY(...)` เพราะ `#banner` เป็น full-width (`left: 0; right: 0;`) เดิมจะดันแบนเนอร์หลุดไปทางซ้ายครึ่งจอ
+- **Boss Phase 3 Visual & Speed Regressions (`src/entities/Boss.ts`)**: แก้เงื่อนไข `this.phase === 2` ที่หลงเหลือใน `omega_core.spiralAngle` (`0.56` ใน P3), วงแหวน `chrono_weaver`, สีหลอดเลือดบอส และเพิ่มป้าย `[P3]` + สีเตือนกระพริบ
+
 ## [4.11.0] - 2026-12-26
 ### Changed (Visual Polish & Fluid Motion Pass)
 - **Smooth Motion (`src/style.css`)**: เพิ่ม `@keyframes svPanelPop` และ `svBannerIn` (GPU-composited `transform`/`opacity`), easing `cubic-bezier(0.22, 1, 0.36, 1)` บนปุ่มและ `.draft-card`
