@@ -3,6 +3,12 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.19.0] - 2026-12-26
+### Changed (Complete Enemy Faction & Energy/Bullet Redesign)
+- **Enemy Faction Re-theme (`src/systems/MonsterSprites.ts`, `src/entities/Enemy.ts`)**: เปลี่ยนชุดสีเกราะศัตรูจากโทนอินดิโก/ม่วงทึมเป็น **Crimson-Obsidian / Magma-Violet / Acid-Teal** และเพิ่ม **warm hostile exhaust glow** (`#f97316` / `#fef08a`) ด้านบนยานศัตรู แยกชัดจากยานผู้เล่นโทนเย็นและไอเทมขอบขาว
+- **Enemy Bullet-Hell Gems (`src/entities/Projectile.ts`)**: ออกแบบกระสุนศัตรูครบ 5 แบบ (`void_star`, `fireball`, `fang`, `needle`, `orb`) ให้มีแกนขาวคมชัดและขอบ `#070612` ตัดพื้น **Abyssal Citadel**
+- **Player Energy Shots (`src/systems/ProjectileSprites.ts`)**: เพิ่มความใสสว่างและแกนพลังงาน (`glow 0.30`, `body 0.84`, `core 0.96`) ให้พลังยิงผู้เล่นคมและสะใจขึ้นโดยไม่บังกระสุนศัตรู
+
 ## [4.18.0] - 2026-12-26
 ### Changed (Complete Pilot Character & Ship Contrast Redesign)
 - **5 Redesigned Pilot Characters (`src/ui/PortraitCanvas.ts`)**: รื้อออกแบบนักบินทั้ง 5 คาแรคเตอร์ใหม่บนกรอบห้องนักบินตอบสนองตามอารมณ์ (`normal` / `power` / `hit`):

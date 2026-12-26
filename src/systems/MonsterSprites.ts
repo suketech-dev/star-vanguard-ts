@@ -34,7 +34,7 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
     oddCenter: false,
     palette: {
       k: '#0a0816', // ink outline
-      d: '#1e1b4b', // deep indigo shadow
+      d: '#3b0724', // deep indigo shadow
       b: '#1d4ed8', // cobalt base
       m: '#0284c7', // ocean mid
       l: '#38bdf8', // cyan highlight
@@ -93,8 +93,8 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
     palette: {
       k: '#0a0816',
       d: '#052e16',
-      b: '#15803d',
-      m: '#22c55e',
+      b: '#0f766e',
+      m: '#2dd4bf',
       l: '#86efac',
       s: '#dcfce7',
       y: '#fde047',
@@ -340,8 +340,8 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
     palette: {
       k: '#0a0816',
       d: '#3b0764',
-      b: '#7e22ce',
-      m: '#a855f7',
+      b: '#86198f',
+      m: '#d946ef',
       l: '#d8b4fe',
       s: '#ffffff',
       e: '#fef08a',
@@ -447,8 +447,8 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
       m: '#d97706',
       l: '#f59e0b',
       y: '#fde047', // crown gold
-      e: '#15803d', // egg sac dark
-      g: '#22c55e', // egg sac mid
+      e: '#0f766e', // egg sac dark
+      g: '#2dd4bf', // egg sac mid
       v: '#86efac', // egg sac highlight
       c: '#67e8f9', // queen eye
       w: '#ffffff',
@@ -521,7 +521,7 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
       m: '#d97706',
       l: '#f59e0b',
       y: '#fde047',
-      e: '#22c55e',
+      e: '#2dd4bf',
       g: '#4ade80',
       v: '#dcfce7',
       c: '#67e8f9',
@@ -752,7 +752,7 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
     oddCenter: false,
     palette: {
       k: '#0a0816',
-      d: '#1e1b4b', // abyssal shadow
+      d: '#3b0724', // abyssal shadow
       b: '#4c1d95', // deep violet
       m: '#7c3aed', // royal purple
       l: '#a78bfa', // lavender rim
@@ -824,7 +824,7 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
     oddCenter: false,
     palette: {
       k: '#0a0816',
-      d: '#1e1b4b', // deep abyss indigo
+      d: '#3b0724', // deep abyss indigo
       b: '#3730a3', // kraken hide
       m: '#4f46e5', // mid ridge
       l: '#818cf8', // highlight
@@ -1069,11 +1069,11 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
     palette: {
       k: '#0a0816',
       d: '#2e1065', // deep void purple
-      b: '#581c87', // serpent scale dark
-      m: '#7e22ce', // serpent scale mid
-      l: '#a855f7', // scale highlight
+      b: '#4a044e', // serpent scale dark
+      m: '#86198f', // serpent scale mid
+      l: '#d946ef', // scale highlight
       s: '#d8b4fe', // specular
-      g: '#15803d', // venom dark
+      g: '#0f766e', // venom dark
       v: '#4ade80', // venom neon
       y: '#fde047', // reptile eye
       w: '#ffffff', // giant fang
@@ -1152,9 +1152,9 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
     palette: {
       k: '#0a0816',
       d: '#2e1065',
-      b: '#581c87',
-      m: '#7e22ce',
-      l: '#a855f7',
+      b: '#4a044e',
+      m: '#86198f',
+      l: '#d946ef',
       s: '#d8b4fe',
       v: '#4ade80',
       y: '#fde047',
@@ -1188,9 +1188,9 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
     oddCenter: false,
     palette: {
       k: '#0a0816',
-      d: '#1e1b4b', // outer eldritch flesh
+      d: '#3b0724', // outer eldritch flesh
       b: '#4c1d95', // purple sinew
-      m: '#7e22ce', // ridged flesh
+      m: '#86198f', // ridged flesh
       l: '#c084fc', // highlight
       c: '#9f1239', // bloodshot veins
       r: '#dc2626', // crimson iris
@@ -1272,8 +1272,8 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
     oddCenter: false,
     palette: {
       k: '#0a0816',
-      b: '#581c87',
-      l: '#a855f7',
+      b: '#4a044e',
+      l: '#d946ef',
       e: '#fef9c3',
       r: '#f43f5e',
       y: '#fde047',

@@ -1,7 +1,7 @@
 {
-  "version": "4.18.0",
+  "version": "4.19.0",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Complete Character Redesign v4.18.0: ออกแบบนักบิน 5 คาแรคเตอร์ใหม่หมดสไตล์ Neo-Arcade 16-bit (Vanguard/Phantom/Titan/Nova/Spectre) พร้อมกรอบห้องนักบินตอบสนองตาม mood และปรับสีเกราะยาน Phantom/Titan ให้ตัดพื้นหลังสนามรบใหม่ชัดเจน",
+  "notes": "Enemy Faction & Energy Overhaul v4.19.0: รื้อโทนสีศัตรูใหม่เป็น Crimson-Obsidian & Magma-Violet พร้อมไอพ่นอุ่นแยกฝั่งชัด, อัปเกรดกระสุนศัตรู 5 แบบให้คมสไตล์ Bullet-Hell Gem และปรับแสงพลังผู้เล่นให้พุ่งคมขึ้น",
   "downloadUrl": ""
 }

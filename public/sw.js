@@ -1,4 +1,4 @@
-const CACHE_NAME = 'star-vanguard-v4.18.0';
+const CACHE_NAME = 'star-vanguard-v4.19.0';
 const SHELL_ASSETS = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {

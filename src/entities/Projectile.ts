@@ -188,78 +188,70 @@ export function renderEnemyBullet(
   const x = Math.floor(b.x);
   const y = Math.floor(b.y);
   const r = Math.max(2, Math.floor(b.r));
-  const f = Math.floor(time * 12) % 2;
+  const f = Math.floor(time * 14) % 2;
+  const ink = '#070612';
 
   if (b.kind === 'void_star') {
-    // Rotating 2-frame 16-bit Eldritch / Spiral Bullet-Hell Star
+    // v4.19.0: Crisp rotating 4-point Void Shuriken Gem
     if (f === 0) {
-      BackgroundFX.pRect(ctx, x - 1, y - 5, 2, 10, '#0a0816');
-      BackgroundFX.pRect(ctx, x - 5, y - 1, 10, 2, '#0a0816');
-      BackgroundFX.pRect(ctx, x - 3, y - 3, 6, 6, '#0a0816');
+      BackgroundFX.pRect(ctx, x - 1, y - 5, 2, 10, ink);
+      BackgroundFX.pRect(ctx, x - 5, y - 1, 10, 2, ink);
+      BackgroundFX.pRect(ctx, x - 3, y - 3, 6, 6, ink);
       BackgroundFX.pRect(ctx, x - 1, y - 4, 2, 8, b.color);
       BackgroundFX.pRect(ctx, x - 4, y - 1, 8, 2, b.color);
-      BackgroundFX.pRect(ctx, x - 2, y - 2, 4, 4, b.core);
-      BackgroundFX.pRect(ctx, x - 1, y - 1, 2, 2, '#ffffff');
+      BackgroundFX.pRect(ctx, x - 2, y - 2, 4, 4, '#ffffff');
+      BackgroundFX.pRect(ctx, x - 1, y - 1, 2, 2, b.core);
     } else {
-      BackgroundFX.pRect(ctx, x - 4, y - 4, 8, 8, '#0a0816');
+      BackgroundFX.pRect(ctx, x - 4, y - 4, 8, 8, ink);
       BackgroundFX.pRect(ctx, x - 3, y - 3, 6, 6, b.color);
-      // Diagonal star spikes
       BackgroundFX.pRect(ctx, x - 4, y - 4, 2, 2, b.color);
       BackgroundFX.pRect(ctx, x + 2, y - 4, 2, 2, b.color);
       BackgroundFX.pRect(ctx, x - 4, y + 2, 2, 2, b.color);
       BackgroundFX.pRect(ctx, x + 2, y + 2, 2, 2, b.color);
-      BackgroundFX.pRect(ctx, x - 2, y - 2, 4, 4, b.core);
-      BackgroundFX.pRect(ctx, x - 1, y - 1, 2, 2, '#ffffff');
+      BackgroundFX.pRect(ctx, x - 2, y - 2, 4, 4, '#ffffff');
+      BackgroundFX.pRect(ctx, x - 1, y - 1, 2, 2, b.core);
     }
   } else if (b.kind === 'fireball') {
-    // 2-frame blazing 16-bit Solar Ember / Magma Fireball with trailing flame tail
+    // v4.19.0: Molten Plasma Drop with crisp stepped ember ring
     const len = Math.hypot(b.vx, b.vy) || 1;
     const tx = Math.round(-(b.vx / len) * 4);
     const ty = Math.round(-(b.vy / len) * 4);
-    // Trailing ember tail
-    BackgroundFX.pRect(ctx, x + tx - 2, y + ty - 2, 4, 4, '#0a0816');
-    BackgroundFX.pRect(ctx, x + tx - 1, y + ty - 1, 2, 2, f === 0 ? '#ea580c' : '#f59e0b');
-    // Main fire core
-    BackgroundFX.drawPixelFilledCircle(ctx, x, y, r + 1, '#0a0816');
+    BackgroundFX.pRect(ctx, x + tx - 2, y + ty - 2, 4, 4, ink);
+    BackgroundFX.pRect(ctx, x + tx - 1, y + ty - 1, 2, 2, f === 0 ? '#f97316' : '#fbbf24');
+    BackgroundFX.drawPixelFilledCircle(ctx, x, y, r + 1, ink);
     BackgroundFX.drawPixelFilledCircle(ctx, x, y, r, b.color);
-    BackgroundFX.drawPixelFilledCircle(ctx, x, y, Math.max(1, r - 1), f === 0 ? '#fde047' : b.core);
+    BackgroundFX.drawPixelFilledCircle(ctx, x, y, Math.max(1, r - 1), f === 0 ? '#fef08a' : '#ffffff');
     BackgroundFX.pRect(ctx, x - 1, y - 1, 2, 2, '#ffffff');
   } else if (b.kind === 'fang') {
-    // 16-bit Bio-Venom Fang / Monster Claw Dart aligned to velocity
+    // v4.19.0: High-contrast Crimson/Venom Spearhead Dart
     const len = Math.hypot(b.vx, b.vy) || 1;
-    const fx = Math.round((b.vx / len) * 3);
-    const fy = Math.round((b.vy / len) * 3);
+    const fx = Math.round((b.vx / len) * 3.5);
+    const fy = Math.round((b.vy / len) * 3.5);
     const bx = Math.round(-(b.vx / len) * 3);
     const by = Math.round(-(b.vy / len) * 3);
-    // Dark ink silhouette
-    BackgroundFX.pRect(ctx, x - 3, y - 3, 6, 6, '#0a0816');
-    BackgroundFX.pRect(ctx, x + fx - 2, y + fy - 2, 4, 4, '#0a0816');
-    BackgroundFX.pRect(ctx, x + bx - 1, y + by - 1, 3, 3, '#0a0816');
-    // Fang body + venom tip
+    BackgroundFX.pRect(ctx, x - 3, y - 3, 6, 6, ink);
+    BackgroundFX.pRect(ctx, x + fx - 2, y + fy - 2, 4, 4, ink);
+    BackgroundFX.pRect(ctx, x + bx - 1, y + by - 1, 3, 3, ink);
     BackgroundFX.pRect(ctx, x - 2, y - 2, 4, 4, b.color);
-    BackgroundFX.pRect(ctx, x + fx - 1, y + fy - 1, 2, 2, b.core);
+    BackgroundFX.pRect(ctx, x + fx - 1, y + fy - 1, 2, 2, '#ffffff');
     BackgroundFX.pRect(ctx, x + bx, y + by, 1, 1, b.color);
-    BackgroundFX.pRect(ctx, x - 1, y - 1, 2, 2, '#ffffff');
+    BackgroundFX.pRect(ctx, x - 1, y - 1, 2, 2, f === 0 ? '#ffffff' : b.core);
   } else if (b.kind === 'needle') {
-    // Razor-sharp elongated 16-bit energy dart
+    // v4.19.0: Razor Twin-Edged Laser Needle with white-hot spine
     const len = Math.hypot(b.vx, b.vy) || 1;
-    const dx = Math.round((b.vx / len) * 3);
-    const dy = Math.round((b.vy / len) * 3);
-    BackgroundFX.pRect(ctx, x - 2, y - 2, 4, 4, '#0a0816');
-    BackgroundFX.pRect(ctx, x + dx - 1, y + dy - 1, 3, 3, '#0a0816');
-    BackgroundFX.pRect(ctx, x - dx - 1, y - dy - 1, 3, 3, '#0a0816');
+    const dx = Math.round((b.vx / len) * 4);
+    const dy = Math.round((b.vy / len) * 4);
+    BackgroundFX.pRect(ctx, x - 2, y - 2, 4, 4, ink);
+    BackgroundFX.pRect(ctx, x + dx - 1, y + dy - 1, 3, 3, ink);
+    BackgroundFX.pRect(ctx, x - dx - 1, y - dy - 1, 3, 3, ink);
     BackgroundFX.pRect(ctx, x - dx, y - dy, 2, 2, b.color);
-    BackgroundFX.pRect(ctx, x - 1, y - 1, 2, 2, b.core);
-    BackgroundFX.pRect(ctx, x + dx, y + dy, 2, 2, '#ffffff');
+    BackgroundFX.pRect(ctx, x - 1, y - 1, 2, 2, '#ffffff');
+    BackgroundFX.pRect(ctx, x + dx, y + dy, 2, 2, f === 0 ? '#ffffff' : b.core);
   } else {
-    // High-contrast DoDonPachi-style pulsing bullet-hell orb with specular shine
-    const pulseR = f === 0 ? r : Math.max(2, r);
-    BackgroundFX.drawPixelFilledCircle(ctx, x, y, pulseR + 1, '#0a0816');
-    BackgroundFX.drawPixelFilledCircle(ctx, x, y, pulseR, b.color);
-    BackgroundFX.drawPixelFilledCircle(ctx, x, y, Math.max(1, pulseR - 1), b.core);
-    BackgroundFX.pRect(ctx, x - 1, y - 1, 1, 1, '#ffffff');
-    if (f === 1) {
-      BackgroundFX.pRect(ctx, x + 1, y + 1, 1, 1, b.core);
-    }
+    // v4.19.0: Jewel-rimmed Bullet-Hell Pearl (instant threat readability)
+    BackgroundFX.drawPixelFilledCircle(ctx, x, y, r + 1, ink);
+    BackgroundFX.drawPixelFilledCircle(ctx, x, y, r, b.color);
+    BackgroundFX.drawPixelFilledCircle(ctx, x, y, Math.max(1, r - 1), f === 0 ? '#ffffff' : b.core);
+    BackgroundFX.pRect(ctx, x - 1, y - 1, 2, 2, '#ffffff');
   }
 }

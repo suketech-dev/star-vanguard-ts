@@ -615,6 +615,15 @@ export function renderEnemy(ctx: CanvasRenderingContext2D, e: Enemy): void {
 
   BackgroundFX.drawPixelShadow(ctx, x + 2, y + e.r + 3, e.r, 4);
 
+  // v4.19.0: Hostile faction warm thruster / bio-signature (distinct from cool cyan ship & white pickups)
+  if (e.kind !== 'chest' && e.kind !== 'meteor') {
+    const thrY = y - e.r - (pulse ? 3 : 2);
+    BackgroundFX.pRect(ctx, x - 3, thrY, 2, pulse ? 3 : 2, '#f97316');
+    BackgroundFX.pRect(ctx, x + 1, thrY, 2, pulse ? 3 : 2, '#f97316');
+    BackgroundFX.pRect(ctx, x - 3, thrY + 1, 1, 1, '#fef08a');
+    BackgroundFX.pRect(ctx, x + 2, thrY + 1, 1, 1, '#fef08a');
+  }
+
   if (e.elite) {
     drawEliteAura(ctx, x, y, e.r, e.elite, pulse);
   }

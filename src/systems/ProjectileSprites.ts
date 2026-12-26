@@ -272,10 +272,10 @@ function drawSpritePixels(
       const ch = row[rx];
       if (ch === '.') continue;
       let fill = ramp.mid;
-      let alpha = 0.76 * baseScale;
+      let alpha = 0.84 * baseScale;
       if (ch === 'G') {
         fill = ramp.glow;
-        alpha = 0.22 * baseScale;
+        alpha = 0.30 * baseScale;
       } else if (ch === 'T') {
         fill = ramp.mid;
         alpha = 0.34 * baseScale;
@@ -284,7 +284,7 @@ function drawSpritePixels(
         alpha = 0.62 * baseScale;
       } else if (ch === 'H') {
         fill = ramp.high;
-        alpha = 0.9 * baseScale;
+        alpha = 0.96 * baseScale;
       } else if (ch === 'F') {
         fill = '#f97316';
         alpha = 0.72;
