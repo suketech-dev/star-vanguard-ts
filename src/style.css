@@ -3396,3 +3396,211 @@ button[disabled],
   font-family: 'PressStart2P', var(--font-code);
   font-variant-numeric: tabular-nums;
 }
+
+/* === v4.17.0: Redesigned Bottom Panel (Two-Tier Mobile Command Deck) === */
+.hud-footer {
+  background: linear-gradient(180deg, #070614 0%, #0e0c26 52%, #131032 100%);
+  border-top: 1px solid rgba(103, 232, 249, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(103, 232, 249, 0.16),
+    0 -6px 18px rgba(0, 0, 0, 0.65);
+  padding: 5px max(8px, env(safe-area-inset-right)) max(7px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+}
+
+/* Switch from cramped 1-row split to spacious 2-tier Command Deck */
+.hud-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.footer-left {
+  width: 100%;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* Full-width single-row weapon & evolution telemetry bar */
+.weapon-dock {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  background: rgba(4, 3, 14, 0.78);
+  border: 1px solid rgba(103, 232, 249, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+}
+
+.weapon-dock .orbs {
+  flex-shrink: 0;
+  gap: 3px;
+}
+
+.weapon-dock .orb {
+  width: 9px;
+  height: 5px;
+}
+
+.weapon-dock .tier-chip {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 9px;
+  letter-spacing: 0.4px;
+  color: #e0f2fe;
+}
+
+.weapon-dock .exp-row {
+  flex: 1;
+  min-width: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.weapon-dock .evo-badge {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 8px;
+  padding: 1px 4px;
+}
+
+.weapon-dock .exp-track {
+  flex: 1;
+  max-width: 92px;
+  min-width: 36px;
+  height: 6px;
+  border: 1px solid rgba(103, 232, 249, 0.35);
+  background: rgba(2, 6, 23, 0.95);
+}
+
+/* Spacious full-width thumb trigger bar */
+.deck-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 0.72fr 1fr 1.32fr;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.focus-btn,
+.dash-btn,
+.bomb-btn {
+  width: 100%;
+  min-width: 0 !important;
+  min-height: 46px;
+  height: 46px;
+  padding: 0 8px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-family: 'PressStart2P', var(--font-code);
+  letter-spacing: 0.4px;
+}
+
+.focus-btn {
+  font-size: 9px;
+  color: #cbd5e1;
+  background: linear-gradient(180deg, #1e1b3d 0%, #100e26 100%);
+  border: 1px solid rgba(148, 163, 184, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.45),
+    0 2px 0 #04030b;
+}
+
+.focus-btn .focus-sub {
+  font-size: 7px;
+  opacity: 0.75;
+}
+
+.dash-btn {
+  font-size: 10px;
+  color: #67e8f9;
+  background: linear-gradient(180deg, #141936 0%, #0b0e24 100%);
+  border: 1px solid rgba(103, 232, 249, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(103, 232, 249, 0.14),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.5),
+    0 2px 0 #04030b;
+}
+
+.dash-btn .dash-cd {
+  font-size: 8px;
+  padding: 1px 4px;
+  background: rgba(4, 3, 14, 0.65);
+  border: 1px solid rgba(103, 232, 249, 0.35);
+}
+
+.dash-btn.is-ready {
+  color: #f0f9ff;
+  background: linear-gradient(180deg, #0891b2 0%, #0e7490 55%, #164e63 100%);
+  border: 1px solid #a5f3fc;
+}
+
+.dash-btn.is-ready .dash-cd {
+  color: #ecfeff;
+  border-color: rgba(236, 254, 255, 0.55);
+}
+
+.bomb-btn {
+  font-size: 10px;
+  background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 46%, #b45309 100%);
+  border: 1px solid #fef9c3;
+  color: #1c1917;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.bomb-btn .bomb-count {
+  font-size: 9px;
+  padding: 1px 5px;
+  background: rgba(7, 6, 20, 0.9);
+  color: #fde047;
+  border: 1px solid rgba(253, 224, 71, 0.6);
+  text-shadow: none;
+}
+
+.bomb-btn:disabled {
+  background: linear-gradient(180deg, #1b1836 0%, #100e24 100%);
+  border: 1px solid rgba(71, 85, 105, 0.45);
+  color: #64748b;
+  text-shadow: none;
+}
+
+.bomb-btn:disabled .bomb-count {
+  background: rgba(15, 23, 42, 0.7);
+  color: #475569;
+  border-color: rgba(71, 85, 105, 0.4);
+}
+
+@media (max-width: 360px) {
+  .weapon-dock {
+    padding: 3px 6px;
+    gap: 5px;
+  }
+  .weapon-dock .tier-chip {
+    font-size: 8px;
+  }
+  .weapon-dock .exp-row {
+    min-width: 58px;
+    gap: 4px;
+  }
+  .deck-actions {
+    gap: 5px;
+  }
+  .focus-btn,
+  .dash-btn,
+  .bomb-btn {
+    padding: 0 4px;
+    font-size: 8px;
+  }
+}

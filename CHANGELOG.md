@@ -3,6 +3,13 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.17.0] - 2026-12-26
+### Changed (Bottom Panel Redesign — Two-Tier Mobile Command Deck)
+- **Layout Overhaul (`src/style.css`)**: เปลี่ยน `#hud-footer` จากแถวเดียวเบียดกันเป็น **2-Tier Command Deck**:
+  - **แถวบน (`.weapon-dock`)**: แถบสถานะอาวุธแนวนอนเต็มความกว้าง (`tier pips` + `T# WEAPON` ซ้าย / `LV# MK-I` + `EXP bar` ขวา)
+  - **แถวล่าง (`.deck-actions`)**: ขยายปุ่มควบคุม **3 ปุ่มเต็มโซนนิ้วโป้ง** (`0.72fr / 1fr / 1.32fr`, สูง `46px` แนวนอนอ่านชัดทั้ง `FOC`, `DASH [RDY]`, `EMP [2]`)
+- **Responsive (`<= 360px`)**: ย่อระยะห่างและขนาดฟอนต์อย่างสมดุลโดยไม่ตัดข้อความหรือลดความสูงปุ่มกด
+
 ## [4.16.0] - 2026-12-26
 ### Changed (Canvas Background Redesign — Abyssal Citadel)
 - **Deep-Space Palette (`src/systems/BackgroundFX.ts`)**: ปรับ `BG_TOKENS` จากโทนหินเทาสว่าง (`#707694`/`#8d93b0`/`#aab0cc`) เป็น **Abyssal Slate / Midnight Indigo** ลดความสว่างพื้นหลัง ~55% เพื่อให้กระสุนศัตรู, Power-ups ขอบขาว และยานผู้เล่นตัดพื้นชัดทันที
