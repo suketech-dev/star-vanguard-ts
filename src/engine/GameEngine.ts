@@ -71,6 +71,7 @@ import {
 import { createSeededRng, getDailyChallengeInfo, getTodayDateKey, recordDailyBestScore } from '../data/daily';
 import { claimMedalReward, type MedalId } from '../data/medals';
 import { BackgroundFX } from '../systems/BackgroundFX';
+import { POWERUP_PALETTES } from '../systems/PowerUpRenderer';
 import { renderGameScene } from './GameRenderer';
 import { purchaseGearUpgrade, purchaseOrEquipGear, purchaseShipMastery, purchaseUpgrade, selectOrPurchaseShip, type ShopResult } from '../systems/ShopService';
 import { checkBossLaserHit, updateEnemyBulletsCombat, updateScrapMagnetCombat } from '../systems/CombatSystem';
@@ -1649,11 +1650,23 @@ export class GameEngine {
       }
     );
 
-    // Power-ups
+    // Power-ups (v4.14.0: gentle drift sway + proximity magnet pull)
+    const puMagnetR = this.overdriveTimer > 0 ? 64 : 46;
     for (let i = this.powerUps.length - 1; i >= 0; i--) {
       const pu = this.powerUps[i];
       pu.age += dt;
-      pu.y += pu.vy * dt;
+      const mdx = this.player.x - pu.x;
+      const mdy = this.player.y - pu.y;
+      const mDist = Math.hypot(mdx, mdy);
+      if (mDist > 1 && mDist < puMagnetR) {
+        const pull = 165 * (1 - mDist / puMagnetR) + 60;
+        pu.x += (mdx / mDist) * pull * dt;
+        pu.y += (mdy / mDist) * pull * dt;
+      } else {
+        pu.x += Math.sin(pu.age * 3.5) * 14 * dt;
+        pu.y += pu.vy * dt;
+      }
+      pu.x = Math.max(14, Math.min(LOGICAL_W - 14, pu.x));
       if (
         CollisionSystem.circleHit(
           this.player.x,
@@ -1666,6 +1679,9 @@ export class GameEngine {
       ) {
         this.powerUps.splice(i, 1);
         this.audio.powerUp();
+        this.spawnRingParticle(pu.x, pu.y, POWERUP_PALETTES[pu.kind].glow, 22);
+        this.shake(1.4, 0.08);
+        this.vibrate(10);
         this.callbacks.onPilotMood('power');
         this.pilotMoodTimer = 0.85;
         if (pu.kind === 'P') {

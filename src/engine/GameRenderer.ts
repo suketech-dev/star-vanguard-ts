@@ -12,6 +12,7 @@ import {
   type ScrapItem,
 } from '../entities/Projectile';
 import { BackgroundFX } from '../systems/BackgroundFX';
+import { renderPowerUps } from '../systems/PowerUpRenderer';
 import { PixelFont } from '../systems/PixelFont';
 import { renderPixelLightningArc } from '../systems/VfxSystem';
 import { LOGICAL_H, LOGICAL_W, type PowerUpItem } from '../types';
@@ -106,48 +107,8 @@ export function renderGameScene(
     }
   }
 
-  // Power-ups (v4.13.0: octagonal halo energy pods with breathing target reticle)
-  const puPulse = Math.floor(state.time * 8) % 2 === 0;
-  for (const pu of state.powerUps) {
-    const px = Math.floor(pu.x);
-    const py = Math.floor(pu.y + Math.sin(state.time * 6 + pu.x) * 1.6);
-    const c =
-      pu.kind === 'P'
-        ? '#67e8f9'
-        : pu.kind === 'S'
-          ? '#38bdf8'
-          : pu.kind === 'B'
-            ? '#fde047'
-            : pu.kind === 'M'
-              ? '#c084fc'
-              : pu.kind === 'X'
-                ? '#f472b6'
-                : '#4ade80';
-    // Breathing outer halo & target reticle brackets (distinct from enemy shots)
-    const br = puPulse ? 10 : 9;
-    BackgroundFX.drawPixelOutlineCircle(ctx, px, py, puPulse ? 10 : 9, '#0a0816');
-    BackgroundFX.pRect(ctx, px - br, py - br, 3, 1, c);
-    BackgroundFX.pRect(ctx, px - br, py - br, 1, 3, c);
-    BackgroundFX.pRect(ctx, px + br - 2, py - br, 3, 1, c);
-    BackgroundFX.pRect(ctx, px + br, py - br, 1, 3, c);
-    BackgroundFX.pRect(ctx, px - br, py + br, 3, 1, c);
-    BackgroundFX.pRect(ctx, px - br, py + br - 2, 1, 3, c);
-    BackgroundFX.pRect(ctx, px + br - 2, py + br, 3, 1, c);
-    BackgroundFX.pRect(ctx, px + br, py + br - 2, 1, 3, c);
-    // Chamfered octagonal energy pod body
-    BackgroundFX.pRect(ctx, px - 6, py - 8, 12, 16, '#0a0816');
-    BackgroundFX.pRect(ctx, px - 8, py - 6, 16, 12, '#0a0816');
-    BackgroundFX.pRect(ctx, px - 5, py - 7, 10, 14, c);
-    BackgroundFX.pRect(ctx, px - 7, py - 5, 14, 10, c);
-    // Dark recessed crystal core + side energy rails + glossy top cap
-    BackgroundFX.pRect(ctx, px - 5, py - 5, 10, 10, '#0f0c24');
-    BackgroundFX.pRect(ctx, px - 4, py - 4, 8, 8, '#191438');
-    BackgroundFX.pRect(ctx, px - 6, py - 2, 1, 4, '#ffffff');
-    BackgroundFX.pRect(ctx, px + 5, py - 2, 1, 4, '#ffffff');
-    BackgroundFX.pRect(ctx, px - 4, py - 7, 8, 1, '#ffffff');
-    BackgroundFX.pRect(ctx, px - 4, py + 6, 8, 1, '#0a0816');
-    PixelFont.drawCentered(ctx, pu.kind, px, py, '#ffffff', 1, '#0a0816');
-  }
+  // Power-ups (v4.14.0: bespoke 16-bit icon beacons via PowerUpRenderer)
+  renderPowerUps(ctx, state.powerUps, state.time);
 
   // Enemies & Boss
   for (const e of state.enemies) renderEnemy(ctx, e);

@@ -3,6 +3,18 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.14.0] - 2026-12-26
+### Changed (Power-ups Complete Overhaul)
+- **Dedicated `src/systems/PowerUpRenderer.ts`**: รื้อการวาด Power-ups ออกจาก `GameRenderer.ts` สร้างไอคอนพิกเซล 16-bit เฉพาะตัวทั้ง 6 ชนิดแทนตัวอักษรเดิม:
+  - `P` (**Weapon Power**): ลูกศรพลังงานคู่สี cyan
+  - `S` (**Shield**): โล่หกเหลี่ยมสีฟ้า
+  - `B` (**EMP**): ลูกระเบิดแกนทอง
+  - `H` (**Repair**): กากบาทฟื้นเลือดสีเขียว
+  - `M` (**OD Magnet**): แม่เหล็กรูปตัวยูสีม่วง
+  - `X` (**Fever x2**): ดาวคู่สีชมพู
+  พร้อมหาง comet ไหลลง, วง halo + 2 orbital pips หมุนรอบแคปซูล
+- **Power-up Physics & Juice (`src/engine/GameEngine.ts`)**: เพิ่มการส่ายลงนุ่มนวล, **proximity magnet pull** (`46px` ปกติ / `64px` ช่วง Overdrive), colored pixel ring burst, micro shake และ haptic vibrate เมื่อเก็บ
+
 ## [4.13.0] - 2026-12-26
 ### Changed (16-Bit Item & Boss Visual Design Upgrade)
 - **Scraps & Power-ups (`src/engine/GameRenderer.ts`)**:
