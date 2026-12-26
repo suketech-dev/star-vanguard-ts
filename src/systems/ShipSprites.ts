@@ -96,9 +96,9 @@ export const SHIP_SPRITES: Record<ShipId, ShipSpriteDef> = {
     palette: {
       k: '#0a0816',
       d: '#17133b', // abyssal stealth shadow
-      b: '#312e81', // stealth indigo
-      m: '#4f46e5', // cobalt facet
-      l: '#818cf8', // bright violet-blue edge
+      b: '#4338ca', // stealth indigo (high contrast)
+      m: '#6366f1', // bright cobalt facet
+      l: '#a5b4fc', // luminous violet-blue edge
       c: '#0284c7', // blade dark cyan
       g: '#38bdf8', // blade neon
       s: '#67e8f9', // luminous cyan edge
@@ -157,9 +157,9 @@ export const SHIP_SPRITES: Record<ShipId, ShipSpriteDef> = {
     palette: {
       k: '#0a0816',
       d: '#1e293b', // recessed dark steel
-      b: '#334155', // heavy hull plate
-      m: '#64748b', // mid armor bevel
-      l: '#94a3b8', // lit upper plate
+      b: '#475569', // heavy hull plate (high contrast)
+      m: '#94a3b8', // crisp mid armor bevel
+      l: '#cbd5e1', // bright upper plate
       s: '#e2e8f0', // specular metal edge
       a: '#b45309', // amber dark trim
       g: '#f59e0b', // amber mid

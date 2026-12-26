@@ -3,6 +3,17 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.18.0] - 2026-12-26
+### Changed (Complete Pilot Character & Ship Contrast Redesign)
+- **5 Redesigned Pilot Characters (`src/ui/PortraitCanvas.ts`)**: รื้อออกแบบนักบินทั้ง 5 คาแรคเตอร์ใหม่บนกรอบห้องนักบินตอบสนองตามอารมณ์ (`normal` / `power` / `hit`):
+  - **VANGUARD**: Commander Ace หมวกขาว-แดง ผ้าพันคอแดงสะบัด และแว่นทองเฉียง
+  - **PHANTOM**: Cyber Recon หมวกอินดิโกพร้อมเสาอากาศคู่ไซแอนและ HUD visor มีจุดสแกน
+  - **TITAN**: Heavy Juggernaut เกราะเหล็กกว้าง หงอนทองเหลือง และเลนส์แดงคู่
+  - **NOVA**: Celestial Android ตัวเครื่องมุก-ม่วง คริสตัลหู halo ลอยได้ และตานีออนชมพู
+  - **SPECTRE**: Void Assassin ฮู้ดมรกต-ดำ เข็มกลัดทอง และตาเรืองแสงใต้เงาผ้าคลุม
+- **Ship Contrast Pass (`src/systems/ShipSprites.ts`)**: เพิ่มความคมชัดเฉดสีตัวถัง `PHANTOM` และ `TITAN` ให้โดดเด่นตัดพื้นหลัง **Abyssal Citadel (`v4.16.0`)** ชัดเจน
+- **Ship Preview Bay (`src/ui/PortraitCanvas.ts`)**: ปรับกรอบไอคอนยานให้เข้าชุดกับโทนสนามรบใหม่ พร้อมดาวเพชร Lv5 Ace Skin
+
 ## [4.17.0] - 2026-12-26
 ### Changed (Bottom Panel Redesign — Two-Tier Mobile Command Deck)
 - **Layout Overhaul (`src/style.css`)**: เปลี่ยน `#hud-footer` จากแถวเดียวเบียดกันเป็น **2-Tier Command Deck**:

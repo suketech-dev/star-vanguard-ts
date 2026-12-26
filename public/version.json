@@ -1,7 +1,7 @@
 {
-  "version": "4.17.0",
+  "version": "4.18.0",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Bottom Panel Redesign v4.17.0: ออกแบบ #hud-footer ใหม่เป็น 2-Tier Command Deck — แถวบนโชว์อาวุธ/tier/EXP เต็มความกว้างบรรทัดเดียว แถวล่างขยายปุ่ม FOC/DASH/EMP เต็มพื้นที่นิ้วโป้ง กดแม่นและอ่านง่ายกว่าเดิม",
+  "notes": "Complete Character Redesign v4.18.0: ออกแบบนักบิน 5 คาแรคเตอร์ใหม่หมดสไตล์ Neo-Arcade 16-bit (Vanguard/Phantom/Titan/Nova/Spectre) พร้อมกรอบห้องนักบินตอบสนองตาม mood และปรับสีเกราะยาน Phantom/Titan ให้ตัดพื้นหลังสนามรบใหม่ชัดเจน",
   "downloadUrl": ""
 }
