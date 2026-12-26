@@ -3,6 +3,16 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.13.0] - 2026-12-26
+### Changed (16-Bit Item & Boss Visual Design Upgrade)
+- **Scraps & Power-ups (`src/engine/GameRenderer.ts`)**:
+  - เปลี่ยน **Scrap (`nut`)** เป็นคริสตัลเหลี่ยมเจียระไนมีประกายวิบวับ และ **Gear Coin** เป็นเหรียญเฟืองหกเหลี่ยมมี bevel ทอง
+  - ยกเครื่อง **Power-ups (`P/S/B/M/X/R`)** เป็น **Octagonal Energy Pod** มีกรอบเป้า reticle หายใจเข้า-ออก, รางพลังงานสีขาวด้านข้าง และแกนกลางเข้ม แยกออกจากกระสุนศัตรูชัดเจน
+- **Boss Visuals (`src/entities/Boss.ts`)**:
+  - เพิ่ม **ambient under-boss halo** ช่วยแยกบอสออกจากฉากหลังทุกตัว
+  - เพิ่มออร่า **Phase 3 (`ENRAGED CORE`)** แยกจาก Phase 2 ด้วยวงแหวน 2 ชั้นหมุนสวนทางสีแดง/ทอง/ขาว + **6 ember satellites**
+  - ยกเครื่อง **`CHRONO WEAVER` (W25+)** เป็นบอสนาฬิกาทรายจักรกล 16-bit เต็มรูปแบบ (12 clock ticks, เข็มนาฬิกาหมุนจริง, ดาวบริวารข้าวหลามตัด 6 ดวง, ฐานทองเหลือง และทรายไหลแอนิเมชัน)
+
 ## [4.12.0] - 2026-12-26
 ### Changed (Head Panel & Bottom Panel Redesign)
 - **Head Panel (`#hud-header`, `src/style.css`)**: ออกแบบใหม่สไตล์ Glass-Steel Tactical Cockpit — ตัดกรอบหนาซ้อน, ใช้เส้น laser rail cyan ด้านล่าง, Pilot Pod กะทัดรัดพร้อม HP Bar เต็มช่อง, Telemetry กลางโปร่งอ่านง่าย และเกจ `CMB` / `OD` แบ่ง 2 คอลัมน์เท่ากัน

@@ -72,32 +72,45 @@ export function renderGameScene(
     }
   }
 
-  // Scraps (sparkling faceted 16-bit golden crystals & gears)
+  // Scraps (v4.13.0: high-contrast faceted 16-bit crystals & hex gears with twinkle cross)
   const glint = Math.floor(state.time * 10) % 2 === 0;
   for (const s of state.scraps.items) {
     if (!s.active) continue;
     const sx = Math.floor(s.x);
     const sy = Math.floor(s.y);
     if (s.kind === 'nut') {
+      // Faceted diamond power crystal
+      BackgroundFX.pRect(ctx, sx - 1, sy - 5, 2, 10, '#0a0816');
       BackgroundFX.pRect(ctx, sx - 3, sy - 3, 6, 6, '#0a0816');
-      BackgroundFX.pRect(ctx, sx - 2, sy - 4, 4, 8, '#0a0816');
+      BackgroundFX.pRect(ctx, sx - 4, sy - 2, 8, 4, '#0a0816');
       BackgroundFX.pRect(ctx, sx - 2, sy - 2, 4, 4, '#f59e0b');
-      BackgroundFX.pRect(ctx, sx - 1, sy - 3, 2, 6, '#fde047');
-      BackgroundFX.pRect(ctx, sx - 1, sy - 2, 1, 2, glint ? '#ffffff' : '#fef08a');
+      BackgroundFX.pRect(ctx, sx - 1, sy - 4, 2, 8, '#fde047');
+      BackgroundFX.pRect(ctx, sx - 3, sy - 1, 6, 2, '#fbbf24');
+      BackgroundFX.pRect(ctx, sx - 1, sy - 2, 1, 2, '#ffffff');
+      if (glint) {
+        BackgroundFX.pRect(ctx, sx, sy - 6, 1, 1, '#fef9c3');
+        BackgroundFX.pRect(ctx, sx + 4, sy - 1, 1, 1, '#fef9c3');
+      }
     } else {
-      BackgroundFX.pRect(ctx, sx - 3, sy - 3, 6, 6, '#0a0816');
-      BackgroundFX.pRect(ctx, sx - 2, sy - 2, 4, 4, '#d97706');
+      // Beveled golden hex gear coin
+      BackgroundFX.pRect(ctx, sx - 3, sy - 4, 6, 8, '#0a0816');
+      BackgroundFX.pRect(ctx, sx - 4, sy - 3, 8, 6, '#0a0816');
+      BackgroundFX.pRect(ctx, sx - 2, sy - 3, 4, 6, '#d97706');
+      BackgroundFX.pRect(ctx, sx - 3, sy - 2, 6, 4, '#f59e0b');
       BackgroundFX.pRect(ctx, sx - 2, sy - 2, 4, 2, '#fde047');
       BackgroundFX.pRect(ctx, sx - 1, sy - 1, 2, 2, '#78350f');
-      if (glint) BackgroundFX.pRect(ctx, sx - 2, sy - 2, 1, 1, '#ffffff');
+      if (glint) {
+        BackgroundFX.pRect(ctx, sx - 2, sy - 3, 1, 1, '#ffffff');
+        BackgroundFX.pRect(ctx, sx + 2, sy + 2, 1, 1, '#fef08a');
+      }
     }
   }
 
-  // Power-ups (floating beveled 16-bit arcade energy capsules with corner brackets)
+  // Power-ups (v4.13.0: octagonal halo energy pods with breathing target reticle)
   const puPulse = Math.floor(state.time * 8) % 2 === 0;
   for (const pu of state.powerUps) {
     const px = Math.floor(pu.x);
-    const py = Math.floor(pu.y + Math.sin(state.time * 6 + pu.x) * 1.5);
+    const py = Math.floor(pu.y + Math.sin(state.time * 6 + pu.x) * 1.6);
     const c =
       pu.kind === 'P'
         ? '#67e8f9'
@@ -110,22 +123,29 @@ export function renderGameScene(
               : pu.kind === 'X'
                 ? '#f472b6'
                 : '#4ade80';
-    if (puPulse) {
-      BackgroundFX.pRect(ctx, px - 9, py - 9, 3, 1, c);
-      BackgroundFX.pRect(ctx, px - 9, py - 9, 1, 3, c);
-      BackgroundFX.pRect(ctx, px + 6, py - 9, 3, 1, c);
-      BackgroundFX.pRect(ctx, px + 8, py - 9, 1, 3, c);
-      BackgroundFX.pRect(ctx, px - 9, py + 8, 3, 1, c);
-      BackgroundFX.pRect(ctx, px - 9, py + 6, 1, 3, c);
-      BackgroundFX.pRect(ctx, px + 6, py + 8, 3, 1, c);
-      BackgroundFX.pRect(ctx, px + 8, py + 6, 1, 3, c);
-    }
+    // Breathing outer halo & target reticle brackets (distinct from enemy shots)
+    const br = puPulse ? 10 : 9;
+    BackgroundFX.drawPixelOutlineCircle(ctx, px, py, puPulse ? 10 : 9, '#0a0816');
+    BackgroundFX.pRect(ctx, px - br, py - br, 3, 1, c);
+    BackgroundFX.pRect(ctx, px - br, py - br, 1, 3, c);
+    BackgroundFX.pRect(ctx, px + br - 2, py - br, 3, 1, c);
+    BackgroundFX.pRect(ctx, px + br, py - br, 1, 3, c);
+    BackgroundFX.pRect(ctx, px - br, py + br, 3, 1, c);
+    BackgroundFX.pRect(ctx, px - br, py + br - 2, 1, 3, c);
+    BackgroundFX.pRect(ctx, px + br - 2, py + br, 3, 1, c);
+    BackgroundFX.pRect(ctx, px + br, py + br - 2, 1, 3, c);
+    // Chamfered octagonal energy pod body
     BackgroundFX.pRect(ctx, px - 6, py - 8, 12, 16, '#0a0816');
     BackgroundFX.pRect(ctx, px - 8, py - 6, 16, 12, '#0a0816');
-    BackgroundFX.pRect(ctx, px - 6, py - 7, 12, 14, c);
-    BackgroundFX.pRect(ctx, px - 7, py - 6, 14, 12, c);
-    BackgroundFX.pRect(ctx, px - 5, py - 5, 10, 10, '#131029');
-    BackgroundFX.pRect(ctx, px - 5, py - 7, 10, 1, '#ffffff');
+    BackgroundFX.pRect(ctx, px - 5, py - 7, 10, 14, c);
+    BackgroundFX.pRect(ctx, px - 7, py - 5, 14, 10, c);
+    // Dark recessed crystal core + side energy rails + glossy top cap
+    BackgroundFX.pRect(ctx, px - 5, py - 5, 10, 10, '#0f0c24');
+    BackgroundFX.pRect(ctx, px - 4, py - 4, 8, 8, '#191438');
+    BackgroundFX.pRect(ctx, px - 6, py - 2, 1, 4, '#ffffff');
+    BackgroundFX.pRect(ctx, px + 5, py - 2, 1, 4, '#ffffff');
+    BackgroundFX.pRect(ctx, px - 4, py - 7, 8, 1, '#ffffff');
+    BackgroundFX.pRect(ctx, px - 4, py + 6, 8, 1, '#0a0816');
     PixelFont.drawCentered(ctx, pu.kind, px, py, '#ffffff', 1, '#0a0816');
   }
 

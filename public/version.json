@@ -1,7 +1,7 @@
 {
-  "version": "4.12.0",
+  "version": "4.13.0",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Head & Bottom Panel Redesign v4.12.0: ออกแบบ #hud-header และ #hud-footer ใหม่สไตล์ Glass-Steel Tactical Cockpit ลดกรอบซ้อน, ขยายพื้นที่ telemetry, เกจ CMB/OD แบบ 2 คอลัมน์, tier pips ทรงแคปซูล และปุ่ม FOC/DASH/EMP แยกสีชัดเจน",
+  "notes": "Item & Boss Visual Upgrade v4.13.0: ยกเครื่องสไปรต์ไอเทม (Scrap/Crystal/Power-up Octagonal Pod + reticle), ยกเครื่องบอส CHRONO WEAVER (นาฬิกาทราย + เข็มหมุน + 12 tick) และเพิ่มออร่า Phase 3 เฉพาะตัว",
   "downloadUrl": ""
 }
