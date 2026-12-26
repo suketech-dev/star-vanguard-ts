@@ -90,7 +90,7 @@ html, body {
   height: 100dvh;
   background: var(--void);
   color: var(--text);
-  font-family: 'PressStart2P', 'Noto Sans Thai', 'Sarabun', system-ui, sans-serif;
+  font-family: 'PressStart2P', 'Google Sans', 'Noto Sans Thai', system-ui, sans-serif;
   font-smooth: never;
   -webkit-font-smoothing: none;
   overflow: hidden;
@@ -3365,4 +3365,34 @@ button[disabled],
     min-width: 72px;
     padding: 0 6px;
   }
+}
+
+/* === v4.15.0: Gemini Font Stack (Google Sans + Google Sans Code for TH & Numeric Telemetry) === */
+:root {
+  --font-pixel: 'PressStart2P', 'Google Sans Code', monospace;
+  --font-th: 'Google Sans', 'Noto Sans Thai', system-ui, sans-serif;
+  --font-code: 'Google Sans Code', ui-monospace, monospace;
+}
+
+/* Crisp Thai & UI descriptive copy using Google Sans */
+.hint-strip,
+.menu-hint,
+.upg-desc,
+.heat-sub,
+.update-notes,
+.cta-sub,
+#banner-sub {
+  font-family: 'PressStart2P', var(--font-th);
+}
+
+/* Crisp tabular numeric & badge readouts using Google Sans Code fallback */
+.score-val,
+.mini-stats,
+.dash-cd,
+.ver-badge,
+.weapon-dock .tier-chip,
+.evo-badge,
+.bomb-count {
+  font-family: 'PressStart2P', var(--font-code);
+  font-variant-numeric: tabular-nums;
 }

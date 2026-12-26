@@ -3,6 +3,18 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.15.0] - 2026-12-26
+### Changed (Gemini Font Stack — Google Sans + Google Sans Code)
+- **Web Fonts (`index.html`)**: โหลด `Google Sans`, `Google Sans Code` และ `Noto Sans Thai` (fallback) ผ่าน Google Fonts CDN (`display=swap`)
+- **Typography Tokens (`src/style.css`)**:
+  - คง `PressStart2P` สำหรับหัวข้อ/ข้อความอังกฤษ 16-bit ตามเอกลักษณ์เดิม
+  - เปลี่ยน fallback ภาษาไทยและ UI copy จาก `Sarabun` เป็น **`Google Sans`** (`--font-th`)
+  - ใช้ **`Google Sans Code`** (`--font-code`, `tabular-nums`) สำหรับคะแนน, stats, `dash-cd`, `ver-badge`, `tier-chip`, `evo-badge`, `bomb-count`
+
+## [4.14.1] - 2026-12-26
+### Fixed (Power-up Visual Clarity — Zero Enemy Lookalike)
+- **Friendly Supply Badge (`src/systems/PowerUpRenderer.ts`)**: ถอด **orbital pips, comet tail, และพื้นหลังเข้ม** ที่ทำให้คล้ายศัตรู/ทุ่นระเบิดออกทั้งหมด เปลี่ยนเป็น **ป้าย pill ขอบขาวล้วน (`#ffffff`) + พื้นในสีพาสเทลสว่าง + ไอคอนเรียบชัด** (`B` เปลี่ยนเป็นสายฟ้าแทนลูกระเบิด) พร้อมป้ายชื่อเล็กใต้ไอเทม (`PWR`, `SHD`, `EMP`, `HP+`, `MAG`, `2X`)
+
 ## [4.14.0] - 2026-12-26
 ### Changed (Power-ups Complete Overhaul)
 - **Dedicated `src/systems/PowerUpRenderer.ts`**: รื้อการวาด Power-ups ออกจาก `GameRenderer.ts` สร้างไอคอนพิกเซล 16-bit เฉพาะตัวทั้ง 6 ชนิดแทนตัวอักษรเดิม:
