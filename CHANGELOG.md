@@ -3,6 +3,11 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.16.0] - 2026-12-26
+### Changed (Canvas Background Redesign — Abyssal Citadel)
+- **Deep-Space Palette (`src/systems/BackgroundFX.ts`)**: ปรับ `BG_TOKENS` จากโทนหินเทาสว่าง (`#707694`/`#8d93b0`/`#aab0cc`) เป็น **Abyssal Slate / Midnight Indigo** ลดความสว่างพื้นหลัง ~55% เพื่อให้กระสุนศัตรู, Power-ups ขอบขาว และยานผู้เล่นตัดพื้นชัดทันที
+- **Atmospheric Veil & Orbital Grid (`src/systems/BackgroundFX.ts`)**: เพิ่มชั้นหมอกบรรยากาศบางๆ (`rgba(5,4,16,0.28)`), **scrolling orbital grid** อ่อนๆ ช่วยจับความรู้สึกความเร็ว และ **side corridor vignette** โฟกัสสายตาเข้ากลางสนามรบ
+
 ## [4.15.0] - 2026-12-26
 ### Changed (Gemini Font Stack — Google Sans + Google Sans Code)
 - **Web Fonts (`index.html`)**: โหลด `Google Sans`, `Google Sans Code` และ `Noto Sans Thai` (fallback) ผ่าน Google Fonts CDN (`display=swap`)

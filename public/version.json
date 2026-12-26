@@ -1,7 +1,7 @@
 {
-  "version": "4.15.0",
+  "version": "4.16.0",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Gemini Font Stack v4.15.0: อัปเดตฟอนต์ภาษาไทยและข้อความ UI เป็น Google Sans + ตัวเลข/โค้ดเป็น Google Sans Code (พร้อม Noto Sans Thai fallback) โดยคง PressStart2P 16-bit สำหรับอังกฤษไว้เหมือนเดิม",
+  "notes": "Canvas Background Redesign v4.16.0: ออกแบบพื้นหลังสนามรบใหม่โทน Abyssal Citadel Deep-Space ลดความสว่างพื้นหิน ~55% เพิ่มชั้นบรรยากาศ, orbital grid บางๆ และ corridor vignette ให้กระสุน/ไอเทม/ยานเด่นชัดกว่าเดิม",
   "downloadUrl": ""
 }

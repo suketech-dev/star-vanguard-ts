@@ -23,29 +23,30 @@ interface OutpostBeacon {
  * while keeping luminance controlled so enemy bullets pop clearly).
  */
 const BG_TOKENS = {
-  void: '#05040e',
-  nebulaIndigo: '#141033',
-  nebulaViolet: '#22174a',
-  nebulaTeal: '#0d2b3e',
-  planetDark: '#1b153a',
-  planetMid: '#2e245c',
-  planetLit: '#4c3f8a',
+  // v4.16.0: Abyssal Citadel Deep-Space Palette (~55% lower terrain luminance for bullet clarity)
+  void: '#04030c',
+  nebulaIndigo: '#0d0a26',
+  nebulaViolet: '#1a123d',
+  nebulaTeal: '#082032',
+  planetDark: '#120e2b',
+  planetMid: '#1e1845',
+  planetLit: '#352a6b',
   planetRing: '#38bdf8',
-  ink: '#0d0c1a',
-  cliffShadow: '#151426',
-  cliffWallDark: '#26293d',
-  cliffWallMid: '#3a3e57',
-  cliffWallLit: '#4e5370',
-  plateauDark: '#4d516b',
-  plateauBase: '#5d627d',
-  plateauLit: '#707694',
-  plateauRim: '#8d93b0',
-  plateauSpec: '#aab0cc',
-  craterDeep: '#1d2030',
-  grateDark: '#161926',
-  grateMid: '#3a4058',
-  grateMetal: '#5a617d',
-  pipeSteel: '#7a82a1',
+  ink: '#070612',
+  cliffShadow: '#0a0916',
+  cliffWallDark: '#121528',
+  cliffWallMid: '#1a203b',
+  cliffWallLit: '#242c4f',
+  plateauDark: '#151a30',
+  plateauBase: '#1c233f',
+  plateauLit: '#252f52',
+  plateauRim: '#344570',
+  plateauSpec: '#4a6296',
+  craterDeep: '#0d1020',
+  grateDark: '#0c0f1d',
+  grateMid: '#1f2842',
+  grateMetal: '#303f66',
+  pipeSteel: '#445882',
   crystalDark: '#0369a1',
   crystalCyan: '#38bdf8',
   crystalMint: '#4ade80',
@@ -554,10 +555,33 @@ export class BackgroundFX {
     ctx.drawImage(this.spaceTile, 0, sy0 - this.tileH);
     ctx.drawImage(this.spaceTile, 0, sy0);
 
-    // Layer 1: Stratified Asteroid Plateau & Sculpted Floating Islets (mid parallax)
+    // Layer 1: Stratified Abyssal Citadel Terrain (mid parallax)
     const sy1 = Math.floor(this.terrainScrollY);
     ctx.drawImage(this.terrainTile, 0, sy1 - this.tileH);
     ctx.drawImage(this.terrainTile, 0, sy1);
+
+    // v4.16.0: Atmospheric depth veil so terrain recedes cleanly behind bullets & pickups
+    ctx.fillStyle = 'rgba(5, 4, 16, 0.28)';
+    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+    // Ultra-faint scrolling orbital grid for crisp speed perception with zero visual noise
+    const gridStep = 40;
+    const gridOff = Math.floor(this.terrainScrollY * 0.85) % gridStep;
+    ctx.fillStyle = 'rgba(103, 232, 249, 0.045)';
+    for (let gy = gridOff - gridStep; gy < LOGICAL_H; gy += gridStep) {
+      ctx.fillRect(0, gy, LOGICAL_W, 1);
+    }
+    for (let gx = 28; gx < LOGICAL_W; gx += 56) {
+      ctx.fillRect(gx, 0, 1, LOGICAL_H);
+    }
+
+    // Subtle left/right corridor vignette focusing eyes on active combat lane
+    ctx.fillStyle = 'rgba(4, 3, 12, 0.32)';
+    ctx.fillRect(0, 0, 6, LOGICAL_H);
+    ctx.fillRect(LOGICAL_W - 6, 0, 6, LOGICAL_H);
+    ctx.fillStyle = 'rgba(4, 3, 12, 0.16)';
+    ctx.fillRect(6, 0, 6, LOGICAL_H);
+    ctx.fillRect(LOGICAL_W - 12, 0, 6, LOGICAL_H);
 
     // Blinking outpost beacons + shimmering terrain crystal sparkles
     for (const b of this.beacons) {
