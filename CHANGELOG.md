@@ -1,3 +1,11 @@
+## [5.6.0] - 2026-12-28
+### Changed
+- Matched the **`STAR VANGUARD`** wordmark and all pixel title canvases (`PixelFont.ts`, `src/main.ts`) to the exact requested design: pure **`#ffffff`** face, **`#4b505c`** cool slate-gray blocky shadow, and **`#000000`** deep ink outline (`GAME OVER` retains **`#ff3b30`** alert signal).
+- Completed **Hybrid Monochrome** conversion across **every remaining rendering module** (`src/entities/Player.ts`, `Boss.ts`, `Enemy.ts`, `Projectile.ts`, `src/engine/GameEngine.ts`, `GameRenderer.ts`, `src/systems/PowerUpRenderer.ts`, `ProjectileSprites.ts`):
+  - Player, power-ups, and player shots render in crisp pure monochrome (`#ffffff`–`#000000`).
+  - Enemy bullets render in sharp **`#ff3b30` / `#ff6961`** crimson signal with **`#ffffff`** cores and **`#000000`** rims for bullet-hell clarity.
+- Zero gameplay logic or hitbox changes.
+
 ## [5.5.0] - 2026-12-28
 ### Changed
 - Converted all character & ship sprite modules to **Hybrid Monochrome**:

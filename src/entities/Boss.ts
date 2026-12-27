@@ -334,11 +334,11 @@ export class Boss {
           b.r = 2.8;
           b.color =
             this.archetype === 'chrono_weaver'
-              ? '#5eead4'
+              ? '#a7a7a7'
               : this.archetype === 'seraph'
-                ? '#fde047'
-                : '#f43f5e';
-          b.core = '#ffffff';
+                ? '#bdbdbd'
+                : '#ff6961';
+          b.core = '#e0e0e0';
           b.kind = this.archetype === 'seraph' ? 'fireball' : 'void_star';
           b.grazed = false;
         }
@@ -362,8 +362,8 @@ export class Boss {
             b.vx = Math.sin(ang) * 118;
             b.vy = Math.cos(ang) * 118;
             b.r = 3;
-            b.color = '#f59e0b';
-            b.core = '#fef9c3';
+            b.color = '#939393';
+            b.core = '#d7d7d7';
             b.kind = 'fireball';
             b.grazed = false;
           }
@@ -379,8 +379,8 @@ export class Boss {
           c.vx = (dx / len) * 132;
           c.vy = (dy / len) * 132;
           c.r = 3.2;
-          c.color = '#fde047';
-          c.core = '#ffffff';
+          c.color = '#bdbdbd';
+          c.core = '#e0e0e0';
           c.kind = 'needle';
           c.grazed = false;
         }
@@ -400,8 +400,8 @@ export class Boss {
           b.vx = (dx / len) * 124;
           b.vy = (dy / len) * 124;
           b.r = 3;
-          b.color = '#4ade80';
-          b.core = '#dcfce7';
+          b.color = '#939393';
+          b.core = '#d3d3d3';
           b.kind = 'fang';
           b.grazed = false;
         }
@@ -415,8 +415,8 @@ export class Boss {
           b.vx = Math.sin(ang) * 112;
           b.vy = Math.cos(ang) * 112;
           b.r = 3;
-          b.color = '#c084fc';
-          b.core = '#ffffff';
+          b.color = '#909090';
+          b.core = '#e0e0e0';
           b.kind = 'void_star';
           b.grazed = false;
         }
@@ -433,8 +433,8 @@ export class Boss {
           b.vx = Math.sin(ang) * 112;
           b.vy = Math.cos(ang) * 112;
           b.r = 3;
-          b.color = k % 2 === 0 ? '#fde047' : '#f43f5e';
-          b.core = '#ffffff';
+          b.color = k % 2 === 0 ? '#bdbdbd' : '#ff6961';
+          b.core = '#e0e0e0';
           b.kind = 'void_star';
           b.grazed = false;
         }
@@ -451,8 +451,8 @@ export class Boss {
             b.vx = Math.sin(ang) * 114;
             b.vy = Math.cos(ang) * 114;
             b.r = 3.2;
-            b.color = '#f43f5e';
-            b.core = '#fff1f2';
+            b.color = '#ff6961';
+            b.core = '#d8d8d8';
             b.kind = 'fang';
             b.grazed = false;
           }
@@ -468,8 +468,8 @@ export class Boss {
             b.vx = Math.sin(ang) * 108;
             b.vy = Math.cos(ang) * 108;
             b.r = 3;
-            b.color = '#c084fc';
-            b.core = '#fdf4ff';
+            b.color = '#909090';
+            b.core = '#dadada';
             b.kind = 'void_star';
             b.grazed = false;
           }
@@ -498,16 +498,16 @@ export class Boss {
         // 16-bit converging charge reticle + pulsing danger sightline
         const chargeR = Math.max(3, Math.min(12, Math.round(this.laser.timer * 14)));
         BackgroundFX.drawPixelOutlineCircle(ctx, lx, emitY, chargeR, this.config.beamMid);
-        BackgroundFX.drawPixelFilledCircle(ctx, lx, emitY, pulse ? 5 : 3, '#ffffff');
+        BackgroundFX.drawPixelFilledCircle(ctx, lx, emitY, pulse ? 5 : 3, '#e0e0e0');
         BackgroundFX.drawPixelFilledCircle(ctx, lx, emitY, pulse ? 3 : 2, this.config.beamMid);
         for (let ly = emitY + 6; ly < 400; ly += 10) {
-          BackgroundFX.pRect(ctx, lx - 1, ly, 2, 5, pulse ? '#ffffff' : this.config.beamMid);
+          BackgroundFX.pRect(ctx, lx - 1, ly, 2, 5, pulse ? '#e0e0e0' : this.config.beamMid);
         }
       } else if (this.laser.firing) {
         // Surging 16-bit Arcade Mega-Beam with dark ink edges, plasma waves & emitter flare
         const hw = Math.floor(this.laser.width / 2);
         const beamH = 400 - emitY;
-        BackgroundFX.pRect(ctx, lx - hw - 1, emitY, this.laser.width + 2, beamH, '#0a0816');
+        BackgroundFX.pRect(ctx, lx - hw - 1, emitY, this.laser.width + 2, beamH, '#000000');
         BackgroundFX.pRect(ctx, lx - hw, emitY, this.laser.width, beamH, this.config.beamOuter);
         BackgroundFX.pRect(
           ctx,
@@ -522,14 +522,14 @@ export class Boss {
         for (let ly = emitY + scroll; ly < 400; ly += 14) {
           BackgroundFX.pRect(ctx, lx - hw - 2, ly, 2, 6, this.config.beamMid);
           BackgroundFX.pRect(ctx, lx + hw, ly, 2, 6, this.config.beamMid);
-          BackgroundFX.pRect(ctx, lx - hw + 3, ly + 2, Math.max(2, this.laser.width - 6), 3, '#ffffff');
+          BackgroundFX.pRect(ctx, lx - hw + 3, ly + 2, Math.max(2, this.laser.width - 6), 3, '#e0e0e0');
         }
         // Hot white inner core
-        BackgroundFX.pRect(ctx, lx - (pulse ? 2 : 1), emitY, pulse ? 4 : 2, beamH, '#ffffff');
+        BackgroundFX.pRect(ctx, lx - (pulse ? 2 : 1), emitY, pulse ? 4 : 2, beamH, '#e0e0e0');
         // Blazing emitter orb at boss mouth/wing
         BackgroundFX.drawPixelFilledCircle(ctx, lx, emitY, hw + (pulse ? 3 : 1), this.config.beamOuter);
         BackgroundFX.drawPixelFilledCircle(ctx, lx, emitY, Math.max(3, hw - 1), this.config.beamMid);
-        BackgroundFX.drawPixelFilledCircle(ctx, lx, emitY, pulse ? 4 : 2, '#ffffff');
+        BackgroundFX.drawPixelFilledCircle(ctx, lx, emitY, pulse ? 4 : 2, '#e0e0e0');
       }
     }
   }
@@ -562,24 +562,24 @@ export class Boss {
       const auraR = baseR + (pulse ? 2 : 0);
       if (this.phase === 3) {
         // Phase 3: double counter-rotating crimson-gold desperation flare + 6 embers
-        BackgroundFX.drawPixelOutlineCircle(ctx, x, y, auraR + 3, pulse ? '#ef4444' : '#991b1b');
-        BackgroundFX.drawPixelOutlineCircle(ctx, x, y, auraR, pulse ? '#fde047' : '#f43f5e');
-        BackgroundFX.drawPixelOutlineCircle(ctx, x, y, auraR - 4, '#ffffff');
+        BackgroundFX.drawPixelOutlineCircle(ctx, x, y, auraR + 3, pulse ? '#ff6961' : '#ff3b30');
+        BackgroundFX.drawPixelOutlineCircle(ctx, x, y, auraR, pulse ? '#bdbdbd' : '#ff6961');
+        BackgroundFX.drawPixelOutlineCircle(ctx, x, y, auraR - 4, '#e0e0e0');
         for (let i = 0; i < 6; i++) {
           const ang = -this.age * 4.8 + (i * Math.PI) / 3;
           const sx = Math.floor(x + Math.cos(ang) * (auraR + 3));
           const sy = Math.floor(y + Math.sin(ang) * (auraR + 3));
-          BackgroundFX.pRect(ctx, sx - 2, sy - 2, 4, 4, '#0a0816');
-          BackgroundFX.pRect(ctx, sx - 1, sy - 1, 2, 2, i % 2 === 0 ? '#fde047' : '#ef4444');
+          BackgroundFX.pRect(ctx, sx - 2, sy - 2, 4, 4, '#000000');
+          BackgroundFX.pRect(ctx, sx - 1, sy - 1, 2, 2, i % 2 === 0 ? '#bdbdbd' : '#ff6961');
         }
       } else {
-        BackgroundFX.drawPixelOutlineCircle(ctx, x, y, auraR, pulse ? '#f43f5e' : '#b91c1c');
-        BackgroundFX.drawPixelOutlineCircle(ctx, x, y, auraR - 3, '#fde047');
+        BackgroundFX.drawPixelOutlineCircle(ctx, x, y, auraR, pulse ? '#ff6961' : '#ff3b30');
+        BackgroundFX.drawPixelOutlineCircle(ctx, x, y, auraR - 3, '#bdbdbd');
         for (let i = 0; i < 4; i++) {
           const ang = this.age * 3.6 + (i * Math.PI) / 2;
           const sx = Math.floor(x + Math.cos(ang) * auraR);
           const sy = Math.floor(y + Math.sin(ang) * auraR);
-          BackgroundFX.pRect(ctx, sx - 1, sy - 1, 2, 2, i % 2 === 0 ? '#fde047' : '#ffffff');
+          BackgroundFX.pRect(ctx, sx - 1, sy - 1, 2, 2, i % 2 === 0 ? '#bdbdbd' : '#e0e0e0');
         }
       }
     }
@@ -587,11 +587,11 @@ export class Boss {
     if (this.archetype === 'seraph') {
       // W10 BOSS: SOLAR PHOENIX — Blazing cosmic bird kaiju with solar corona & feathered fire wings
       const coronaR = 23 + (pulse ? 2 : 0);
-      BackgroundFX.drawPixelOutlineCircle(ctx, x, y - 2, coronaR, this.phase >= 2 ? (this.phase === 3 ? '#ef4444' : '#f43f5e') : '#f59e0b');
+      BackgroundFX.drawPixelOutlineCircle(ctx, x, y - 2, coronaR, this.phase >= 2 ? (this.phase === 3 ? '#ff6961' : '#ff6961') : '#939393');
       // Twin blazing tail ember plumes
-      BackgroundFX.pRect(ctx, x - 5 + (pulse ? 1 : -1), y - 24, 10, 4, '#ea580c');
-      BackgroundFX.pRect(ctx, x - 3, y - 28 - (pulse ? 2 : 0), 6, 5, '#f59e0b');
-      BackgroundFX.pRect(ctx, x - 1, y - 31 - (pulse ? 2 : 0), 2, 4, '#fde047');
+      BackgroundFX.pRect(ctx, x - 5 + (pulse ? 1 : -1), y - 24, 10, 4, '#ff3b30');
+      BackgroundFX.pRect(ctx, x - 3, y - 28 - (pulse ? 2 : 0), 6, 5, '#939393');
+      BackgroundFX.pRect(ctx, x - 1, y - 31 - (pulse ? 2 : 0), 2, 4, '#bdbdbd');
 
       for (const wing of this.subParts) {
         if (!wing.alive) continue;
@@ -601,13 +601,13 @@ export class Boss {
         const wFlash = wing.hitFlash > 0;
         const isRight = wing.id === 'right';
         // Wingtip ember spark trail
-        BackgroundFX.pRect(ctx, wx + (isRight ? 10 : -12), wy + (pulse ? 5 : 3), 2, 2, '#fde047');
+        BackgroundFX.pRect(ctx, wx + (isRight ? 10 : -12), wy + (pulse ? 5 : 3), 2, 2, '#bdbdbd');
         drawMonsterSprite(ctx, 'boss_phoenix_wing', wx, wy, frame, wFlash, isRight);
 
         const wRatio = Math.max(0, wing.hp / wing.maxHp);
-        BackgroundFX.pRect(ctx, wx - 11, wy - 17, 22, 4, '#0a0816');
-        BackgroundFX.pRect(ctx, wx - 10, wy - 16, 20, 2, '#1e1b4b');
-        BackgroundFX.pRect(ctx, wx - 10, wy - 16, Math.max(1, Math.round(20 * wRatio)), 2, wRatio < 0.35 ? '#f43f5e' : '#fde047');
+        BackgroundFX.pRect(ctx, wx - 11, wy - 17, 22, 4, '#000000');
+        BackgroundFX.pRect(ctx, wx - 10, wy - 16, 20, 2, '#1d1d1d');
+        BackgroundFX.pRect(ctx, wx - 10, wy - 16, Math.max(1, Math.round(20 * wRatio)), 2, wRatio < 0.35 ? '#ff6961' : '#bdbdbd');
       }
 
       drawMonsterSprite(ctx, 'boss_phoenix_body', x, y, frame, flash);
@@ -622,30 +622,30 @@ export class Boss {
           const t = s / 5;
           const nx = Math.floor(x + (hx - x) * t);
           const ny = Math.floor(y + (hy - y) * t);
-          BackgroundFX.drawPixelFilledCircle(ctx, nx, ny, 5, '#0a0816');
-          BackgroundFX.drawPixelFilledCircle(ctx, nx, ny, 4, '#581c87');
-          BackgroundFX.pRect(ctx, nx - 2, ny - 2, 3, 2, '#a855f7');
+          BackgroundFX.drawPixelFilledCircle(ctx, nx, ny, 5, '#000000');
+          BackgroundFX.drawPixelFilledCircle(ctx, nx, ny, 4, '#333333');
+          BackgroundFX.pRect(ctx, nx - 2, ny - 2, 3, 2, '#717171');
           // Dorsal spine spike + pulsing toxic venom sac
-          BackgroundFX.pRect(ctx, nx, ny - 5, 1, 2, '#d8b4fe');
+          BackgroundFX.pRect(ctx, nx, ny - 5, 1, 2, '#afafaf');
           if (s % 2 === 0) {
-            BackgroundFX.pRect(ctx, nx - 1, ny, 2, 2, pulse ? '#bef264' : '#4ade80');
+            BackgroundFX.pRect(ctx, nx - 1, ny, 2, 2, pulse ? '#b9b9b9' : '#939393');
           }
         }
         const hFlash = head.hitFlash > 0;
         drawMonsterSprite(ctx, 'boss_hydra_head', hx, hy, 0, hFlash);
 
         const hRatio = Math.max(0, head.hp / head.maxHp);
-        BackgroundFX.pRect(ctx, hx - 10, hy - 15, 20, 4, '#0a0816');
-        BackgroundFX.pRect(ctx, hx - 9, hy - 14, 18, 2, '#1e1b4b');
-        BackgroundFX.pRect(ctx, hx - 9, hy - 14, Math.max(1, Math.round(18 * hRatio)), 2, hRatio < 0.35 ? '#f43f5e' : '#4ade80');
+        BackgroundFX.pRect(ctx, hx - 10, hy - 15, 20, 4, '#000000');
+        BackgroundFX.pRect(ctx, hx - 9, hy - 14, 18, 2, '#1d1d1d');
+        BackgroundFX.pRect(ctx, hx - 9, hy - 14, Math.max(1, Math.round(18 * hRatio)), 2, hRatio < 0.35 ? '#ff6961' : '#939393');
       }
 
       drawMonsterSprite(ctx, 'boss_hydra_body', x, y, frame, flash);
     } else if (this.archetype === 'omega_core') {
       // W20+ BOSS: ELDRITCH OVERLORD — Cosmic demon eyeball + dual counter-rotating rune rings & watcher eyes
       const outerR = this.phase === 3 ? 38 : this.phase === 2 ? 35 : 31;
-      BackgroundFX.drawPixelOutlineCircle(ctx, x, y, outerR, this.phase >= 2 ? (this.phase === 3 ? '#ef4444' : '#f43f5e') : '#7e22ce');
-      BackgroundFX.drawPixelOutlineCircle(ctx, x, y, 23, this.phase >= 2 ? '#fde047' : '#a855f7');
+      BackgroundFX.drawPixelOutlineCircle(ctx, x, y, outerR, this.phase >= 2 ? (this.phase === 3 ? '#ff6961' : '#ff6961') : '#474747');
+      BackgroundFX.drawPixelOutlineCircle(ctx, x, y, 23, this.phase >= 2 ? '#bdbdbd' : '#717171');
 
       // 4 orbiting armored watcher-eye sprites
       for (let i = 0; i < 4; i++) {
@@ -659,66 +659,66 @@ export class Boss {
         const a = -this.ringAngle * 1.45 + (i * Math.PI) / 2;
         const ix = Math.floor(x + Math.cos(a) * 23);
         const iy = Math.floor(y + Math.sin(a) * 23);
-        BackgroundFX.pRect(ctx, ix - 3, iy - 3, 6, 6, '#0a0816');
-        BackgroundFX.pRect(ctx, ix - 2, iy - 2, 4, 4, '#f43f5e');
-        BackgroundFX.pRect(ctx, ix - 1, iy - 1, 2, 2, pulse ? '#ffffff' : '#fde047');
+        BackgroundFX.pRect(ctx, ix - 3, iy - 3, 6, 6, '#000000');
+        BackgroundFX.pRect(ctx, ix - 2, iy - 2, 4, 4, '#ff6961');
+        BackgroundFX.pRect(ctx, ix - 1, iy - 1, 2, 2, pulse ? '#e0e0e0' : '#bdbdbd');
       }
 
       drawMonsterSprite(ctx, 'boss_eldritch_body', x, y, frame, flash);
     } else if (this.archetype === 'chrono_weaver') {
       // W25+ BOSS: CHRONO WEAVER (v4.13.0) — Ornate 16-bit celestial clockwork hourglass kaiju
       const dialR = this.phase === 3 ? 38 : this.phase === 2 ? 34 : 30;
-      const accent = this.phase === 3 ? '#ef4444' : this.phase === 2 ? '#fde047' : '#2dd4bf';
+      const accent = this.phase === 3 ? '#ff6961' : this.phase === 2 ? '#bdbdbd' : '#8d8d8d';
       BackgroundFX.drawPixelOutlineCircle(ctx, x, y, dialR, accent);
-      BackgroundFX.drawPixelOutlineCircle(ctx, x, y, 22, this.phase === 3 ? '#f43f5e' : '#0f766e');
+      BackgroundFX.drawPixelOutlineCircle(ctx, x, y, 22, this.phase === 3 ? '#ff6961' : '#4c4c4c');
       // 12 clock-face tick marks around outer celestial ring
       for (let i = 0; i < 12; i++) {
         const ta = (i * Math.PI) / 6;
         const tx = Math.floor(x + Math.cos(ta) * (dialR - 3));
         const ty = Math.floor(y + Math.sin(ta) * (dialR - 3));
-        BackgroundFX.pRect(ctx, tx - 1, ty - 1, 2, 2, i % 3 === 0 ? '#fde047' : '#5eead4');
+        BackgroundFX.pRect(ctx, tx - 1, ty - 1, 2, 2, i % 3 === 0 ? '#bdbdbd' : '#a7a7a7');
       }
       // 6 counter-orbiting diamond rune satellites
       for (let i = 0; i < 6; i++) {
         const a = this.ringAngle * (i % 2 === 0 ? 1 : -1.2) + (i * Math.PI) / 3;
         const nx = Math.floor(x + Math.cos(a) * dialR);
         const ny = Math.floor(y + Math.sin(a) * dialR);
-        BackgroundFX.pRect(ctx, nx - 1, ny - 5, 2, 10, '#0a0816');
-        BackgroundFX.pRect(ctx, nx - 5, ny - 1, 10, 2, '#0a0816');
-        BackgroundFX.pRect(ctx, nx - 3, ny - 3, 6, 6, '#0a0816');
-        BackgroundFX.pRect(ctx, nx - 2, ny - 2, 4, 4, i % 2 === 0 ? '#2dd4bf' : '#fde047');
-        BackgroundFX.pRect(ctx, nx - 1, ny - 1, 2, 2, pulse ? '#ffffff' : accent);
+        BackgroundFX.pRect(ctx, nx - 1, ny - 5, 2, 10, '#000000');
+        BackgroundFX.pRect(ctx, nx - 5, ny - 1, 10, 2, '#000000');
+        BackgroundFX.pRect(ctx, nx - 3, ny - 3, 6, 6, '#000000');
+        BackgroundFX.pRect(ctx, nx - 2, ny - 2, 4, 4, i % 2 === 0 ? '#8d8d8d' : '#bdbdbd');
+        BackgroundFX.pRect(ctx, nx - 1, ny - 1, 2, 2, pulse ? '#e0e0e0' : accent);
       }
       // Rotating pixel clock hands behind the hourglass frame
       const handAng = this.age * (this.phase === 3 ? 4.2 : 2.1);
       for (let s = 1; s <= 4; s++) {
         const hx = Math.floor(x + Math.cos(handAng) * (s * 4));
         const hy = Math.floor(y + Math.sin(handAng) * (s * 4));
-        BackgroundFX.pRect(ctx, hx - 1, hy - 1, 2, 2, '#fef08a');
+        BackgroundFX.pRect(ctx, hx - 1, hy - 1, 2, 2, '#cdcdcd');
         const hx2 = Math.floor(x + Math.cos(-handAng * 0.5) * (s * 3));
         const hy2 = Math.floor(y + Math.sin(-handAng * 0.5) * (s * 3));
-        BackgroundFX.pRect(ctx, hx2, hy2, 2, 2, '#5eead4');
+        BackgroundFX.pRect(ctx, hx2, hy2, 2, 2, '#a7a7a7');
       }
       // Ornate octagonal brass & teal hourglass core
-      BackgroundFX.pRect(ctx, x - 14, y - 16, 28, 32, '#0a0816');
-      BackgroundFX.pRect(ctx, x - 12, y - 15, 24, 30, flash ? '#ffffff' : '#115e59');
+      BackgroundFX.pRect(ctx, x - 14, y - 16, 28, 32, '#000000');
+      BackgroundFX.pRect(ctx, x - 12, y - 15, 24, 30, flash ? '#e0e0e0' : '#3e3e3e');
       // Brass crown & base caps with specular highlights
-      BackgroundFX.pRect(ctx, x - 13, y - 16, 26, 5, '#0a0816');
-      BackgroundFX.pRect(ctx, x - 12, y - 15, 24, 3, '#f59e0b');
-      BackgroundFX.pRect(ctx, x - 11, y - 15, 22, 1, '#fef08a');
-      BackgroundFX.pRect(ctx, x - 13, y + 11, 26, 5, '#0a0816');
-      BackgroundFX.pRect(ctx, x - 12, y + 12, 24, 3, '#d97706');
-      BackgroundFX.pRect(ctx, x - 11, y + 12, 22, 1, '#fde047');
+      BackgroundFX.pRect(ctx, x - 13, y - 16, 26, 5, '#000000');
+      BackgroundFX.pRect(ctx, x - 12, y - 15, 24, 3, '#939393');
+      BackgroundFX.pRect(ctx, x - 11, y - 15, 22, 1, '#cdcdcd');
+      BackgroundFX.pRect(ctx, x - 13, y + 11, 26, 5, '#000000');
+      BackgroundFX.pRect(ctx, x - 12, y + 12, 24, 3, '#777777');
+      BackgroundFX.pRect(ctx, x - 11, y + 12, 22, 1, '#bdbdbd');
       // Twin-pyramid sandglass interior + animated falling sand stream
-      BackgroundFX.pRect(ctx, x - 9, y - 11, 18, 6, '#0f0c24');
-      BackgroundFX.pRect(ctx, x - 6, y - 5, 12, 4, '#0f0c24');
-      BackgroundFX.pRect(ctx, x - 2, y - 1, 4, 2, pulse ? '#ffffff' : '#fde047');
-      BackgroundFX.pRect(ctx, x - 6, y + 1, 12, 4, '#0f0c24');
-      BackgroundFX.pRect(ctx, x - 9, y + 5, 18, 6, '#0f0c24');
-      BackgroundFX.pRect(ctx, x - 7, y - 10, 14, 3, this.phase === 3 ? '#f43f5e' : '#5eead4');
-      BackgroundFX.pRect(ctx, x - 4, y - 7, 8, 2, '#99f6e4');
-      BackgroundFX.pRect(ctx, x - 7, y + 7, 14, 3, '#fde047');
-      BackgroundFX.pRect(ctx, x - 1, y + (frame * 2), 2, 3, '#fef9c3');
+      BackgroundFX.pRect(ctx, x - 9, y - 11, 18, 6, '#000000');
+      BackgroundFX.pRect(ctx, x - 6, y - 5, 12, 4, '#000000');
+      BackgroundFX.pRect(ctx, x - 2, y - 1, 4, 2, pulse ? '#e0e0e0' : '#bdbdbd');
+      BackgroundFX.pRect(ctx, x - 6, y + 1, 12, 4, '#000000');
+      BackgroundFX.pRect(ctx, x - 9, y + 5, 18, 6, '#000000');
+      BackgroundFX.pRect(ctx, x - 7, y - 10, 14, 3, this.phase === 3 ? '#ff6961' : '#a7a7a7');
+      BackgroundFX.pRect(ctx, x - 4, y - 7, 8, 2, '#bebebe');
+      BackgroundFX.pRect(ctx, x - 7, y + 7, 14, 3, '#bdbdbd');
+      BackgroundFX.pRect(ctx, x - 1, y + (frame * 2), 2, 3, '#d7d7d7');
     } else {
       // W5 BOSS: ABYSSAL KRAKEN — Deep-space squid kaiju with 6 articulated 5-segment bioluminescent tentacles
       const tentacles: readonly [number, number, number][] = [
@@ -736,24 +736,24 @@ export class Boss {
           const sx = x + ox + sway + side * seg;
           const sy = y + oy + seg * 4;
           const rad = Math.max(2, 4 - Math.floor(seg / 2));
-          BackgroundFX.drawPixelFilledCircle(ctx, sx, sy, rad + 1, '#0a0816');
+          BackgroundFX.drawPixelFilledCircle(ctx, sx, sy, rad + 1, '#000000');
           BackgroundFX.drawPixelFilledCircle(
             ctx,
             sx,
             sy,
             rad,
-            flash ? '#ffffff' : seg < 2 ? '#312e81' : seg < 4 ? '#4f46e5' : '#6366f1'
+            flash ? '#e0e0e0' : seg < 2 ? '#323232' : seg < 4 ? '#505050' : '#676767'
           );
           // Bioluminescent suction cup / Phase 2 bio-lightning tip
           if (seg >= 1) {
             const cupCol =
               seg === 4 && this.phase >= 2
                 ? pulse
-                  ? '#ffffff'
-                  : '#fde047'
+                  ? '#e0e0e0'
+                  : '#bdbdbd'
                 : this.phase >= 2
-                  ? '#f43f5e'
-                  : '#67e8f9';
+                  ? '#ff6961'
+                  : '#acacac';
             BackgroundFX.pRect(ctx, sx - (side > 0 ? 1 : 0), sy, 2, 1, cupCol);
           }
         }
@@ -767,11 +767,11 @@ export class Boss {
       const sparkTick = Math.floor(this.age * 16);
       const sOffX = ((sparkTick * 13) % 30) - 15;
       const sOffY = ((sparkTick * 7) % 18) - 9;
-      BackgroundFX.pRect(ctx, x + sOffX, y + sOffY, 2, 2, pulse ? '#ffffff' : '#fde047');
+      BackgroundFX.pRect(ctx, x + sOffX, y + sOffY, 2, 2, pulse ? '#e0e0e0' : '#bdbdbd');
       if (hpRatio < 0.25) {
         const sOffX2 = (((sparkTick + 5) * 17) % 32) - 16;
         const sOffY2 = (((sparkTick + 3) * 11) % 18) - 9;
-        BackgroundFX.pRect(ctx, x + sOffX2, y + sOffY2, 2, 2, '#f43f5e');
+        BackgroundFX.pRect(ctx, x + sOffX2, y + sOffY2, 2, 2, '#ff6961');
       }
     }
 
@@ -783,36 +783,36 @@ export class Boss {
     // 7x7 Boss Skull Crest emblem on left of HP bar
     const ex = bx - 11;
     const ey = by - 1;
-    BackgroundFX.pRect(ctx, ex, ey, 9, 9, '#0a0816');
-    BackgroundFX.pRect(ctx, ex + 1, ey + 1, 7, 7, this.phase >= 2 ? (this.phase === 3 ? '#ef4444' : '#f43f5e') : '#f59e0b');
-    BackgroundFX.pRect(ctx, ex + 2, ey + 2, 5, 4, '#f8fafc');
-    BackgroundFX.pRect(ctx, ex + 2, ey + 3, 1, 1, '#0a0816');
-    BackgroundFX.pRect(ctx, ex + 6, ey + 3, 1, 1, '#0a0816');
-    BackgroundFX.pRect(ctx, ex + 3, ey + 6, 3, 1, '#cbd5e1');
+    BackgroundFX.pRect(ctx, ex, ey, 9, 9, '#000000');
+    BackgroundFX.pRect(ctx, ex + 1, ey + 1, 7, 7, this.phase >= 2 ? (this.phase === 3 ? '#ff6961' : '#ff6961') : '#939393');
+    BackgroundFX.pRect(ctx, ex + 2, ey + 2, 5, 4, '#dcdcdc');
+    BackgroundFX.pRect(ctx, ex + 2, ey + 3, 1, 1, '#000000');
+    BackgroundFX.pRect(ctx, ex + 6, ey + 3, 1, 1, '#000000');
+    BackgroundFX.pRect(ctx, ex + 3, ey + 6, 3, 1, '#bababa');
 
     // Outer beveled frame
-    BackgroundFX.pRect(ctx, bx - 2, by - 2, barW + 4, 11, '#0a0816');
-    BackgroundFX.pRect(ctx, bx - 1, by - 1, barW + 2, 9, this.phase >= 2 ? (this.phase === 3 ? '#ef4444' : '#f43f5e') : '#6f6a99');
-    BackgroundFX.pRect(ctx, bx, by, barW, 7, '#121026');
+    BackgroundFX.pRect(ctx, bx - 2, by - 2, barW + 4, 11, '#000000');
+    BackgroundFX.pRect(ctx, bx - 1, by - 1, barW + 2, 9, this.phase >= 2 ? (this.phase === 3 ? '#ff6961' : '#ff6961') : '#636363');
+    BackgroundFX.pRect(ctx, bx, by, barW, 7, '#000000');
 
     // Delayed damage trail bar (Street Fighter / Shmup style)
     const trailW = Math.round(barW * this.hpTrailRatio);
     const fillW = Math.round(barW * hpRatio);
     if (trailW > fillW) {
-      BackgroundFX.pRect(ctx, bx + fillW, by, trailW - fillW, 7, '#fef08a');
+      BackgroundFX.pRect(ctx, bx + fillW, by, trailW - fillW, 7, '#cdcdcd');
     }
 
     // 3-tone shaded active HP fill
     if (fillW > 0) {
-      BackgroundFX.pRect(ctx, bx, by, fillW, 7, this.phase >= 2 ? (this.phase === 3 ? '#ef4444' : '#f43f5e') : this.config.trim);
-      BackgroundFX.pRect(ctx, bx, by, fillW, 2, '#ffffff');
-      BackgroundFX.pRect(ctx, bx, by + 5, fillW, 2, '#0a0816');
+      BackgroundFX.pRect(ctx, bx, by, fillW, 7, this.phase >= 2 ? (this.phase === 3 ? '#ff6961' : '#ff6961') : this.config.trim);
+      BackgroundFX.pRect(ctx, bx, by, fillW, 2, '#e0e0e0');
+      BackgroundFX.pRect(ctx, bx, by + 5, fillW, 2, '#000000');
     }
 
     // 50% Phase 2 threshold notch
     const midX = bx + Math.floor(barW / 2);
-    BackgroundFX.pRect(ctx, midX, by - 1, 2, 9, '#0a0816');
-    BackgroundFX.pRect(ctx, midX, by, 1, 7, '#fde047');
+    BackgroundFX.pRect(ctx, midX, by - 1, 2, 9, '#000000');
+    BackgroundFX.pRect(ctx, midX, by, 1, 7, '#bdbdbd');
 
     // Boss Name + Phase Tag
     const titleLabel = this.phase === 3 ? `${this.name} [P3]` : this.phase === 2 ? `${this.name} [P2]` : this.name;
@@ -821,9 +821,9 @@ export class Boss {
       titleLabel,
       LOGICAL_W / 2,
       by + 14,
-      this.phase === 3 ? (pulse ? '#fde047' : '#ef4444') : this.phase === 2 ? (pulse ? '#fde047' : '#f43f5e') : '#fde047',
+      this.phase === 3 ? (pulse ? '#bdbdbd' : '#ff6961') : this.phase === 2 ? (pulse ? '#bdbdbd' : '#ff6961') : '#bdbdbd',
       1,
-      '#0a0816'
+      '#000000'
     );
   }
 }

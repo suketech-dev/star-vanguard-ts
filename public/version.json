@@ -1,7 +1,7 @@
 {
-  "version": "5.5.0",
+  "version": "5.6.0",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Sprite & Portrait Hybrid Monochrome v5.5.0: ปรับ ShipSprites เป็นขาว-เงิน-ดำ, PortraitCanvas เป็นขาว-ดำ (แดงเตือนเมื่อวิกฤต), MonsterSprites เป็นเทาเข้ม-ดำ พร้อมตา/แกนแดง #ff3b30",
+  "notes": "Complete Hybrid Monochrome v5.6.0: โลโก้ STAR VANGUARD ขาว-เทา #4b505c-ดำ ตรงตามต้นแบบ 100% + แปลงทุกไฟล์ที่เหลือ (Player, Boss, Enemy, Projectile, PowerUpRenderer, ProjectileSprites, GameEngine, GameRenderer)",
   "downloadUrl": ""
 }

@@ -41,8 +41,9 @@
 
 #overlay-menu .px-title-canvas {
   width: 100%;
-  max-width: 240px;
-  margin: 2px auto 0;
+  max-width: 256px;
+  margin: 4px auto 0;
+  image-rendering: pixelated;
   filter: none;
 }
 

@@ -84,7 +84,7 @@ export class PixelFont {
     lines: readonly string[],
     color: string,
     scale = 2,
-    shadowColor = '#0a0816',
+    shadowColor = '#4b505c',
     deepShadowColor?: string
   ): void {
     const s = Math.max(1, Math.floor(scale));

@@ -7,7 +7,7 @@ import type { PlayerBullet, PlayerBulletKind } from '../entities/Projectile';
  * Visual Hierarchy Contract:
  * - Player shots use 3-tone translucent energy shading (Glow -> Body -> Highlight)
  *   with aerodynamic vertical silhouettes and ZERO heavy black ink outlines.
- * - Enemy shots retain 100% opacity + #0a0816 ink rims + pure white cores so
+ * - Enemy shots retain 100% opacity + #000000 ink rims + pure white cores so
  *   threats always read first in dense bullet curtains.
  *
  * Grid Legend:
@@ -17,8 +17,8 @@ import type { PlayerBullet, PlayerBulletKind } from '../entities/Projectile';
  *  'D' = deep shaded bevel / fin (alpha 0.62)
  *  'M' = primary saturated energy body (alpha 0.78)
  *  'H' = luminous forward core / spearhead (alpha 0.92)
- *  'F' = missile outer thruster flame (#f97316, alpha 0.72)
- *  'Y' = missile inner thruster core (#fef08a, alpha 0.88)
+ *  'F' = missile outer thruster flame (#909090, alpha 0.72)
+ *  'Y' = missile inner thruster core (#e9e9e9, alpha 0.88)
  */
 
 interface ProjectileSpriteSet {
@@ -286,10 +286,10 @@ function drawSpritePixels(
         fill = ramp.high;
         alpha = 0.96 * baseScale;
       } else if (ch === 'F') {
-        fill = '#f97316';
+        fill = '#909090';
         alpha = 0.72;
       } else if (ch === 'Y') {
-        fill = '#fef08a';
+        fill = '#e9e9e9';
         alpha = 0.88;
       }
       ctx.globalAlpha = alpha;

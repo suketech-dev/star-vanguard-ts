@@ -11,12 +11,12 @@ export interface PowerUpPalette {
 }
 
 export const POWERUP_PALETTES: Record<PowerUpKind, PowerUpPalette> = {
-  P: { main: '#06b6d4', light: '#cffafe', dark: '#0e7490', glow: '#67e8f9', label: 'PWR' },
-  S: { main: '#0284c7', light: '#e0f2fe', dark: '#075985', glow: '#38bdf8', label: 'SHD' },
-  B: { main: '#f59e0b', light: '#fef3c7', dark: '#b45309', glow: '#fde047', label: 'EMP' },
-  H: { main: '#16a34a', light: '#dcfce7', dark: '#166534', glow: '#4ade80', label: 'HP+' },
-  M: { main: '#9333ea', light: '#f3e8ff', dark: '#6b21a8', glow: '#c084fc', label: 'MAG' },
-  X: { main: '#db2777', light: '#fce7f3', dark: '#9d174d', glow: '#f472b6', label: '2X' },
+  P: { main: '#858585', light: '#eeeeee', dark: '#595959', glow: '#c3c3c3', label: 'PWR' },
+  S: { main: '#656565', light: '#eeeeee', dark: '#454545', glow: '#9c9c9c', label: 'SHD' },
+  B: { main: '#a7a7a7', light: '#ffffff', dark: '#686868', glow: '#d7d7d7', label: 'EMP' },
+  H: { main: '#6f6f6f', light: '#ffffff', dark: '#484848', glow: '#a7a7a7', label: 'HP+' },
+  M: { main: '#656565', light: '#eeeeee', dark: '#474747', glow: '#a4a4a4', label: 'MAG' },
+  X: { main: '#666666', light: '#efefef', dark: '#454545', glow: '#a1a1a1', label: '2X' },
 };
 
 function drawFriendlyIcon(
@@ -61,8 +61,8 @@ function drawFriendlyIcon(
     BackgroundFX.pRect(ctx, px - 4, py - 3, 2, 5, '#000000');
     BackgroundFX.pRect(ctx, px + 2, py - 3, 2, 5, '#000000');
     BackgroundFX.pRect(ctx, px - 3, py + 2, 6, 2, '#000000');
-    BackgroundFX.pRect(ctx, px - 4, py - 3, 2, 2, '#ef4444');
-    BackgroundFX.pRect(ctx, px + 2, py - 3, 2, 2, '#38bdf8');
+    BackgroundFX.pRect(ctx, px - 4, py - 3, 2, 2, '#777777');
+    BackgroundFX.pRect(ctx, px + 2, py - 3, 2, 2, '#9c9c9c');
   } else {
     // Clean bold X2 star tag
     PixelFont.drawCentered(ctx, '2X', px, py, '#000000', 1, pal.light);

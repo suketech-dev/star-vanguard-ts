@@ -31,25 +31,25 @@ function bootstrap(): void {
   PixelFont.drawToCanvas(
     document.getElementById('title-menu') as HTMLCanvasElement,
     ['STAR', 'VANGUARD'],
-    '#f4f4f5',
+    '#ffffff',
     5,
-    '#52525b',
+    '#4b505c',
     '#000000'
   );
   PixelFont.drawToCanvas(
     document.getElementById('title-pause') as HTMLCanvasElement,
     ['PAUSED'],
-    '#f4f4f5',
+    '#ffffff',
     4,
-    '#52525b',
+    '#4b505c',
     '#000000'
   );
   PixelFont.drawToCanvas(
     document.getElementById('title-draft') as HTMLCanvasElement,
     ['SELECT MODULE'],
-    '#f4f4f5',
+    '#ffffff',
     3,
-    '#52525b',
+    '#4b505c',
     '#000000'
   );
   PixelFont.drawToCanvas(
@@ -63,9 +63,9 @@ function bootstrap(): void {
   PixelFont.drawToCanvas(
     document.getElementById('title-hangar') as HTMLCanvasElement,
     ['HANGAR SHOP'],
-    '#f4f4f5',
+    '#ffffff',
     3,
-    '#52525b',
+    '#4b505c',
     '#000000'
   );
 
@@ -384,7 +384,7 @@ function bootstrap(): void {
 
   const showBanner = (title: string, subtitle: string) => {
     window.clearTimeout(bannerTimeout);
-    PixelFont.drawToCanvas(bannerTitle, [title], '#f4f4f5', 4, '#52525b', '#000000');
+    PixelFont.drawToCanvas(bannerTitle, [title], '#ffffff', 4, '#4b505c', '#000000');
     bannerSub.textContent = subtitle;
     bannerEl.classList.add('show');
     bannerTimeout = window.setTimeout(() => bannerEl.classList.remove('show'), 1800);
