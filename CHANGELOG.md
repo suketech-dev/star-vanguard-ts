@@ -1,3 +1,12 @@
+## [5.4.0] - 2026-12-28
+### Changed
+- Extended **Hybrid Monochrome** across the **entire system**:
+  - `public/manifest.json` & `index.html`: switched `theme-color`, `background_color`, and inline SVG strokes to pure `#000000` / zinc grayscale.
+  - `src/main.ts`: converted all 5 canvas title banners (`STAR VANGUARD`, `PAUSED`, `SELECT MODULE`, `HANGAR SHOP`) + wave banner to crisp `#f4f4f5`/`#52525b`/`#000000` monochrome, `GAME OVER` to sole alert signal `#ff3b30`/`#7f1d1d`/`#000000`, and dynamic combo/tier text colors to neutral white/zinc.
+  - `src/systems/BackgroundFX.ts`: converted all `BG_TOKENS` (space void, nebulas, planet, cliffs, plateaus, grates, crystals, beacons, orbital grid) to pure obsidian-zinc grayscale (`#000000`–`#d4d4d8`).
+  - `src/engine/GameRenderer.ts` & `src/systems/PowerUpRenderer.ts`: aligned dark outlines to pure `#000000`.
+- Zero gameplay logic changes; enemy projectiles and power-ups remain crisp and unmistakable during dense bullet-hell waves.
+
 ## [5.3.0] - 2026-12-28
 ### Changed
 - Reskinned the entire UI chrome into **Hybrid Monochrome** (`#000000` / `#0a0a0a` / `#141414` surfaces, `#27272a` / `#525252` zinc hairlines, `#f4f4f5` alabaster ink, inverted white-bg/black-text active states) while reserving **`#ff3b30`** as the sole danger/alert signal color (Game Over, Boss Rush, danger cues).

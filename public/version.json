@@ -1,7 +1,7 @@
 {
-  "version": "5.3.0",
+  "version": "5.4.0",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Hybrid Monochrome Theme v5.3.0: UI ขาว-ดำบริสุทธิ์ 100% (#000000 / #0a0a0a / #141414 / #f4f4f5) ใช้ Invert ขาวตัวดำบอกสถานะ Active/Ready และสงวนสีแดง #ff3b30 ไว้เฉพาะเตือนภัย/Danger/Game Over/Boss Rush (Logic เดิม 100%)",
+  "notes": "Full-System Hybrid Monochrome v5.4.0: ครบทั้งระบบตั้งแต่ manifest/theme-color, canvas title banners, BackgroundFX ฉากหลังอวกาศ/ภูมิประเทศขาว-ดำ, UI ทั้งแอป, จนถึง GAME OVER แดง #ff3b30 (คงสีกระสุนศัตรู/Power-ups ชัดเจน)",
   "downloadUrl": ""
 }

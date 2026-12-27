@@ -65,7 +65,7 @@ export function renderGameScene(
       BackgroundFX.pRect(ctx, mx, ly, 1, 4, blink ? '#f43f5e' : '#7f1d1d');
     }
     if (blink) {
-      BackgroundFX.pRect(ctx, mx - 6, 17, 12, 12, '#0a0816');
+      BackgroundFX.pRect(ctx, mx - 6, 17, 12, 12, '#000000');
       BackgroundFX.pRect(ctx, mx - 5, 18, 10, 10, '#f43f5e');
       BackgroundFX.pRect(ctx, mx - 4, 19, 8, 8, '#be123c');
       BackgroundFX.pRect(ctx, mx - 1, 20, 2, 4, '#fde047');
@@ -81,9 +81,9 @@ export function renderGameScene(
     const sy = Math.floor(s.y);
     if (s.kind === 'nut') {
       // Faceted diamond power crystal
-      BackgroundFX.pRect(ctx, sx - 1, sy - 5, 2, 10, '#0a0816');
-      BackgroundFX.pRect(ctx, sx - 3, sy - 3, 6, 6, '#0a0816');
-      BackgroundFX.pRect(ctx, sx - 4, sy - 2, 8, 4, '#0a0816');
+      BackgroundFX.pRect(ctx, sx - 1, sy - 5, 2, 10, '#000000');
+      BackgroundFX.pRect(ctx, sx - 3, sy - 3, 6, 6, '#000000');
+      BackgroundFX.pRect(ctx, sx - 4, sy - 2, 8, 4, '#000000');
       BackgroundFX.pRect(ctx, sx - 2, sy - 2, 4, 4, '#f59e0b');
       BackgroundFX.pRect(ctx, sx - 1, sy - 4, 2, 8, '#fde047');
       BackgroundFX.pRect(ctx, sx - 3, sy - 1, 6, 2, '#fbbf24');
@@ -94,8 +94,8 @@ export function renderGameScene(
       }
     } else {
       // Beveled golden hex gear coin
-      BackgroundFX.pRect(ctx, sx - 3, sy - 4, 6, 8, '#0a0816');
-      BackgroundFX.pRect(ctx, sx - 4, sy - 3, 8, 6, '#0a0816');
+      BackgroundFX.pRect(ctx, sx - 3, sy - 4, 6, 8, '#000000');
+      BackgroundFX.pRect(ctx, sx - 4, sy - 3, 8, 6, '#000000');
       BackgroundFX.pRect(ctx, sx - 2, sy - 3, 4, 6, '#d97706');
       BackgroundFX.pRect(ctx, sx - 3, sy - 2, 6, 4, '#f59e0b');
       BackgroundFX.pRect(ctx, sx - 2, sy - 2, 4, 2, '#fde047');
@@ -162,7 +162,7 @@ export function renderGameScene(
   // Floating score/event text (crisp 3x5 bitmap pixel font)
   for (const t of state.texts.items) {
     if (!t.active) continue;
-    PixelFont.drawCentered(ctx, t.text, t.x, t.y, t.color, 1, '#0a0816');
+    PixelFont.drawCentered(ctx, t.text, t.x, t.y, t.color, 1, '#000000');
   }
 
   // Stepped 16-bit pixel EMP flash
