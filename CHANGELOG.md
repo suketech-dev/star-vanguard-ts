@@ -1,3 +1,10 @@
+## [5.0.0] - 2026-12-27
+### Changed
+- Rebuilt the entire UI styling into the **Tactical Mecha Cockpit (Minimal HUD)** design system while keeping **100% of game logic, `src/engine/`, `src/main.ts`, and DOM IDs untouched**.
+- Replaced stacked `v4.21.0`–`v4.24.0` CSS override sections (`6B`–`6E`) with clean modular stylesheets under `src/styles/`: `tokens.css`, `hud-cockpit.css`, and `overlays-cockpit.css` (imported via `src/style.css`).
+- Slimmed `#hud-header` and `#hud-footer` with translucent matte obsidian bars, `1px` cyan hairlines, and compact `44px` wireframe/glowing `FOC` / `DASH` / `EMP` controls to maximize playable canvas area.
+- Standardized all 6 overlays + boot splash on matte translucency, semantic `2px` top accents, `IBM Plex Sans Thai` (`>=11px`), and `IBM Plex Mono` (`tabular-nums`).
+
 ## [4.25.0] - 2026-12-27
 ### Changed
 - Replaced `Google Sans`, `Google Sans Code`, and `Noto Sans Thai` completely with **`IBM Plex Sans Thai`** + **`IBM Plex Mono`** in `index.html` and `src/style.css` (`--font-pixel`, `--font-th`, `--font-code`), keeping `PressStart2P` for 16-bit English headers and buttons.

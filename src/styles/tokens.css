@@ -1,0 +1,31 @@
+/* STAR VANGUARD v5.0.0 — Tactical Mecha Cockpit Design Tokens */
+:root {
+  --font-pixel: 'PressStart2P', 'IBM Plex Mono', monospace;
+  --font-th: 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --font-code: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Surface & Hairlines (90% deep matte obsidian) */
+  --mk-bg-deep: #040610;
+  --mk-bg-bar: rgba(6, 9, 20, 0.86);
+  --mk-bg-panel: rgba(8, 12, 26, 0.90);
+  --mk-bg-recess: rgba(3, 5, 14, 0.78);
+  --mk-line: rgba(148, 163, 184, 0.22);
+  --mk-line-cyan: rgba(56, 189, 248, 0.42);
+  --mk-line-amber: rgba(250, 204, 21, 0.56);
+
+  /* Semantic Accents (10% signal colors) */
+  --mk-cyan: #38bdf8;
+  --mk-cyan-bright: #7dd3fc;
+  --mk-amber: #f59e0b;
+  --mk-gold: #facc15;
+  --mk-rose: #f43f5e;
+  --mk-violet: #a855f7;
+  --mk-emerald: #10b981;
+  --mk-ink: #f1f5f9;
+  --mk-ink-muted: #94a3b8;
+
+  /* Spacing & Shape */
+  --mk-r-sm: 4px;
+  --mk-r-md: 6px;
+  --mk-r-lg: 8px;
+}

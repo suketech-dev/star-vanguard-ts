@@ -1,0 +1,325 @@
+/* STAR VANGUARD v5.0.0 — Minimal Tactical Mecha Cockpit HUD */
+#hud-header.hud-top-bar {
+  background: linear-gradient(180deg, rgba(4, 6, 16, 0.92) 0%, rgba(6, 10, 22, 0.76) 100%);
+  border-bottom: 1px solid var(--mk-line-cyan);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.42);
+  padding: max(5px, env(safe-area-inset-top)) 8px 5px;
+  backdrop-filter: blur(4px);
+}
+
+#hud-header .hud-top {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 7px;
+  align-items: center;
+}
+
+#hud-header .pilot-box {
+  gap: 5px;
+}
+
+#hud-header .portrait-frame {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--mk-r-sm);
+  border: 1px solid var(--mk-line-cyan);
+  background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.14), rgba(3, 6, 16, 0.94));
+  box-shadow: inset 0 0 8px rgba(56, 189, 248, 0.14);
+  overflow: hidden;
+}
+
+#hud-header .hp-wrap {
+  height: 6px;
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  background: var(--mk-bg-recess);
+}
+
+#hud-header .hp-bar,
+#hud-header .hp-fill {
+  border-radius: 1px;
+}
+
+#hud-header .score-val {
+  font-family: var(--font-code);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: #fde68a;
+  text-shadow: 0 0 10px rgba(250, 204, 21, 0.24);
+  line-height: 1.1;
+}
+
+#hud-header .mini-stats {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-code);
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
+  color: #cbd5e1;
+}
+
+#hud-header .wave-tag {
+  padding: 1px 5px;
+  border-radius: 2px;
+  border: 1px solid var(--mk-line-cyan);
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--mk-cyan-bright);
+  font-family: var(--font-code);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+#hud-header .hud-bars-row {
+  gap: 6px;
+}
+
+#hud-header .cmb-label,
+#hud-header .od-label {
+  font-family: var(--font-code);
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--mk-ink-muted);
+}
+
+#hud-header .combo-track-bar,
+#hud-header .od-track {
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: var(--mk-bg-recess);
+}
+
+#hud-header .hud-actions {
+  gap: 4px;
+}
+
+#hud-header .hud-actions .px-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--mk-r-sm);
+  border: 1px solid var(--mk-line);
+  background: rgba(12, 18, 36, 0.72);
+  box-shadow: none;
+  transition: border-color 120ms ease, background 120ms ease, transform 80ms ease;
+}
+
+#hud-header .hud-actions .px-btn:active {
+  transform: scale(0.93);
+  border-color: var(--mk-cyan);
+  background: rgba(56, 189, 248, 0.18);
+}
+
+/* Wave Lock-On Banner (centered, no translateX bug) */
+#banner {
+  border-top: 1px solid var(--mk-line-cyan);
+  border-bottom: 1px solid var(--mk-line-cyan);
+  background: linear-gradient(90deg, transparent 0%, rgba(4, 8, 22, 0.76) 22%, rgba(4, 8, 22, 0.76) 78%, transparent 100%);
+}
+
+#banner-sub {
+  font-family: var(--font-code);
+  letter-spacing: 0.14em;
+  border-radius: 2px;
+  border: 1px solid var(--mk-line-cyan);
+  background: rgba(4, 8, 22, 0.84);
+  color: var(--mk-cyan-bright);
+}
+
+/* Minimal Bottom Command Strip */
+#hud-footer.hud-footer {
+  background: linear-gradient(180deg, rgba(6, 10, 22, 0.76) 0%, rgba(4, 6, 16, 0.94) 100%);
+  border-top: 1px solid var(--mk-line-cyan);
+  box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.42);
+  padding: 5px 8px max(7px, env(safe-area-inset-bottom));
+  backdrop-filter: blur(4px);
+}
+
+#hud-footer .hud-bottom {
+  gap: 5px;
+}
+
+#hud-footer .mod-chips {
+  gap: 3px;
+}
+
+#hud-footer .mod-chip {
+  border-radius: 2px;
+  padding: 1px 5px;
+  font-family: var(--font-code);
+  font-size: 7.5px;
+  font-weight: 700;
+  background: rgba(8, 14, 30, 0.84);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: var(--mk-cyan-bright);
+}
+
+#hud-footer .weapon-dock {
+  border-radius: var(--mk-r-sm);
+  padding: 4px 7px;
+  gap: 7px;
+  background: var(--mk-bg-recess);
+  border: 1px solid var(--mk-line);
+  box-shadow: none;
+}
+
+#hud-footer .weapon-dock .orb {
+  width: 9px;
+  height: 4px;
+  border-radius: 1px;
+  border: 1px solid rgba(148, 163, 184, 0.36);
+  background: rgba(15, 23, 42, 0.9);
+}
+
+#hud-footer .weapon-dock .tier-chip {
+  font-family: var(--font-code);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--mk-ink);
+}
+
+#hud-footer .weapon-dock .evo-badge {
+  border-radius: 2px;
+  padding: 1px 5px;
+  font-family: var(--font-code);
+  font-size: 8px;
+  font-weight: 700;
+}
+
+#hud-footer .weapon-dock .exp-track {
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: rgba(2, 6, 18, 0.94);
+}
+
+#hud-footer .deck-actions {
+  grid-template-columns: 0.78fr 1fr 1.28fr;
+  gap: 6px;
+}
+
+#hud-footer .focus-btn,
+#hud-footer .dash-btn,
+#hud-footer .bomb-btn {
+  min-height: 44px;
+  height: 44px;
+  border-radius: var(--mk-r-md);
+  padding: 0 7px;
+  font-family: var(--font-code);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  box-shadow: none;
+  transition: transform 80ms ease, border-color 110ms ease, background 110ms ease, box-shadow 110ms ease;
+}
+
+#hud-footer .focus-btn {
+  flex-direction: column;
+  gap: 1px;
+  font-size: 9.5px;
+  color: #cbd5e1;
+  background: rgba(10, 16, 32, 0.68);
+  border: 1px solid var(--mk-line);
+}
+
+#hud-footer .focus-btn .focus-sub {
+  font-family: var(--font-code);
+  font-size: 7.5px;
+  letter-spacing: 0.1em;
+  color: var(--mk-ink-muted);
+}
+
+#hud-footer .focus-btn.is-active {
+  color: #ecfeff;
+  background: rgba(14, 116, 144, 0.45);
+  border-color: var(--mk-cyan-bright);
+  box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.32), 0 0 12px rgba(56, 189, 248, 0.28);
+  transform: scale(0.97);
+}
+
+#hud-footer .focus-btn.is-active .focus-sub {
+  color: #bae6fd;
+}
+
+#hud-footer .dash-btn {
+  gap: 5px;
+  font-size: 10px;
+  color: var(--mk-cyan-bright);
+  background: rgba(8, 16, 34, 0.68);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+}
+
+#hud-footer .dash-btn .dash-cd {
+  border-radius: 2px;
+  padding: 1px 5px;
+  font-family: var(--font-code);
+  font-size: 8.5px;
+  font-variant-numeric: tabular-nums;
+  background: rgba(2, 6, 18, 0.7);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+}
+
+#hud-footer .dash-btn.is-ready {
+  color: #ecfeff;
+  background: rgba(8, 145, 178, 0.38);
+  border-color: #67e8f9;
+  box-shadow: inset 0 0 10px rgba(56, 189, 248, 0.26), 0 0 10px rgba(56, 189, 248, 0.22);
+}
+
+#hud-footer .bomb-btn {
+  gap: 6px;
+  font-size: 10px;
+  color: #fef3c7;
+  background: rgba(217, 119, 6, 0.34);
+  border: 1px solid rgba(251, 191, 36, 0.78);
+  box-shadow: inset 0 0 12px rgba(245, 158, 11, 0.24), 0 0 10px rgba(245, 158, 11, 0.2);
+}
+
+#hud-footer .bomb-btn .bomb-count {
+  border-radius: 2px;
+  padding: 1px 6px;
+  font-family: var(--font-code);
+  font-size: 9.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: rgba(15, 10, 2, 0.86);
+  color: #fde047;
+  border: 1px solid rgba(253, 224, 71, 0.56);
+}
+
+#hud-footer .bomb-btn:disabled {
+  background: rgba(10, 14, 28, 0.62);
+  border-color: rgba(71, 85, 105, 0.32);
+  color: #64748b;
+  box-shadow: none;
+}
+
+#hud-footer .bomb-btn:disabled .bomb-count {
+  background: rgba(6, 9, 20, 0.68);
+  color: #475569;
+  border-color: rgba(71, 85, 105, 0.28);
+}
+
+#hud-footer .dash-btn.is-ready:active,
+#hud-footer .bomb-btn:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+@media (max-width: 375px) {
+  #hud-footer .deck-actions {
+    grid-template-columns: 0.74fr 1fr 1.24fr;
+    gap: 4px;
+  }
+  #hud-footer .focus-btn,
+  #hud-footer .dash-btn,
+  #hud-footer .bomb-btn {
+    padding: 0 4px;
+    font-size: 9px;
+  }
+}
