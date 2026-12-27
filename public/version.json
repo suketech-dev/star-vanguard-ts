@@ -1,7 +1,7 @@
 {
-  "version": "4.21.0",
+  "version": "4.22.0",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Main Menu Redesign v4.21.0 (Edge-to-Edge Flight Deck): ปลดกรอบกล่องซ้อน เพิ่มพื้นที่หายใจให้ฉากอวกาศ ปรับ Telemetry Strip / Ship Dock / Heat Stepper / Black Market pills / Launch Deck และเพิ่มคำใบ้ FOC + sync focusHeld reset",
+  "notes": "Unified Glass-Steel Flight Deck v4.22.0: ขยายดีไซน์ใหม่จาก Main Menu ไปใช้ครบทุกหน้า Overlay (Pause, Draft, Game Over, Hangar, Force Update)",
   "downloadUrl": ""
 }

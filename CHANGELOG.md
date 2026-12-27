@@ -1,3 +1,8 @@
+## [4.22.0] - 2026-12-27
+### Changed
+- Extended the **Glass-Steel Flight Deck** visual system from `#overlay-menu` to **all remaining overlays**: `#overlay-pause`, `#overlay-draft`, `#overlay-gameover`, `#overlay-hangar`, and `#overlay-update` in `src/style.css`.
+- Unified rounded glass panels, semantic top/bottom laser rails, beveled primary/secondary CTAs, `Google Sans` (`>=11px`) Thai labels, and `Google Sans Code` (`tabular-nums`) numeric readouts across all screens.
+
 ## [4.21.0] - 2026-12-27
 ### Changed
 - Redesigned `#overlay-menu` into an **Edge-to-Edge Flight Deck** layout (removed heavy box-soup outer borders, translucent top/bottom gradient letting the deep-space background breathe, compact telemetry strip, glass-steel Ship Dock with spotlight preview, slim Heat stepper, compact Black Market pills, beveled `PLAY ARCADE` / `BOSS RUSH` / `DAILY RUN` launch deck).
