@@ -1,3 +1,10 @@
+## [5.7.0] - 2026-12-28
+### Changed
+- Locked typography across the entire app to **`PressStart2P` (Pixel)** for all English, numbers, buttons, badges, and telemetry, and **`Google Sans`** ONLY for Thai text (`--font-th: 'Google Sans', sans-serif`).
+- Removed all references to `IBM Plex Mono`, `IBM Plex Sans Thai`, `Google Sans Code`, and `Noto Sans Thai` from `index.html`, `src/style.css`, and `src/styles/*.css`.
+- Tuned pixel-font numeric readout sizes (`13px–13.5px` → `11px`) in `hud-cockpit.css` and `overlays-cockpit.css` so `PressStart2P` fits cleanly on `360px` mobile screens.
+- Includes the updated `tests/core.test.ts:307` assertion (`#e9e9e9`) matching Hybrid Monochrome T5 Overclock shots.
+
 ## [5.6.0] - 2026-12-28
 ### Changed
 - Matched the **`STAR VANGUARD`** wordmark and all pixel title canvases (`PixelFont.ts`, `src/main.ts`) to the exact requested design: pure **`#ffffff`** face, **`#4b505c`** cool slate-gray blocky shadow, and **`#000000`** deep ink outline (`GAME OVER` retains **`#ff3b30`** alert signal).

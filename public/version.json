@@ -1,7 +1,7 @@
 {
-  "version": "5.6.0",
+  "version": "5.7.0",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Complete Hybrid Monochrome v5.6.0: โลโก้ STAR VANGUARD ขาว-เทา #4b505c-ดำ ตรงตามต้นแบบ 100% + แปลงทุกไฟล์ที่เหลือ (Player, Boss, Enemy, Projectile, PowerUpRenderer, ProjectileSprites, GameEngine, GameRenderer)",
+  "notes": "Pixel + Google Sans Font Lock v5.7.0: บังคับใช้ PressStart2P ทุกจุดทั้งแอป และภาษาไทยใช้ Google Sans เท่านั้น (ถอด IBM Plex / Noto Sans Thai / Google Sans Code ออกหมด)",
   "downloadUrl": ""
 }

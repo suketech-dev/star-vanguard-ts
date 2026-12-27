@@ -1,8 +1,8 @@
 /* STAR VANGUARD v5.3.0 — Hybrid Monochrome Design Tokens */
 :root {
-  --font-pixel: 'IBM Plex Mono', ui-monospace, monospace;
-  --font-th: 'IBM Plex Sans Thai', 'IBM Plex Mono', sans-serif;
-  --font-code: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-pixel: 'PressStart2P', 'Google Sans', sans-serif;
+  --font-th: 'Google Sans', sans-serif;
+  --font-code: 'PressStart2P', 'Google Sans', sans-serif;
 
   /* Pure Monochrome Surfaces */
   --mk-bg-deep: #000000;

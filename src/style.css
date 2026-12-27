@@ -94,7 +94,7 @@ html, body {
   height: 100dvh;
   background: var(--void);
   color: var(--text);
-  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai', ui-monospace, monospace;
+  font-family: 'PressStart2P', 'Google Sans', sans-serif;
   font-smooth: never;
   -webkit-font-smoothing: none;
   overflow: hidden;
@@ -2380,11 +2380,11 @@ button[disabled],
 /* === v4.20.0: Consolidated Arcade Cockpit, Proportions, Motion & Font System === */
 /* Preserves final winning styles of v4.7.0–v4.17.0 with zero duplicate overrides. */
 
-/* --- 1. Fonts (IBM Plex Stack: IBM Plex Sans Thai + IBM Plex Mono) --- */
+/* --- 1. Fonts (Pixel Everywhere: PressStart2P + Thai: Google Sans ONLY) --- */
 :root {
-  --font-pixel: 'IBM Plex Mono', ui-monospace, monospace;
-  --font-th: 'IBM Plex Sans Thai', system-ui, sans-serif;
-  --font-code: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-pixel: 'PressStart2P', 'Google Sans', sans-serif;
+  --font-th: 'Google Sans', sans-serif;
+  --font-code: 'PressStart2P', 'Google Sans', sans-serif;
 }
 
 .hint-strip,
