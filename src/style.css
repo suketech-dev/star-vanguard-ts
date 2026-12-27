@@ -3690,6 +3690,219 @@ button[disabled],
   color: #e2e8f0;
 }
 
+/* --- 6D. Bottom Panel Upgrade: Glass-Steel Command Deck (v4.23.0) --- */
+#hud-footer.hud-footer {
+  background: linear-gradient(180deg, rgba(11, 16, 34, 0.94) 0%, rgba(5, 7, 18, 0.98) 100%);
+  border-top: 1px solid rgba(103, 232, 249, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 -8px 22px rgba(0, 0, 0, 0.45);
+  padding: 6px 8px max(8px, env(safe-area-inset-bottom));
+}
+
+#hud-footer .hud-bottom {
+  gap: 6px;
+}
+
+#hud-footer .mod-chips {
+  gap: 4px;
+}
+
+#hud-footer .mod-chip {
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-family: var(--font-code);
+  font-size: 8px;
+  font-weight: 700;
+  background: rgba(14, 24, 48, 0.88);
+  border: 1px solid rgba(103, 232, 249, 0.32);
+  color: #bae6fd;
+}
+
+#hud-footer .weapon-dock {
+  border-radius: 9px;
+  padding: 5px 9px;
+  gap: 8px;
+  background: linear-gradient(90deg, rgba(6, 10, 24, 0.84) 0%, rgba(12, 18, 38, 0.88) 100%);
+  border: 1px solid rgba(103, 232, 249, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+#hud-footer .weapon-dock .orb {
+  width: 10px;
+  height: 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  background: rgba(15, 23, 42, 0.92);
+}
+
+#hud-footer .weapon-dock .tier-chip {
+  font-family: var(--font-code);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #e0f2fe;
+}
+
+#hud-footer .weapon-dock .evo-badge {
+  border-radius: 999px;
+  padding: 2px 6px;
+  font-family: var(--font-code);
+  font-size: 8.5px;
+  font-weight: 700;
+}
+
+#hud-footer .weapon-dock .exp-track {
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(103, 232, 249, 0.34);
+  background: rgba(2, 6, 23, 0.92);
+}
+
+#hud-footer .exp-fill {
+  border-radius: 999px;
+}
+
+#hud-footer .deck-actions {
+  grid-template-columns: 0.78fr 1fr 1.3fr;
+  gap: 7px;
+}
+
+#hud-footer .focus-btn,
+#hud-footer .dash-btn,
+#hud-footer .bomb-btn {
+  min-height: 48px;
+  height: 48px;
+  border-radius: 10px;
+  padding: 0 8px;
+  transition: transform 90ms ease, box-shadow 120ms ease, border-color 120ms ease, filter 120ms ease;
+}
+
+/* Stacked FOC / SLOW prevents crowding on 360px phones */
+#hud-footer .focus-btn {
+  flex-direction: column;
+  gap: 2px;
+  font-size: 9px;
+  color: #cbd5e1;
+  background: linear-gradient(180deg, rgba(30, 41, 69, 0.88) 0%, rgba(12, 16, 34, 0.96) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.36);
+  box-shadow:
+    0 3px 0 rgba(3, 5, 14, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+#hud-footer .focus-btn .focus-sub {
+  font-family: var(--font-code);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  opacity: 0.92;
+}
+
+#hud-footer .focus-btn.is-active {
+  color: #fef9c3;
+  background: linear-gradient(180deg, #0891b2 0%, #155e75 100%);
+  border-color: #fde047;
+  box-shadow:
+    0 1px 0 rgba(3, 5, 14, 0.9),
+    0 0 14px rgba(103, 232, 249, 0.45),
+    inset 0 1px 0 rgba(254, 240, 138, 0.4);
+  transform: translateY(2px);
+}
+
+#hud-footer .focus-btn.is-active .focus-sub {
+  color: #ecfeff;
+}
+
+#hud-footer .dash-btn {
+  gap: 6px;
+  font-size: 9.5px;
+  background: linear-gradient(180deg, rgba(16, 26, 52, 0.92) 0%, rgba(9, 13, 28, 0.96) 100%);
+  border: 1px solid rgba(103, 232, 249, 0.42);
+  box-shadow:
+    0 3px 0 rgba(4, 12, 28, 0.92),
+    inset 0 1px 0 rgba(165, 243, 252, 0.18);
+}
+
+#hud-footer .dash-btn .dash-cd {
+  border-radius: 999px;
+  padding: 2px 6px;
+  font-family: var(--font-code);
+  font-size: 8.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: rgba(2, 6, 23, 0.65);
+  border: 1px solid rgba(165, 243, 252, 0.45);
+}
+
+#hud-footer .dash-btn.is-ready {
+  color: #f0f9ff;
+  background: linear-gradient(180deg, #06b6d4 0%, #0e7490 56%, #164e63 100%);
+  border: 1px solid #a5f3fc;
+  box-shadow:
+    0 3px 0 #083344,
+    0 6px 16px rgba(6, 182, 212, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+#hud-footer .bomb-btn {
+  gap: 6px;
+  font-size: 10px;
+  background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 52%, #d97706 100%);
+  border: 1px solid #fef08a;
+  color: #1c1002;
+  box-shadow:
+    0 3px 0 #78350f,
+    0 6px 18px rgba(245, 158, 11, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+#hud-footer .bomb-btn .bomb-count {
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-family: var(--font-code);
+  font-size: 9.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: rgba(15, 10, 4, 0.88);
+  color: #fde047;
+  border: 1px solid rgba(254, 240, 138, 0.55);
+}
+
+#hud-footer .bomb-btn:disabled {
+  background: linear-gradient(180deg, rgba(24, 28, 46, 0.9) 0%, rgba(12, 14, 28, 0.96) 100%);
+  border: 1px solid rgba(71, 85, 105, 0.42);
+  color: #64748b;
+  box-shadow: 0 2px 0 rgba(2, 4, 10, 0.85);
+}
+
+#hud-footer .bomb-btn:disabled .bomb-count {
+  background: rgba(15, 23, 42, 0.72);
+  color: #475569;
+  border-color: rgba(71, 85, 105, 0.36);
+}
+
+#hud-footer .dash-btn.is-ready:active,
+#hud-footer .bomb-btn:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.8);
+}
+
+@media (max-width: 375px) {
+  #hud-footer .deck-actions {
+    grid-template-columns: 0.74fr 1fr 1.24fr;
+    gap: 5px;
+  }
+  #hud-footer .focus-btn,
+  #hud-footer .dash-btn,
+  #hud-footer .bomb-btn {
+    padding: 0 5px;
+    font-size: 8.5px;
+  }
+}
+
 /* --- 7. Reduced Motion Accessibility --- */
 @media (prefers-reduced-motion: reduce) {
   .overlay.show .panel,

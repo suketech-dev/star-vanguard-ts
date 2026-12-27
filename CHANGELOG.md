@@ -1,3 +1,9 @@
+## [4.23.0] - 2026-12-27
+### Changed
+- Upgraded `#hud-footer` (Bottom Panel) to match the **Glass-Steel Flight Deck** design system (`v4.21.0`–`v4.22.0`): rounded `weapon-dock`, pill-shaped orbs/mod-chips/EXP bar, `Google Sans Code` `tabular-nums` badges, beveled `10px` radius `FOC` / `DASH` / `EMP` controls.
+- Stacked `FOC` / `SLOW` vertically inside `.focus-btn` to eliminate horizontal crowding on `<=375px` mobile viewports.
+- Replaced the legacy dark-cored square bomb SVG inside `#btn-bomb` with a crisp EMP lightning bolt icon in `index.html`.
+
 ## [4.22.0] - 2026-12-27
 ### Changed
 - Extended the **Glass-Steel Flight Deck** visual system from `#overlay-menu` to **all remaining overlays**: `#overlay-pause`, `#overlay-draft`, `#overlay-gameover`, `#overlay-hangar`, and `#overlay-update` in `src/style.css`.
