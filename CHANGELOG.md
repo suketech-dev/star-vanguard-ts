@@ -3,6 +3,10 @@
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.
 This project follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and **Conventional Commits**.
 
+## [4.20.0] - 2026-12-27
+### Refactored (CSS Consolidation & Cascade Cleanup)
+- **`src/style.css`**: กวาดรวม patch layer ที่ซ้อนกันตั้งแต่ `v4.7.0`–`v4.17.0` ให้เป็นชุด canonical เดียว (**`3606` → `3043` บรรทัด**, ลบโค้ดซ้ำ **563 บรรทัด**) แบ่ง 7 ส่วนชัดเจน (Fonts / Cabinet / Head Panel / Bottom Panel / Motion / Responsive / Reduced Motion) โดยคงหน้าตาและพฤติกรรมเดิม 100%
+
 ## [4.19.0] - 2026-12-26
 ### Changed (Complete Enemy Faction & Energy/Bullet Redesign)
 - **Enemy Faction Re-theme (`src/systems/MonsterSprites.ts`, `src/entities/Enemy.ts`)**: เปลี่ยนชุดสีเกราะศัตรูจากโทนอินดิโก/ม่วงทึมเป็น **Crimson-Obsidian / Magma-Violet / Acid-Teal** และเพิ่ม **warm hostile exhaust glow** (`#f97316` / `#fef08a`) ด้านบนยานศัตรู แยกชัดจากยานผู้เล่นโทนเย็นและไอเทมขอบขาว

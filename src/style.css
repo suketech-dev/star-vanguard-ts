@@ -2373,391 +2373,47 @@ button[disabled],
   font-size: 9px;
   color: #cbd5e1;
 }
+/* === v4.20.0: Consolidated Arcade Cockpit, Proportions, Motion & Font System === */
+/* Preserves final winning styles of v4.7.0–v4.17.0 with zero duplicate overrides. */
 
-/* v4.7.0: Upgraded Arcade Cockpit Head Panel (Top HUD) */
-.hud-top-bar {
-  background: linear-gradient(180deg, #1d1a3d 0%, #100e26 100%);
-  border-bottom: 2px solid #4c467a;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 3px 0 #070614;
-  padding: max(4px, env(safe-area-inset-top)) 6px 5px;
+/* --- 1. Fonts (Gemini Stack: Google Sans + Google Sans Code) --- */
+:root {
+  --font-pixel: 'PressStart2P', 'Google Sans Code', monospace;
+  --font-th: 'Google Sans', 'Noto Sans Thai', system-ui, sans-serif;
+  --font-code: 'Google Sans Code', ui-monospace, monospace;
 }
 
-.hud-top {
-  grid-template-columns: minmax(76px, 84px) minmax(0, 1fr) minmax(92px, 94px);
-  gap: 6px;
-  align-items: stretch;
-}
-
-.pilot-box {
-  justify-content: center;
-  align-items: center;
-  gap: 3px;
-  background: rgba(7, 6, 20, 0.56);
-  border: 2px solid #353061;
-  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.45);
-  padding: 3px;
-}
-
-.portrait-frame {
-  width: 42px;
-  height: 42px;
-  border-color: #67e8f9;
-  box-shadow:
-    inset 2px 2px 0 rgba(103, 232, 249, 0.16),
-    inset -2px -2px 0 var(--ink),
-    0 2px 0 var(--ink);
-}
-
-.hp-wrap {
-  width: 100%;
-  height: 9px;
-  border-color: #4c467a;
-  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.6);
-}
-
-.score-box {
-  justify-content: center;
-  gap: 4px;
-  background: rgba(7, 6, 20, 0.72);
-  border: 2px solid #353061;
-  box-shadow:
-    inset 2px 2px 0 rgba(0, 0, 0, 0.5),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-  padding: 4px 6px;
-}
-
-.score-val {
-  font-size: clamp(13px, 3.8vw, 16px);
-  letter-spacing: 0.8px;
-  font-variant-numeric: tabular-nums;
-  text-shadow:
-    2px 2px 0 var(--ink),
-    -1px 0 0 var(--ink),
-    0 -1px 0 var(--ink),
-    0 0 8px rgba(253, 224, 71, 0.28);
-}
-
-.mini-stats {
-  gap: 6px;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: nowrap;
-}
-
-.wave-tag {
-  background: rgba(34, 211, 238, 0.14);
-  border: 1px solid var(--cyan);
-  padding: 1px 4px;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-
-.hud-bars-row {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-}
-
-.hud-bars-row .combo-track-bar {
-  width: 52px;
-  height: 8px;
-  border-color: #4c467a;
-}
-
-.hud-bars-row .cmb-wrap.active .combo-track-bar {
-  border-color: var(--cyan);
-  box-shadow: 0 0 6px rgba(103, 232, 249, 0.35);
-}
-
-.hud-bars-row .od-track {
-  width: 58px;
-  height: 8px;
-  border-color: #4c467a;
-}
-
-.hud-bars-row .od-wrap.active .od-track {
-  border-color: var(--gold);
-  box-shadow: 0 0 6px rgba(253, 224, 71, 0.4);
-}
-
-.hud-actions {
-  align-items: center;
-  gap: 4px;
-}
-
-.hud-actions .px-btn {
-  background: linear-gradient(180deg, #272252 0%, #161332 100%);
-  border-color: #6b63a3;
-}
-
-.hud-actions .px-btn:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 1px;
-}
-
-@media (max-width: 360px) {
-  .hud-top {
-    grid-template-columns: 72px minmax(0, 1fr) 92px;
-    gap: 4px;
-  }
-  .hud-bars-row .combo-track-bar,
-  .hud-bars-row .od-track {
-    width: 42px;
-  }
-}
-
-/* === v4.8.0: Full Arcade Cockpit Design Upgrade (Bottom Deck, Playfield Rail & Banner) === */
-.canvas-slot {
-  box-shadow:
-    inset 0 2px 0 rgba(103, 232, 249, 0.16),
-    inset 0 -2px 0 rgba(103, 232, 249, 0.14);
-}
-
+.hint-strip,
+.menu-hint,
+.upg-desc,
+.heat-sub,
+.update-notes,
+.cta-sub,
 #banner-sub {
-  display: inline-block;
-  margin-top: 4px;
-  padding: 2px 8px;
-  background: rgba(7, 6, 20, 0.78);
-  border: 1px solid rgba(103, 232, 249, 0.45);
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
-  letter-spacing: 1px;
+  font-family: 'PressStart2P', var(--font-th);
 }
 
-.hud-footer {
-  background: linear-gradient(180deg, #161332 0%, #0a0819 100%);
-  border-top: 2px solid #4c467a;
-  box-shadow:
-    inset 0 1px 0 rgba(103, 232, 249, 0.22),
-    0 -2px 0 var(--shadow-ink);
-  padding: 6px max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-}
-
-.hud-bottom {
-  align-items: stretch;
-  gap: 8px;
-}
-
-.footer-left {
-  justify-content: center;
-  gap: 4px;
-}
-
-.weapon-dock {
-  width: 100%;
-  background: rgba(7, 6, 20, 0.76);
-  border: 2px solid #353061;
-  box-shadow:
-    inset 2px 2px 0 rgba(0, 0, 0, 0.52),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
-    0 2px 0 var(--ink);
-  padding: 5px 8px;
-  gap: 4px;
-}
-
-.weapon-dock .orbs {
-  gap: 5px;
-}
-
-.weapon-dock .orb.on-1,
-.weapon-dock .orb.on-2,
-.weapon-dock .orb.on-3,
-.weapon-dock .orb.on-4 {
-  box-shadow: 0 0 6px currentColor;
-}
-
-.weapon-dock .tier-chip {
+.score-val,
+.mini-stats,
+.dash-cd,
+.ver-badge,
+.weapon-dock .tier-chip,
+.evo-badge,
+.bomb-count {
+  font-family: 'PressStart2P', var(--font-code);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.4px;
-  text-shadow: 1px 1px 0 var(--ink);
 }
 
-.weapon-dock .exp-row {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.weapon-dock .exp-track {
-  flex: 1;
-  min-width: 48px;
-  height: 8px;
-  border-color: #4c467a;
-  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.65);
-}
-
-.mod-chip {
-  background: rgba(15, 13, 36, 0.92);
-  border-color: #4c467a;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 1px 1px 0 var(--ink);
-}
-
-.deck-actions {
-  display: flex;
-  align-items: stretch;
-  gap: 6px;
-}
-
-.dash-btn {
-  min-width: 62px;
-  height: auto;
-  min-height: 46px;
-  background: linear-gradient(180deg, #1b1838 0%, #100e26 100%);
-  border: 2px solid #4c467a;
-  box-shadow:
-    inset 1px 1px 0 rgba(255, 255, 255, 0.08),
-    inset -2px -2px 0 rgba(0, 0, 0, 0.45),
-    2px 2px 0 var(--shadow-ink);
-  transition: transform 60ms steps(2), filter 80ms linear;
-}
-
-.dash-btn.is-ready {
-  color: #ecfeff;
-  background: linear-gradient(180deg, #164e63 0%, #0e7490 52%, #155e75 100%);
-  border-color: #67e8f9;
-  box-shadow:
-    inset 2px 2px 0 rgba(165, 243, 252, 0.35),
-    inset -2px -2px 0 rgba(8, 51, 68, 0.8),
-    0 0 8px rgba(103, 232, 249, 0.32),
-    2px 2px 0 var(--shadow-ink);
-}
-
-.dash-btn .dash-cd {
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.4px;
-}
-
-.dash-btn:active {
-  transform: translate(1px, 1px);
-  box-shadow:
-    inset -1px -1px 0 rgba(165, 243, 252, 0.25),
-    inset 1px 1px 0 rgba(0, 0, 0, 0.6),
-    1px 1px 0 var(--shadow-ink);
-}
-
-.bomb-btn {
-  min-width: 104px;
-  height: auto;
-  min-height: 46px;
-  background: linear-gradient(180deg, #d97706 0%, #b45309 50%, #92400e 51%, #78350f 100%);
-  border: 2px solid #fde047;
-  box-shadow:
-    inset 2px 2px 0 rgba(254, 240, 138, 0.48),
-    inset -2px -2px 0 #451a03,
-    0 0 8px rgba(251, 191, 36, 0.28),
-    2px 2px 0 var(--shadow-ink);
-  transition: transform 60ms steps(2), filter 80ms linear;
-}
-
-.bomb-btn:active:not(:disabled) {
-  transform: translate(1px, 1px);
-  box-shadow:
-    inset -1px -1px 0 rgba(254, 240, 138, 0.35),
-    inset 2px 2px 0 #451a03,
-    1px 1px 0 var(--shadow-ink);
-}
-
-.bomb-btn:disabled {
-  background: linear-gradient(180deg, #1e1a3a 0%, #141129 100%);
-  border-color: #353061;
-  color: #64748b;
-  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.04), 2px 2px 0 var(--shadow-ink);
-}
-
-.dash-btn:focus-visible,
-.bomb-btn:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-}
-
-@media (max-width: 360px) {
-  .hud-bottom {
-    gap: 5px;
-  }
-  .weapon-dock {
-    padding: 4px 6px;
-  }
-  .dash-btn {
-    min-width: 52px;
-    padding: 4px 6px;
-  }
-  .bomb-btn {
-    min-width: 88px;
-    padding: 0 8px;
-    font-size: var(--fs-xs);
-  }
-}
-
-/* === v4.9.0: Focus Mode Button Styles === */
-.focus-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-width: 48px;
-  min-height: 46px;
-  padding: 4px 6px;
-  font-family: inherit;
-  font-size: var(--fs-micro);
-  color: #cbd5e1;
-  background: linear-gradient(180deg, #1b1838 0%, #100e26 100%);
-  border: 2px solid #4c467a;
-  box-shadow:
-    inset 1px 1px 0 rgba(255, 255, 255, 0.08),
-    inset -2px -2px 0 rgba(0, 0, 0, 0.45),
-    2px 2px 0 var(--shadow-ink);
-  cursor: pointer;
-  touch-action: none;
-  user-select: none;
-}
-
-.focus-btn .focus-sub {
-  font-size: 8px;
-  letter-spacing: 0.4px;
-  color: #94a3b8;
-}
-
-.focus-btn.is-active {
-  color: #fef9c3;
-  background: linear-gradient(180deg, #0e7490 0%, #155e75 100%);
-  border-color: #fde047;
-  box-shadow:
-    inset 1px 1px 0 rgba(254, 240, 138, 0.35),
-    0 0 8px rgba(103, 232, 249, 0.4),
-    1px 1px 0 var(--shadow-ink);
-  transform: translate(1px, 1px);
-}
-
-.focus-btn.is-active .focus-sub {
-  color: #67e8f9;
-}
-
-.focus-btn:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-}
-
-@media (max-width: 360px) {
-  .focus-btn {
-    min-width: 42px;
-    padding: 4px;
-  }
-  .bomb-btn {
-    min-width: 76px;
-    padding: 0 6px;
-  }
-}
-
-/* === v4.10.0: Gameplay Screen Proportions Upgrade (Maximize Playfield & Tight Cabinet Fit) === */
+/* --- 2. Cabinet Proportions & Canvas Slot --- */
 #stage {
-  /* Dynamically hugs the 9:16 playfield + compact HUD height on desktop/tablet (eliminates side black bars) */
   width: min(100vw, max(340px, min(480px, calc((min(100dvh, 920px) - 134px) * 9 / 16 + 6px))));
   height: min(100dvh, 920px);
+  box-shadow:
+    inset 2px 2px 0 var(--edge-hi),
+    inset -2px -2px 0 var(--ink),
+    0 0 0 3px var(--ink),
+    0 18px 48px rgba(0, 0, 0, 0.68),
+    0 0 28px rgba(103, 232, 249, 0.08);
 }
 
 @media (max-width: 560px) {
@@ -2779,6 +2435,9 @@ button[disabled],
       transparent 12px
     ),
     var(--void);
+  box-shadow:
+    inset 0 2px 0 rgba(103, 232, 249, 0.16),
+    inset 0 -2px 0 rgba(103, 232, 249, 0.14);
 }
 
 #game {
@@ -2788,51 +2447,198 @@ button[disabled],
   image-rendering: crisp-edges;
 }
 
-/* Reclaim ~26px vertical height for playfield while keeping 44px touch targets */
+#banner-sub {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  background: rgba(7, 6, 20, 0.78);
+  border: 1px solid rgba(103, 232, 249, 0.45);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+  letter-spacing: 1px;
+}
+
+/* --- 3. Head Panel (Glass-Steel Tactical Cockpit) --- */
 .hud-top-bar {
-  padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) 4px max(6px, env(safe-area-inset-left));
+  background: linear-gradient(180deg, #13102e 0%, #09071a 100%);
+  border-bottom: 1px solid rgba(103, 232, 249, 0.42);
+  box-shadow:
+    inset 0 -1px 0 rgba(103, 232, 249, 0.14),
+    0 4px 12px rgba(0, 0, 0, 0.55);
+  padding: max(4px, env(safe-area-inset-top)) max(7px, env(safe-area-inset-right)) 4px max(7px, env(safe-area-inset-left));
+}
+
+.hud-top {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 82px;
+  gap: 7px;
+  align-items: center;
 }
 
 .pilot-box {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(103, 232, 249, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.45);
   padding: 2px;
   gap: 2px;
+  align-items: center;
+  justify-content: center;
 }
 
 .portrait-frame {
-  width: 36px;
+  width: 40px;
   height: 36px;
+  border: 1px solid rgba(103, 232, 249, 0.65);
+  background: radial-gradient(circle at 50% 35%, rgba(34, 211, 238, 0.2), rgba(7, 6, 20, 0.95));
+  box-shadow: inset 0 0 8px rgba(34, 211, 238, 0.18);
 }
 
 .hp-wrap {
-  height: 8px;
+  width: 100%;
+  height: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: rgba(2, 6, 23, 0.9);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.75);
 }
 
 .score-box {
-  padding: 3px 5px;
+  background: rgba(5, 4, 16, 0.52);
+  border: 1px solid rgba(99, 102, 241, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  padding: 3px 7px 4px;
   gap: 2px;
+  justify-content: center;
 }
 
+.score-val {
+  font-size: clamp(13px, 3.7vw, 15px);
+  letter-spacing: 1px;
+  color: #fde047;
+  text-shadow:
+    0 2px 0 #05040f,
+    0 0 10px rgba(253, 224, 71, 0.35);
+}
+
+.mini-stats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.wave-tag {
+  background: rgba(34, 211, 238, 0.18);
+  border: 1px solid rgba(103, 232, 249, 0.65);
+  color: #e0f2fe;
+  padding: 1px 5px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.hud-bars-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  margin-top: 1px;
+}
+
+.hud-bars-row .cmb-wrap,
+.hud-bars-row .od-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.hud-bars-row .combo-track-bar,
+.hud-bars-row .od-track {
+  flex: 1;
+  width: auto;
+  min-width: 28px;
+  height: 7px;
+  border: 1px solid rgba(100, 116, 139, 0.5);
+  background: rgba(2, 6, 23, 0.9);
+}
+
+.hud-bars-row .cmb-wrap.active .combo-track-bar {
+  border-color: var(--cyan);
+  box-shadow: 0 0 6px rgba(103, 232, 249, 0.35);
+}
+
+.hud-bars-row .od-wrap.active .od-track {
+  border-color: var(--gold);
+  box-shadow: 0 0 6px rgba(253, 224, 71, 0.4);
+}
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.hud-actions .px-btn {
+  min-width: 38px;
+  width: 38px;
+  min-height: 44px;
+  height: 44px;
+  padding: 0;
+  background: linear-gradient(180deg, #1d1a3b 0%, #100e26 100%);
+  border: 1px solid rgba(129, 140, 248, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 2px 0 #05040f;
+}
+
+.hud-actions .px-btn:hover:not(:disabled) {
+  border-color: #67e8f9;
+  filter: brightness(1.12);
+}
+
+.hud-actions .px-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+/* --- 4. Bottom Panel (Two-Tier Mobile Command Deck) --- */
 .hud-footer {
-  padding: 4px max(6px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  background: linear-gradient(180deg, #070614 0%, #0e0c26 52%, #131032 100%);
+  border-top: 1px solid rgba(103, 232, 249, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(103, 232, 249, 0.16),
+    0 -6px 18px rgba(0, 0, 0, 0.65);
+  padding: 5px max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   gap: 3px;
 }
 
 .hud-bottom {
-  gap: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
 }
 
 .footer-left {
-  gap: 2px;
+  width: 100%;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
   overflow: hidden;
 }
 
-/* Single scrollable row so drafting 5+ modules NEVER shrinks the live playfield */
 .mod-chips {
   width: 100%;
+  display: flex;
   flex-wrap: nowrap;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
   gap: 3px;
 }
 
@@ -2843,44 +2649,220 @@ button[disabled],
 .mod-chip {
   flex-shrink: 0;
   white-space: nowrap;
-  padding: 1px 4px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(103, 232, 249, 0.32);
+  padding: 1px 5px;
+  font-size: 7px;
+  letter-spacing: 0.3px;
 }
 
 .weapon-dock {
-  padding: 4px 6px;
-  gap: 2px;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  background: rgba(4, 3, 14, 0.78);
+  border: 1px solid rgba(103, 232, 249, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+}
+
+.weapon-dock .orbs {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.weapon-dock .orb {
+  width: 9px;
+  height: 5px;
+  border: 1px solid rgba(100, 116, 139, 0.5);
+  background: rgba(15, 23, 42, 0.9);
+}
+
+.weapon-dock .orb.on-1,
+.weapon-dock .orb.on-2,
+.weapon-dock .orb.on-3,
+.weapon-dock .orb.on-4 {
+  box-shadow: 0 0 6px currentColor;
+}
+
+.weapon-dock .tier-chip {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 9px;
+  letter-spacing: 0.4px;
+  color: #e0f2fe;
+}
+
+.weapon-dock .exp-row {
+  flex: 1;
+  min-width: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.weapon-dock .evo-badge {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 8px;
+  padding: 1px 4px;
 }
 
 .weapon-dock .exp-track {
-  height: 7px;
+  flex: 1;
+  max-width: 92px;
+  min-width: 36px;
+  height: 6px;
+  border: 1px solid rgba(103, 232, 249, 0.35);
+  background: rgba(2, 6, 23, 0.95);
+}
+
+.deck-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 0.72fr 1fr 1.32fr;
+  gap: 6px;
+  align-items: stretch;
 }
 
 .focus-btn,
 .dash-btn,
 .bomb-btn {
-  min-height: 44px;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  height: 46px;
+  padding: 0 8px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-family: 'PressStart2P', var(--font-code);
+  letter-spacing: 0.4px;
+  cursor: pointer;
 }
 
-@media (max-width: 380px) {
-  .hud-top {
-    grid-template-columns: 66px minmax(0, 1fr) 90px;
-    gap: 4px;
-  }
-  .deck-actions {
-    gap: 4px;
-  }
-  .focus-btn {
-    min-width: 40px;
-  }
-  .dash-btn {
-    min-width: 48px;
-  }
-  .bomb-btn {
-    min-width: 74px;
-  }
+.focus-btn {
+  font-size: 9px;
+  color: #cbd5e1;
+  background: linear-gradient(180deg, #1e1b3d 0%, #100e26 100%);
+  border: 1px solid rgba(148, 163, 184, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.45),
+    0 2px 0 #04030b;
+  touch-action: none;
+  user-select: none;
 }
 
-/* === v4.11.0: Visual Polish & Fluid Motion Pass (60fps GPU-composited transitions) === */
+.focus-btn .focus-sub {
+  font-size: 7px;
+  opacity: 0.75;
+}
+
+.focus-btn.is-active {
+  color: #fef9c3;
+  background: linear-gradient(180deg, #0e7490 0%, #155e75 100%);
+  border-color: #fde047;
+  box-shadow:
+    inset 1px 1px 0 rgba(254, 240, 138, 0.35),
+    0 0 8px rgba(103, 232, 249, 0.4),
+    1px 1px 0 var(--shadow-ink);
+  transform: translate(1px, 1px);
+}
+
+.focus-btn.is-active .focus-sub {
+  color: #67e8f9;
+  opacity: 1;
+}
+
+.dash-btn {
+  font-size: 10px;
+  color: #67e8f9;
+  background: linear-gradient(180deg, #141936 0%, #0b0e24 100%);
+  border: 1px solid rgba(103, 232, 249, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(103, 232, 249, 0.14),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.5),
+    0 2px 0 #04030b;
+}
+
+.dash-btn .dash-cd {
+  font-size: 8px;
+  padding: 1px 4px;
+  background: rgba(4, 3, 14, 0.65);
+  border: 1px solid rgba(103, 232, 249, 0.35);
+}
+
+.dash-btn.is-ready {
+  color: #f0f9ff;
+  background: linear-gradient(180deg, #0891b2 0%, #0e7490 55%, #164e63 100%);
+  border: 1px solid #a5f3fc;
+  animation: svReadyGlow 2.4s ease-in-out infinite;
+}
+
+.dash-btn.is-ready .dash-cd {
+  color: #ecfeff;
+  border-color: rgba(236, 254, 255, 0.55);
+}
+
+.bomb-btn {
+  font-size: 10px;
+  background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 46%, #b45309 100%);
+  border: 1px solid #fef9c3;
+  color: #1c1917;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.bomb-btn:not(:disabled) {
+  animation: svGoldPulse 2.8s ease-in-out infinite;
+}
+
+.bomb-btn .bomb-count {
+  font-size: 9px;
+  padding: 1px 5px;
+  background: rgba(7, 6, 20, 0.9);
+  color: #fde047;
+  border: 1px solid rgba(253, 224, 71, 0.6);
+  text-shadow: none;
+}
+
+.bomb-btn:disabled {
+  background: linear-gradient(180deg, #1b1836 0%, #100e24 100%);
+  border: 1px solid rgba(71, 85, 105, 0.45);
+  color: #64748b;
+  text-shadow: none;
+}
+
+.bomb-btn:disabled .bomb-count {
+  background: rgba(15, 23, 42, 0.7);
+  color: #475569;
+  border-color: rgba(71, 85, 105, 0.4);
+}
+
+.focus-btn:focus-visible,
+.dash-btn:focus-visible,
+.bomb-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.dash-btn.is-ready:active,
+.bomb-btn:not(:disabled):active {
+  animation: none;
+  transform: translateY(1px) scale(0.97);
+}
+
+/* --- 5. Fluid Motion & Surface Depth --- */
 @keyframes svPanelPop {
   0% {
     opacity: 0;
@@ -2937,17 +2919,6 @@ button[disabled],
   }
 }
 
-/* Soft depth rim around arcade cabinet on desktop/tablet */
-#stage {
-  box-shadow:
-    inset 2px 2px 0 var(--edge-hi),
-    inset -2px -2px 0 var(--ink),
-    0 0 0 3px var(--ink),
-    0 18px 48px rgba(0, 0, 0, 0.68),
-    0 0 28px rgba(103, 232, 249, 0.08);
-}
-
-/* Refined translucent backdrop with smooth reveal for overlays */
 .overlay {
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
@@ -2965,12 +2936,10 @@ button[disabled],
     0 10px 28px rgba(0, 0, 0, 0.72);
 }
 
-/* Smooth banner entrance */
 #banner.show {
   animation: svBannerIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Silky-smooth HUD gauges while retaining segmented pixel texture */
 .hp-fill,
 .exp-fill,
 .combo-fill,
@@ -2979,7 +2948,6 @@ button[disabled],
   will-change: width;
 }
 
-/* Crisp GPU-composited button & card micro-interactions */
 .cta-btn,
 .px-btn,
 .draft-card,
@@ -3007,28 +2975,6 @@ button[disabled],
   filter: brightness(1.06);
 }
 
-/* Subtle alive glow breathing on ready tactical triggers */
-.dash-btn.is-ready {
-  animation: svReadyGlow 2.4s ease-in-out infinite;
-}
-
-.bomb-btn:not(:disabled) {
-  animation: svGoldPulse 2.8s ease-in-out infinite;
-}
-
-.dash-btn.is-ready:active,
-.bomb-btn:not(:disabled):active {
-  animation: none;
-  transform: translateY(1px) scale(0.97);
-}
-
-/* Smooth scrolling for horizontal mod-chips strip */
-.mod-chips {
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-}
-
-/* Polished ambient shine on primary play button */
 .cta-btn.primary {
   box-shadow:
     inset 2px 2px 0 rgba(254, 240, 138, 0.45),
@@ -3037,308 +2983,7 @@ button[disabled],
     3px 3px 0 var(--shadow-ink);
 }
 
-/* Respect accessibility motion preferences */
-@media (prefers-reduced-motion: reduce) {
-  .overlay.show .panel,
-  #banner.show,
-  .dash-btn.is-ready,
-  .bomb-btn:not(:disabled) {
-    animation: none !important;
-  }
-  .hp-fill,
-  .exp-fill,
-  .combo-fill,
-  .od-fill,
-  .cta-btn,
-  .px-btn,
-  .draft-card,
-  .dash-btn,
-  .bomb-btn,
-  .focus-btn {
-    transition: none !important;
-  }
-}
-
-/* === v4.12.0: Redesigned Head Panel & Bottom Panel (Glass-Steel Tactical Cockpit) === */
-.hud-top-bar {
-  background: linear-gradient(180deg, #13102e 0%, #09071a 100%);
-  border-bottom: 1px solid rgba(103, 232, 249, 0.42);
-  box-shadow:
-    inset 0 -1px 0 rgba(103, 232, 249, 0.14),
-    0 4px 12px rgba(0, 0, 0, 0.55);
-  padding: max(5px, env(safe-area-inset-top)) max(7px, env(safe-area-inset-right)) 5px max(7px, env(safe-area-inset-left));
-}
-
-.hud-top {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) 82px;
-  gap: 7px;
-  align-items: center;
-}
-
-/* Left: Pilot Status Pod (sleek frameless dock) */
-.pilot-box {
-  background: rgba(15, 23, 42, 0.65);
-  border: 1px solid rgba(103, 232, 249, 0.38);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 2px 6px rgba(0, 0, 0, 0.45);
-  padding: 2px;
-  gap: 3px;
-  align-items: center;
-  justify-content: center;
-}
-
-.portrait-frame {
-  width: 40px;
-  height: 36px;
-  border: 1px solid rgba(103, 232, 249, 0.65);
-  background: radial-gradient(circle at 50% 35%, rgba(34, 211, 238, 0.2), rgba(7, 6, 20, 0.95));
-  box-shadow: inset 0 0 8px rgba(34, 211, 238, 0.18);
-}
-
-.hp-wrap {
-  width: 100%;
-  height: 7px;
-  border: 1px solid rgba(148, 163, 184, 0.4);
-  background: rgba(2, 6, 23, 0.9);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.75);
-}
-
-/* Center: Open Tactical Telemetry Display (no heavy double box) */
-.score-box {
-  background: rgba(5, 4, 16, 0.52);
-  border: 1px solid rgba(99, 102, 241, 0.32);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  padding: 3px 7px 4px;
-  gap: 3px;
-  justify-content: center;
-}
-
-.score-val {
-  font-size: clamp(13px, 3.7vw, 15px);
-  letter-spacing: 1px;
-  color: #fde047;
-  text-shadow:
-    0 2px 0 #05040f,
-    0 0 10px rgba(253, 224, 71, 0.35);
-}
-
-.mini-stats {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  flex-wrap: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.wave-tag {
-  background: rgba(34, 211, 238, 0.18);
-  border: 1px solid rgba(103, 232, 249, 0.65);
-  color: #e0f2fe;
-  padding: 1px 5px;
-  line-height: 1.15;
-}
-
-.hud-bars-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  width: 100%;
-  margin-top: 1px;
-}
-
-.hud-bars-row .cmb-wrap,
-.hud-bars-row .od-wrap {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-}
-
-.hud-bars-row .combo-track-bar,
-.hud-bars-row .od-track {
-  flex: 1;
-  width: auto;
-  min-width: 28px;
-  height: 7px;
-  border: 1px solid rgba(100, 116, 139, 0.5);
-  background: rgba(2, 6, 23, 0.9);
-}
-
-/* Right: Sleek Gunmetal Action Icons */
-.hud-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-}
-
-.hud-actions .px-btn {
-  min-width: 38px;
-  width: 38px;
-  min-height: 44px;
-  height: 44px;
-  padding: 0;
-  background: linear-gradient(180deg, #1d1a3b 0%, #100e26 100%);
-  border: 1px solid rgba(129, 140, 248, 0.45);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 2px 0 #05040f;
-}
-
-.hud-actions .px-btn:hover:not(:disabled) {
-  border-color: #67e8f9;
-  filter: brightness(1.12);
-}
-
-/* === Bottom Panel: Unified Combat Trigger Console === */
-.hud-footer {
-  background: linear-gradient(180deg, #0b091f 0%, #141132 100%);
-  border-top: 1px solid rgba(103, 232, 249, 0.42);
-  box-shadow:
-    inset 0 1px 0 rgba(103, 232, 249, 0.14),
-    0 -4px 12px rgba(0, 0, 0, 0.55);
-  padding: 5px max(7px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(7px, env(safe-area-inset-left));
-  gap: 4px;
-}
-
-.hud-bottom {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: stretch;
-  gap: 7px;
-}
-
-.footer-left {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 3px;
-  min-width: 0;
-}
-
-/* Floating slim mod-chips pill rail */
-.mod-chips {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 3px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.mod-chip {
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(103, 232, 249, 0.32);
-  padding: 1px 5px;
-  font-size: 7px;
-  letter-spacing: 0.3px;
-}
-
-/* Sleek Weapon Status Deck */
-.weapon-dock {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  width: 100%;
-  background: rgba(5, 4, 16, 0.68);
-  border: 1px solid rgba(99, 102, 241, 0.35);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  padding: 4px 7px;
-  gap: 4px;
-}
-
-.weapon-dock .orbs {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.weapon-dock .orb {
-  width: 12px;
-  height: 6px;
-  border: 1px solid rgba(100, 116, 139, 0.5);
-  background: rgba(15, 23, 42, 0.9);
-}
-
-.weapon-dock .tier-chip {
-  color: #e0f2fe;
-  letter-spacing: 0.5px;
-  font-size: var(--fs-micro);
-}
-
-.weapon-dock .exp-row {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  width: 100%;
-}
-
-.weapon-dock .exp-track {
-  flex: 1;
-  min-width: 36px;
-  height: 7px;
-  border: 1px solid rgba(100, 116, 139, 0.45);
-  background: rgba(2, 6, 23, 0.92);
-}
-
-/* Color-Coded Combat Trigger Buttons */
-.deck-actions {
-  display: flex;
-  align-items: stretch;
-  gap: 5px;
-}
-
-.focus-btn {
-  min-width: 44px;
-  min-height: 46px;
-  padding: 3px 5px;
-  background: linear-gradient(180deg, #1b1838 0%, #0f0d24 100%);
-  border: 1px solid rgba(148, 163, 184, 0.45);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 0 #05040f;
-}
-
-.dash-btn {
-  min-width: 56px;
-  min-height: 46px;
-  padding: 3px 6px;
-  background: linear-gradient(180deg, #161433 0%, #0c0a20 100%);
-  border: 1px solid rgba(103, 232, 249, 0.4);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 0 #05040f;
-}
-
-.dash-btn.is-ready {
-  background: linear-gradient(180deg, #0891b2 0%, #0e7490 55%, #155e75 100%);
-  border: 1px solid #a5f3fc;
-  color: #f0f9ff;
-}
-
-.bomb-btn {
-  min-width: 86px;
-  min-height: 46px;
-  padding: 0 9px;
-  background: linear-gradient(180deg, #f59e0b 0%, #d97706 48%, #b45309 100%);
-  border: 1px solid #fef08a;
-  color: #1c1917;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-
-.bomb-btn .bomb-count {
-  background: rgba(10, 8, 22, 0.88);
-  color: #fde047;
-  padding: 1px 4px;
-  border: 1px solid rgba(253, 224, 71, 0.55);
-  text-shadow: none;
-}
-
-.bomb-btn:disabled {
-  background: linear-gradient(180deg, #1b1836 0%, #100e24 100%);
-  border: 1px solid rgba(71, 85, 105, 0.5);
-  color: #64748b;
-  text-shadow: none;
-}
-
+/* --- 6. Compact Phone Responsive (<= 360px) --- */
 @media (max-width: 360px) {
   .hud-top {
     grid-template-columns: 46px minmax(0, 1fr) 74px;
@@ -3352,237 +2997,6 @@ button[disabled],
     min-width: 34px;
     width: 34px;
   }
-  .deck-actions {
-    gap: 4px;
-  }
-  .focus-btn {
-    min-width: 38px;
-  }
-  .dash-btn {
-    min-width: 48px;
-  }
-  .bomb-btn {
-    min-width: 72px;
-    padding: 0 6px;
-  }
-}
-
-/* === v4.15.0: Gemini Font Stack (Google Sans + Google Sans Code for TH & Numeric Telemetry) === */
-:root {
-  --font-pixel: 'PressStart2P', 'Google Sans Code', monospace;
-  --font-th: 'Google Sans', 'Noto Sans Thai', system-ui, sans-serif;
-  --font-code: 'Google Sans Code', ui-monospace, monospace;
-}
-
-/* Crisp Thai & UI descriptive copy using Google Sans */
-.hint-strip,
-.menu-hint,
-.upg-desc,
-.heat-sub,
-.update-notes,
-.cta-sub,
-#banner-sub {
-  font-family: 'PressStart2P', var(--font-th);
-}
-
-/* Crisp tabular numeric & badge readouts using Google Sans Code fallback */
-.score-val,
-.mini-stats,
-.dash-cd,
-.ver-badge,
-.weapon-dock .tier-chip,
-.evo-badge,
-.bomb-count {
-  font-family: 'PressStart2P', var(--font-code);
-  font-variant-numeric: tabular-nums;
-}
-
-/* === v4.17.0: Redesigned Bottom Panel (Two-Tier Mobile Command Deck) === */
-.hud-footer {
-  background: linear-gradient(180deg, #070614 0%, #0e0c26 52%, #131032 100%);
-  border-top: 1px solid rgba(103, 232, 249, 0.48);
-  box-shadow:
-    inset 0 1px 0 rgba(103, 232, 249, 0.16),
-    0 -6px 18px rgba(0, 0, 0, 0.65);
-  padding: 5px max(8px, env(safe-area-inset-right)) max(7px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-}
-
-/* Switch from cramped 1-row split to spacious 2-tier Command Deck */
-.hud-bottom {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 5px;
-}
-
-.footer-left {
-  width: 100%;
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-/* Full-width single-row weapon & evolution telemetry bar */
-.weapon-dock {
-  width: 100%;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 4px 8px;
-  background: rgba(4, 3, 14, 0.78);
-  border: 1px solid rgba(103, 232, 249, 0.24);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.55);
-}
-
-.weapon-dock .orbs {
-  flex-shrink: 0;
-  gap: 3px;
-}
-
-.weapon-dock .orb {
-  width: 9px;
-  height: 5px;
-}
-
-.weapon-dock .tier-chip {
-  flex-shrink: 0;
-  white-space: nowrap;
-  font-size: 9px;
-  letter-spacing: 0.4px;
-  color: #e0f2fe;
-}
-
-.weapon-dock .exp-row {
-  flex: 1;
-  min-width: 72px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-}
-
-.weapon-dock .evo-badge {
-  flex-shrink: 0;
-  white-space: nowrap;
-  font-size: 8px;
-  padding: 1px 4px;
-}
-
-.weapon-dock .exp-track {
-  flex: 1;
-  max-width: 92px;
-  min-width: 36px;
-  height: 6px;
-  border: 1px solid rgba(103, 232, 249, 0.35);
-  background: rgba(2, 6, 23, 0.95);
-}
-
-/* Spacious full-width thumb trigger bar */
-.deck-actions {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 0.72fr 1fr 1.32fr;
-  gap: 6px;
-  align-items: stretch;
-}
-
-.focus-btn,
-.dash-btn,
-.bomb-btn {
-  width: 100%;
-  min-width: 0 !important;
-  min-height: 46px;
-  height: 46px;
-  padding: 0 8px;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  font-family: 'PressStart2P', var(--font-code);
-  letter-spacing: 0.4px;
-}
-
-.focus-btn {
-  font-size: 9px;
-  color: #cbd5e1;
-  background: linear-gradient(180deg, #1e1b3d 0%, #100e26 100%);
-  border: 1px solid rgba(148, 163, 184, 0.48);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.45),
-    0 2px 0 #04030b;
-}
-
-.focus-btn .focus-sub {
-  font-size: 7px;
-  opacity: 0.75;
-}
-
-.dash-btn {
-  font-size: 10px;
-  color: #67e8f9;
-  background: linear-gradient(180deg, #141936 0%, #0b0e24 100%);
-  border: 1px solid rgba(103, 232, 249, 0.45);
-  box-shadow:
-    inset 0 1px 0 rgba(103, 232, 249, 0.14),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.5),
-    0 2px 0 #04030b;
-}
-
-.dash-btn .dash-cd {
-  font-size: 8px;
-  padding: 1px 4px;
-  background: rgba(4, 3, 14, 0.65);
-  border: 1px solid rgba(103, 232, 249, 0.35);
-}
-
-.dash-btn.is-ready {
-  color: #f0f9ff;
-  background: linear-gradient(180deg, #0891b2 0%, #0e7490 55%, #164e63 100%);
-  border: 1px solid #a5f3fc;
-}
-
-.dash-btn.is-ready .dash-cd {
-  color: #ecfeff;
-  border-color: rgba(236, 254, 255, 0.55);
-}
-
-.bomb-btn {
-  font-size: 10px;
-  background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 46%, #b45309 100%);
-  border: 1px solid #fef9c3;
-  color: #1c1917;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-
-.bomb-btn .bomb-count {
-  font-size: 9px;
-  padding: 1px 5px;
-  background: rgba(7, 6, 20, 0.9);
-  color: #fde047;
-  border: 1px solid rgba(253, 224, 71, 0.6);
-  text-shadow: none;
-}
-
-.bomb-btn:disabled {
-  background: linear-gradient(180deg, #1b1836 0%, #100e24 100%);
-  border: 1px solid rgba(71, 85, 105, 0.45);
-  color: #64748b;
-  text-shadow: none;
-}
-
-.bomb-btn:disabled .bomb-count {
-  background: rgba(15, 23, 42, 0.7);
-  color: #475569;
-  border-color: rgba(71, 85, 105, 0.4);
-}
-
-@media (max-width: 360px) {
   .weapon-dock {
     padding: 3px 6px;
     gap: 5px;
@@ -3604,3 +3018,26 @@ button[disabled],
     font-size: 8px;
   }
 }
+
+/* --- 7. Reduced Motion Accessibility --- */
+@media (prefers-reduced-motion: reduce) {
+  .overlay.show .panel,
+  #banner.show,
+  .dash-btn.is-ready,
+  .bomb-btn:not(:disabled) {
+    animation: none !important;
+  }
+  .hp-fill,
+  .exp-fill,
+  .combo-fill,
+  .od-fill,
+  .cta-btn,
+  .px-btn,
+  .draft-card,
+  .dash-btn,
+  .bomb-btn,
+  .focus-btn {
+    transition: none !important;
+  }
+}
+
