@@ -517,3 +517,70 @@
   letter-spacing: 0.1em;
   color: var(--mk-green);
 }
+
+/* Global Terminal CLI Unification Rules (v5.2.0) */
+html,
+body,
+#stage,
+.canvas-slot {
+  background-color: var(--mk-bg-deep);
+  border-color: var(--mk-line-term);
+}
+
+button,
+.cta-btn,
+.px-btn,
+.setting-btn,
+.backup-btn,
+.draft-card,
+.hangar-item,
+.ship-card,
+.gear-card,
+.medal-card,
+.hangar-buy-btn,
+.ship-select-btn,
+.mission-row,
+.bm-pill,
+.load-card,
+.load-bar-frame,
+.load-bar-fill {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+.hangar-item-title,
+.ship-name,
+.gear-name,
+.medal-name,
+.draft-name,
+.bm-name,
+.bm-price,
+.hangar-buy-btn,
+.ship-select-btn,
+.load-title,
+.load-sub {
+  font-family: var(--font-code);
+}
+
+.hangar-item-desc,
+.ship-desc,
+.gear-desc,
+.medal-desc,
+.draft-desc,
+.mission-row {
+  font-family: var(--font-th);
+}
+
+.hangar-buy-btn:not(:disabled),
+.ship-select-btn:not(:disabled) {
+  border: 1px solid var(--mk-green);
+  background: var(--mk-green-dim);
+  color: var(--mk-green);
+}
+
+.hangar-buy-btn:not(:disabled):active,
+.ship-select-btn:not(:disabled):active {
+  background: var(--mk-green);
+  color: #040604;
+}

@@ -1,3 +1,9 @@
+## [5.2.0] - 2026-12-27
+### Fixed
+- Unified **100% of the app** into the **Terminal CLI** theme by eliminating legacy purple-indigo `:root` tokens (`#070614`, `#121026`, `#1b1833`, `#2d2950`, `#3f3a6e`, `#6f6a99`, `#a9a4d1`), 13 legacy purple hex gradients, `backdrop-filter: blur(2px)`, and all `PressStart2P` UI `font-family` overrides in `src/style.css` and `index.html`.
+- Added strict global Terminal CLI rules (`0px` corners, zero shadows, `IBM Plex Mono` / `IBM Plex Sans Thai`, green phosphor action buttons) covering nested Hangar, Ship, Gear, Medal, Draft, Mission, Black Market, and Boot Splash elements in `src/styles/overlays-cockpit.css`.
+- Sprite pixel ink outlines inside canvas sprite modules remain untouched.
+
 ## [5.1.0] - 2026-12-27
 ### Changed
 - Reskinned the modular `src/styles/` UI layer into a pure **Terminal CLI** aesthetic (`tokens.css`, `hud-cockpit.css`, `overlays-cockpit.css`): sharp `0px` corners, matte CRT black (`#040604`–`#070b07`), zero blur/drop shadows, `1px` phosphor green/amber/cyan/crimson hairlines, inverted CLI active button states, `> ` command prefixes, and 100% **`IBM Plex Mono` + `IBM Plex Sans Thai`**.

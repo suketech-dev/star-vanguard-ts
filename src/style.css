@@ -14,21 +14,21 @@
 
 :root {
   /* Core Surfaces & Ink */
-  --void: #070614;
-  --ink: #0a0816;
+  --void: #040604;
+  --ink: #020302;
   --shadow-ink: #000000;
-  --surface-card: #121026;
-  --panel: #1b1833;
-  --panel-hi: #2d2950;
-  --panel-mid: #3f3a6e;
+  --surface-card: #070b07;
+  --panel: #0a100a;
+  --panel-hi: #111811;
+  --panel-mid: #1a241a;
 
   /* Borders & Neutral Text */
-  --edge: #6f6a99;
-  --edge-mid: #524b88;
-  --edge-hi: #a9a4d1;
+  --edge: #3f4d3f;
+  --edge-mid: #2c382c;
+  --edge-hi: #6ee7b7;
   --white: #ffffff;
   --text: #f8fafc;
-  --muted: #a9a4d1;
+  --muted: #9ca3af;
   --slate-hi: #cbd5e1;
   --slate: #94a3b8;
   --slate-dk: #475569;
@@ -94,7 +94,7 @@ html, body {
   height: 100dvh;
   background: var(--void);
   color: var(--text);
-  font-family: 'PressStart2P', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai', ui-monospace, monospace;
   font-smooth: never;
   -webkit-font-smoothing: none;
   overflow: hidden;
@@ -1011,7 +1011,7 @@ button:focus-visible {
   flex-shrink: 0;
   border-top: 2px solid var(--edge);
   box-shadow: 0 -2px 0 var(--shadow-ink);
-  background: linear-gradient(180deg, #090818 0%, var(--surface-card) 100%);
+  background: linear-gradient(180deg, #060906 0%, var(--surface-card) 100%);
   padding: 5px max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
 }
 
@@ -1198,7 +1198,7 @@ button:focus-visible {
   position: relative;
   z-index: 5;
   flex-shrink: 0;
-  background: linear-gradient(180deg, rgba(22, 18, 52, 0.92) 0%, rgba(7, 6, 20, 0.88) 100%);
+  background: linear-gradient(180deg, rgba(6, 9, 6, 0.94) 0%, rgba(4, 6, 4, 0.94) 100%);
   border-bottom: 2px solid var(--indigo-hi);
   box-shadow: 0 2px 0 var(--ink), inset 0 -1px 0 #312e81;
 }
@@ -2363,7 +2363,7 @@ button[disabled],
 .menu-panel .bm-bar {
   background: rgba(13, 12, 30, 0.92);
   border: 2px solid #4c467a;
-  box-shadow: 0 3px 0 #070614, inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 3px 0 #060906, inset 0 1px 0 rgba(255, 255, 255, 0.08);
   padding: 5px 7px 7px;
 }
 .menu-panel .bm-pill {
@@ -2382,7 +2382,7 @@ button[disabled],
 
 /* --- 1. Fonts (IBM Plex Stack: IBM Plex Sans Thai + IBM Plex Mono) --- */
 :root {
-  --font-pixel: 'PressStart2P', 'IBM Plex Mono', monospace;
+  --font-pixel: 'IBM Plex Mono', ui-monospace, monospace;
   --font-th: 'IBM Plex Sans Thai', system-ui, sans-serif;
   --font-code: 'IBM Plex Mono', ui-monospace, monospace;
 }
@@ -2394,7 +2394,7 @@ button[disabled],
 .update-notes,
 .cta-sub,
 #banner-sub {
-  font-family: 'PressStart2P', var(--font-th);
+  font-family: var(--font-th);
 }
 
 .score-val,
@@ -2404,7 +2404,7 @@ button[disabled],
 .weapon-dock .tier-chip,
 .evo-badge,
 .bomb-count {
-  font-family: 'PressStart2P', var(--font-code);
+  font-family: var(--font-code);
   font-variant-numeric: tabular-nums;
 }
 
@@ -2463,7 +2463,7 @@ button[disabled],
 
 /* --- 3. Head Panel (Glass-Steel Tactical Cockpit) --- */
 .hud-top-bar {
-  background: linear-gradient(180deg, #13102e 0%, #09071a 100%);
+  background: linear-gradient(180deg, #060906 0%, #060906 100%);
   border-bottom: 1px solid rgba(103, 232, 249, 0.42);
   box-shadow:
     inset 0 -1px 0 rgba(103, 232, 249, 0.14),
@@ -2590,7 +2590,7 @@ button[disabled],
   min-height: 44px;
   height: 44px;
   padding: 0;
-  background: linear-gradient(180deg, #1d1a3b 0%, #100e26 100%);
+  background: linear-gradient(180deg, #060906 0%, #060906 100%);
   border: 1px solid rgba(129, 140, 248, 0.45);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.1),
@@ -2609,7 +2609,7 @@ button[disabled],
 
 /* --- 4. Bottom Panel (Two-Tier Mobile Command Deck) --- */
 .hud-footer {
-  background: linear-gradient(180deg, #070614 0%, #0e0c26 52%, #131032 100%);
+  background: linear-gradient(180deg, #060906 0%, #060906 52%, #060906 100%);
   border-top: 1px solid rgba(103, 232, 249, 0.48);
   box-shadow:
     inset 0 1px 0 rgba(103, 232, 249, 0.16),
@@ -2750,7 +2750,7 @@ button[disabled],
   align-items: center;
   justify-content: center;
   gap: 5px;
-  font-family: 'PressStart2P', var(--font-code);
+  font-family: var(--font-code);
   letter-spacing: 0.4px;
   cursor: pointer;
 }
@@ -2758,7 +2758,7 @@ button[disabled],
 .focus-btn {
   font-size: 9px;
   color: #cbd5e1;
-  background: linear-gradient(180deg, #1e1b3d 0%, #100e26 100%);
+  background: linear-gradient(180deg, #060906 0%, #060906 100%);
   border: 1px solid rgba(148, 163, 184, 0.48);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.1),
@@ -2792,7 +2792,7 @@ button[disabled],
 .dash-btn {
   font-size: 10px;
   color: #67e8f9;
-  background: linear-gradient(180deg, #141936 0%, #0b0e24 100%);
+  background: linear-gradient(180deg, #060906 0%, #060906 100%);
   border: 1px solid rgba(103, 232, 249, 0.45);
   box-shadow:
     inset 0 1px 0 rgba(103, 232, 249, 0.14),
@@ -2841,7 +2841,7 @@ button[disabled],
 }
 
 .bomb-btn:disabled {
-  background: linear-gradient(180deg, #1b1836 0%, #100e24 100%);
+  background: linear-gradient(180deg, #060906 0%, #060906 100%);
   border: 1px solid rgba(71, 85, 105, 0.45);
   color: #64748b;
   text-shadow: none;
@@ -2924,8 +2924,8 @@ button[disabled],
 }
 
 .overlay {
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .overlay.show .panel {

@@ -1,7 +1,7 @@
 {
-  "version": "5.1.0",
+  "version": "5.2.0",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Terminal CLI UI Theme v5.1.0: เปลี่ยนดีไซน์ UI ทั้งเกมเป็นแนว Terminal CLI (ขอบเหลี่ยมคม 0px, พื้นดำด้าน CRT ไร้ blur/shadow, ปุ่ม invert สีเขียว/ฟ้า/ทอง, ฟอนต์ IBM Plex Mono + IBM Plex Sans Thai) โดยคง Logic เดิม 100%",
+  "notes": "Full Terminal CLI Unification v5.2.0: ล้างสีพื้นม่วง/น้ำเงินเก่าทั้งหมดใน :root และ style.css เปลี่ยนเป็นดำด้าน CRT (#040604–#0a100a), ถอด blur/shadow/PressStart2P ออกทั้งแอป, บังคับ 0px corners และ IBM Plex Mono + IBM Plex Sans Thai 100%",
   "downloadUrl": ""
 }
