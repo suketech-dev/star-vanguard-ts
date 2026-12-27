@@ -1,3 +1,7 @@
+## [4.24.0] - 2026-12-27
+### Changed
+- Upgraded `#hud-header` (Head Panel) and `#load-screen .load-card` to complete the **Glass-Steel Flight Deck** UI unification (`v4.21.0`–`v4.24.0`): obsidian glass bar, cyan bottom laser rail, rounded portrait frame, pill-shaped HP/CMB/OD/wave indicators, `Google Sans Code` `tabular-nums` telemetry, and rounded bevel Mute/Pause buttons.
+
 ## [4.23.0] - 2026-12-27
 ### Changed
 - Upgraded `#hud-footer` (Bottom Panel) to match the **Glass-Steel Flight Deck** design system (`v4.21.0`–`v4.22.0`): rounded `weapon-dock`, pill-shaped orbs/mod-chips/EXP bar, `Google Sans Code` `tabular-nums` badges, beveled `10px` radius `FOC` / `DASH` / `EMP` controls.

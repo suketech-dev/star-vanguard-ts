@@ -1,7 +1,7 @@
 {
-  "version": "4.23.0",
+  "version": "4.24.0",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Bottom Panel Upgrade v4.23.0: ปรับ #hud-footer ให้เข้าชุด Glass-Steel Flight Deck (ขอบโค้งมน, ปุ่ม FOC จัดแนวตั้งไม่เบียด, ปุ่ม DASH/EMP bevel พร้อมไอคอนสายฟ้าใหม่, ฟอนต์ Google Sans Code)",
+  "notes": "Head Panel & Boot Splash Upgrade v4.24.0: ปิดจ็อบ Glass-Steel Flight Deck ครบ 100% ทุกหน้าและทุกแถบ UI (#hud-header, #load-screen, #hud-footer, Main Menu และ 5 Overlays)",
   "downloadUrl": ""
 }
