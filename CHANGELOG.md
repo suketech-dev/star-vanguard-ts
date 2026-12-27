@@ -1,3 +1,8 @@
+## [5.1.0] - 2026-12-27
+### Changed
+- Reskinned the modular `src/styles/` UI layer into a pure **Terminal CLI** aesthetic (`tokens.css`, `hud-cockpit.css`, `overlays-cockpit.css`): sharp `0px` corners, matte CRT black (`#040604`–`#070b07`), zero blur/drop shadows, `1px` phosphor green/amber/cyan/crimson hairlines, inverted CLI active button states, `> ` command prefixes, and 100% **`IBM Plex Mono` + `IBM Plex Sans Thai`**.
+- Zero changes to game logic (`src/engine/`, `src/entities/`, `src/systems/`, `src/main.ts`, DOM IDs).
+
 ## [5.0.0] - 2026-12-27
 ### Changed
 - Rebuilt the entire UI styling into the **Tactical Mecha Cockpit (Minimal HUD)** design system while keeping **100% of game logic, `src/engine/`, `src/main.ts`, and DOM IDs untouched**.

@@ -1,7 +1,7 @@
 {
-  "version": "5.0.0",
+  "version": "5.1.0",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Tactical Mecha Cockpit UI Rebuild v5.0.0: รื้อโครงสร้าง CSS แยกเป็นโมดูล src/styles/ (tokens, hud-cockpit, overlays-cockpit) ดีไซน์ Minimal Cockpit เส้นบางเปิดพื้นที่ canvas สูงสุด พร้อม IBM Plex Sans Thai + IBM Plex Mono (Logic เดิม 100%)",
+  "notes": "Terminal CLI UI Theme v5.1.0: เปลี่ยนดีไซน์ UI ทั้งเกมเป็นแนว Terminal CLI (ขอบเหลี่ยมคม 0px, พื้นดำด้าน CRT ไร้ blur/shadow, ปุ่ม invert สีเขียว/ฟ้า/ทอง, ฟอนต์ IBM Plex Mono + IBM Plex Sans Thai) โดยคง Logic เดิม 100%",
   "downloadUrl": ""
 }
