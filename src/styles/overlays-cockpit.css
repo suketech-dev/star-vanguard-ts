@@ -28,8 +28,8 @@
 }
 
 #overlay-update .panel { border-color: var(--mk-line-amber); border-top-color: var(--mk-gold); }
-#overlay-draft .panel { border-color: rgba(192, 132, 252, 0.45); border-top-color: var(--mk-violet); }
-#overlay-gameover .panel { border-color: rgba(239, 68, 68, 0.5); border-top-color: var(--mk-rose); }
+#overlay-draft .panel { border-color: #525252; border-top-color: var(--mk-violet); }
+#overlay-gameover .panel { border-color: rgba(255, 59, 48, 0.68); border-top-color: var(--mk-rose); }
 
 #overlay-menu .menu-panel {
   min-height: min(100%, 740px);
@@ -134,7 +134,7 @@
   padding: 2px;
   border-radius: 0;
   border: 1px solid var(--mk-line);
-  background: #020302;
+  background: #000000;
   image-rendering: pixelated;
 }
 
@@ -168,7 +168,7 @@
 
 #overlay-menu .dock-hangar-btn:active {
   background: var(--mk-green);
-  color: #040604;
+  color: #000000;
 }
 
 /* Heat Stepper + Black Market */
@@ -188,7 +188,7 @@
   height: 32px;
   border-radius: 0;
   border: 1px solid var(--mk-line);
-  background: #0b100b;
+  background: #141414;
   color: var(--mk-ink);
   font-family: var(--font-code);
   box-shadow: none;
@@ -211,7 +211,7 @@
 #overlay-menu .bm-bar {
   padding: 8px;
   border-radius: 0;
-  border: 1px solid rgba(250, 204, 21, 0.36);
+  border: 1px solid #525252;
   background: var(--mk-bg-recess);
 }
 
@@ -241,7 +241,7 @@
   padding: 6px 3px;
   border-radius: 0;
   border: 1px solid var(--mk-line);
-  background: #040604;
+  background: #000000;
   font-family: var(--font-code);
   box-shadow: none;
 }
@@ -250,7 +250,7 @@
 #overlay-menu .bm-pill[aria-pressed='true'] {
   border-color: var(--mk-gold);
   background: var(--mk-gold);
-  color: #040604;
+  color: #000000;
 }
 
 /* Primary & Secondary Terminal Buttons */
@@ -261,7 +261,7 @@
   border-radius: 0;
   border: 1px solid var(--mk-gold);
   background: var(--mk-gold);
-  color: #040604;
+  color: #000000;
   font-family: var(--font-code);
   box-shadow: none;
   text-shadow: none;
@@ -271,7 +271,7 @@
   font-family: var(--font-code);
   font-size: 13px;
   font-weight: 700;
-  color: #040604;
+  color: #000000;
 }
 
 #overlay-menu .hero-cta-label::before {
@@ -283,7 +283,7 @@
   font-family: var(--font-th);
   font-size: 11px;
   font-weight: 600;
-  color: #18181b;
+  color: #27272a;
 }
 
 #overlay-pause .cta-btn.secondary,
@@ -313,13 +313,13 @@
 
 #overlay-menu .mode-card.rush {
   border: 1px solid var(--mk-rose);
-  background: rgba(239, 68, 68, 0.16);
-  color: #fca5a5;
+  background: rgba(255, 59, 48, 0.14);
+  color: #ff3b30;
 }
 
 #overlay-menu .mode-card.daily {
   border: 1px solid var(--mk-cyan);
-  background: rgba(56, 189, 248, 0.16);
+  background: rgba(244, 244, 245, 0.08);
   color: var(--mk-cyan-bright);
 }
 
@@ -372,7 +372,7 @@
   min-height: 34px;
   border-radius: 0;
   border: 1px solid var(--mk-line);
-  background: #040604;
+  background: #000000;
   color: var(--mk-ink);
   font-family: var(--font-code);
   font-size: 9px;
@@ -470,7 +470,7 @@
 #overlay-hangar .hangar-tab.active {
   border-color: var(--mk-green);
   background: var(--mk-green);
-  color: #040604;
+  color: #000000;
 }
 
 #overlay-hangar .hangar-item,
@@ -582,5 +582,5 @@ button,
 .hangar-buy-btn:not(:disabled):active,
 .ship-select-btn:not(:disabled):active {
   background: var(--mk-green);
-  color: #040604;
+  color: #000000;
 }

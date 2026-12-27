@@ -123,7 +123,7 @@
 #banner {
   border-top: 1px solid var(--mk-green);
   border-bottom: 1px solid var(--mk-green);
-  background: rgba(4, 6, 4, 0.88);
+  background: rgba(0, 0, 0, 0.90);
   backdrop-filter: none;
 }
 
@@ -243,7 +243,7 @@
 
 /* Inverted CLI cursor highlight when active */
 #hud-footer .focus-btn.is-active {
-  color: #040604;
+  color: #000000;
   background: var(--mk-cyan);
   border-color: var(--mk-cyan);
   box-shadow: none;
@@ -251,7 +251,7 @@
 }
 
 #hud-footer .focus-btn.is-active .focus-sub {
-  color: #040604;
+  color: #000000;
 }
 
 #hud-footer .dash-btn {
@@ -273,21 +273,21 @@
 }
 
 #hud-footer .dash-btn.is-ready {
-  color: #040604;
+  color: #000000;
   background: var(--mk-green);
   border-color: var(--mk-green);
   box-shadow: none;
 }
 
 #hud-footer .dash-btn.is-ready .dash-cd {
-  color: #040604;
-  border-color: #040604;
+  color: #000000;
+  border-color: #000000;
 }
 
 #hud-footer .bomb-btn {
   gap: 6px;
   font-size: 10px;
-  color: #040604;
+  color: #000000;
   background: var(--mk-gold);
   border: 1px solid var(--mk-gold);
   box-shadow: none;
@@ -301,9 +301,9 @@
   font-size: 9.5px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  background: #040604;
+  background: #000000;
   color: var(--mk-gold);
-  border: 1px solid #040604;
+  border: 1px solid #000000;
 }
 
 #hud-footer .bomb-btn:disabled {

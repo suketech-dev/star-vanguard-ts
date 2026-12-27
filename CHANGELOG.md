@@ -1,3 +1,9 @@
+## [5.3.0] - 2026-12-28
+### Changed
+- Reskinned the entire UI chrome into **Hybrid Monochrome** (`#000000` / `#0a0a0a` / `#141414` surfaces, `#27272a` / `#525252` zinc hairlines, `#f4f4f5` alabaster ink, inverted white-bg/black-text active states) while reserving **`#ff3b30`** as the sole danger/alert signal color (Game Over, Boss Rush, danger cues).
+- Updated `index.html` inline backgrounds, combo readout, and HUD SVG icons to pure monochrome.
+- Kept canvas playfield bullets and sprite colors un-filtered so enemy projectiles remain crisp and unmistakable during dense bullet-hell waves. Zero logic changes.
+
 ## [5.2.0] - 2026-12-27
 ### Fixed
 - Unified **100% of the app** into the **Terminal CLI** theme by eliminating legacy purple-indigo `:root` tokens (`#070614`, `#121026`, `#1b1833`, `#2d2950`, `#3f3a6e`, `#6f6a99`, `#a9a4d1`), 13 legacy purple hex gradients, `backdrop-filter: blur(2px)`, and all `PressStart2P` UI `font-family` overrides in `src/style.css` and `index.html`.
