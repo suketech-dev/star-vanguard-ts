@@ -1,7 +1,7 @@
 {
-  "version": "4.20.1",
+  "version": "4.21.0",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Hotfix v4.20.1: Reset focusHeld on Pause, Draft, Checkpoint, Game Over, and Start Run",
+  "notes": "Main Menu Redesign v4.21.0 (Edge-to-Edge Flight Deck): ปลดกรอบกล่องซ้อน เพิ่มพื้นที่หายใจให้ฉากอวกาศ ปรับ Telemetry Strip / Ship Dock / Heat Stepper / Black Market pills / Launch Deck และเพิ่มคำใบ้ FOC + sync focusHeld reset",
   "downloadUrl": ""
 }

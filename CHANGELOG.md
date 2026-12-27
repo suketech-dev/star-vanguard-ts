@@ -1,6 +1,9 @@
-## [4.20.1] - 2026-12-27
+## [4.21.0] - 2026-12-27
+### Changed
+- Redesigned `#overlay-menu` into an **Edge-to-Edge Flight Deck** layout (removed heavy box-soup outer borders, translucent top/bottom gradient letting the deep-space background breathe, compact telemetry strip, glass-steel Ship Dock with spotlight preview, slim Heat stepper, compact Black Market pills, beveled `PLAY ARCADE` / `BOSS RUSH` / `DAILY RUN` launch deck).
+- Updated Main Menu hint strip in `index.html` to include color-coded **`FOC`**, **`DASH`**, and **`EMP`** badges and raised Thai micro-labels to `>=11px`.
 ### Fixed
-- Reset `focusHeld = false` on `startRun`, `togglePause`, `pauseIfPlaying`, `restoreOtaCheckpoint`, `GAMEOVER`, and `DRAFT` transitions in `src/engine/GameEngine.ts`.
+- Synced `focusHeld = false` reset across `startRun`, `togglePause`, `pauseIfPlaying`, `restoreOtaCheckpoint`, `GAMEOVER`, and `DRAFT` transitions in `src/engine/GameEngine.ts` (parity with Termux `v4.20.1`).
 
 # Changelog
 
