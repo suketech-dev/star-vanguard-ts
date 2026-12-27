@@ -90,7 +90,7 @@ html, body {
   height: 100dvh;
   background: var(--void);
   color: var(--text);
-  font-family: 'PressStart2P', 'Google Sans', 'Noto Sans Thai', system-ui, sans-serif;
+  font-family: 'PressStart2P', 'IBM Plex Sans Thai', system-ui, sans-serif;
   font-smooth: never;
   -webkit-font-smoothing: none;
   overflow: hidden;
@@ -2376,11 +2376,11 @@ button[disabled],
 /* === v4.20.0: Consolidated Arcade Cockpit, Proportions, Motion & Font System === */
 /* Preserves final winning styles of v4.7.0–v4.17.0 with zero duplicate overrides. */
 
-/* --- 1. Fonts (Gemini Stack: Google Sans + Google Sans Code) --- */
+/* --- 1. Fonts (IBM Plex Stack: IBM Plex Sans Thai + IBM Plex Mono) --- */
 :root {
-  --font-pixel: 'PressStart2P', 'Google Sans Code', monospace;
-  --font-th: 'Google Sans', 'Noto Sans Thai', system-ui, sans-serif;
-  --font-code: 'Google Sans Code', ui-monospace, monospace;
+  --font-pixel: 'PressStart2P', 'IBM Plex Mono', monospace;
+  --font-th: 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --font-code: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
 .hint-strip,

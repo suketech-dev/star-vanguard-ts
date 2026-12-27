@@ -1,4 +1,4 @@
-export const APP_VERSION = '4.24.0';
+export const APP_VERSION = '4.25.0';
 
 export interface UpdateCheckResult {
   readonly version: string;

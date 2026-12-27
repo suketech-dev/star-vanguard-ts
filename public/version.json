@@ -1,7 +1,7 @@
 {
-  "version": "4.24.0",
+  "version": "4.25.0",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Head Panel & Boot Splash Upgrade v4.24.0: ปิดจ็อบ Glass-Steel Flight Deck ครบ 100% ทุกหน้าและทุกแถบ UI (#hud-header, #load-screen, #hud-footer, Main Menu และ 5 Overlays)",
+  "notes": "IBM Plex Font Stack v4.25.0: ถอด Google Sans / Google Sans Code / Noto Sans Thai ออกทั้งหมด เปลี่ยนเป็น IBM Plex Sans Thai + IBM Plex Mono (คง PressStart2P สำหรับหัวข้อ/ปุ่มอังกฤษ 16-bit)",
   "downloadUrl": ""
 }

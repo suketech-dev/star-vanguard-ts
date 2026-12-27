@@ -1,3 +1,7 @@
+## [4.25.0] - 2026-12-27
+### Changed
+- Replaced `Google Sans`, `Google Sans Code`, and `Noto Sans Thai` completely with **`IBM Plex Sans Thai`** + **`IBM Plex Mono`** in `index.html` and `src/style.css` (`--font-pixel`, `--font-th`, `--font-code`), keeping `PressStart2P` for 16-bit English headers and buttons.
+
 ## [4.24.0] - 2026-12-27
 ### Changed
 - Upgraded `#hud-header` (Head Panel) and `#load-screen .load-card` to complete the **Glass-Steel Flight Deck** UI unification (`v4.21.0`–`v4.24.0`): obsidian glass bar, cyan bottom laser rail, rounded portrait frame, pill-shaped HP/CMB/OD/wave indicators, `Google Sans Code` `tabular-nums` telemetry, and rounded bevel Mute/Pause buttons.
