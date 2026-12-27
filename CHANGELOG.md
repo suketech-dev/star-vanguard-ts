@@ -1,3 +1,7 @@
+## [4.20.1] - 2026-12-27
+### Fixed
+- Reset `focusHeld = false` on `startRun`, `togglePause`, `pauseIfPlaying`, `restoreOtaCheckpoint`, `GAMEOVER`, and `DRAFT` transitions in `src/engine/GameEngine.ts`.
+
 # Changelog
 
 All notable changes to **STAR VANGUARD (`star-vanguard-ts`)** are documented in this file.

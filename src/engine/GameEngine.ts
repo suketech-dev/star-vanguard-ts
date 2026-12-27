@@ -262,6 +262,7 @@ export class GameEngine {
     this.activeHeat =
       this.runMode === 'arcade' ? clampHeatLevel(this.save.selectedHeat, maxUnlocked) : 0;
     this.mode = 'PLAYING';
+    this.focusHeld = false;
     this.score = 0;
     this.kills = 0;
     this.scrapCount = 0;
@@ -388,6 +389,7 @@ export class GameEngine {
   togglePause(): void {
     if (this.mode === 'PLAYING') {
       this.mode = 'PAUSED';
+      this.focusHeld = false;
       this.input.clearDrag();
       this.syncBgm();
       this.flushSave();
@@ -405,6 +407,7 @@ export class GameEngine {
   pauseIfPlaying(): void {
     if (this.mode === 'PLAYING') {
       this.mode = 'PAUSED';
+      this.focusHeld = false;
       this.input.clearDrag();
       this.syncBgm();
       this.flushSave();
@@ -544,6 +547,7 @@ export class GameEngine {
     this.boss.reset();
     this.bg.reset();
     this.input.clearDrag();
+    this.focusHeld = false;
     this.enemies = [];
     this.powerUps = [];
     this.meteorWarnings = [];
@@ -1312,6 +1316,7 @@ export class GameEngine {
 
     if (this.player.hp <= 0) {
       this.mode = 'GAMEOVER';
+      this.focusHeld = false;
       this.syncBgm();
       const stats = this.getRunStats();
       const rank = evaluateRunRank(stats);
@@ -1777,6 +1782,7 @@ export class GameEngine {
           if (rolled.length > 0) {
             this.draftChoices = rolled.map((m) => m.id);
             this.mode = 'DRAFT';
+            this.focusHeld = false;
             this.input.clearDrag();
             this.syncBgm();
             this.flushSave();

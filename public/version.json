@@ -1,7 +1,7 @@
 {
-  "version": "4.20.0",
+  "version": "4.20.1",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "CSS Consolidation Refactor v4.20.0: กวาดรวม CSS patch ซ้ำตั้งแต่ v4.7.0–v4.17.0 เหลือชุดเดียวสะอาดตา ลดขนาดไฟล์ ~700 บรรทัดโดยคงหน้าตาและฟีเจอร์เหมือนเดิม 100%",
+  "notes": "Hotfix v4.20.1: Reset focusHeld on Pause, Draft, Checkpoint, Game Over, and Start Run",
   "downloadUrl": ""
 }
