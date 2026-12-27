@@ -1,3 +1,11 @@
+## [5.5.0] - 2026-12-28
+### Changed
+- Converted all character & ship sprite modules to **Hybrid Monochrome**:
+  - `src/systems/ShipSprites.ts`: converted all 5 player ships to crisp silver/alabaster/charcoal monochrome with full specular shading preserved.
+  - `src/systems/MonsterSprites.ts`: converted enemy hulls to darker gunmetal-charcoal grayscale for sharp contrast against the player, preserving vivid hostile red cores/eyes as **`#ff3b30` / `#ff6961`**.
+  - `src/ui/PortraitCanvas.ts`: converted all 5 pilot portraits to monochrome grayscale with **`#ff3b30`** danger visor accents.
+- Zero gameplay logic or hitbox changes.
+
 ## [5.4.0] - 2026-12-28
 ### Changed
 - Extended **Hybrid Monochrome** across the **entire system**:

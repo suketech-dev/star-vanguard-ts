@@ -1,7 +1,7 @@
 {
-  "version": "5.4.0",
+  "version": "5.5.0",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Full-System Hybrid Monochrome v5.4.0: ครบทั้งระบบตั้งแต่ manifest/theme-color, canvas title banners, BackgroundFX ฉากหลังอวกาศ/ภูมิประเทศขาว-ดำ, UI ทั้งแอป, จนถึง GAME OVER แดง #ff3b30 (คงสีกระสุนศัตรู/Power-ups ชัดเจน)",
+  "notes": "Sprite & Portrait Hybrid Monochrome v5.5.0: ปรับ ShipSprites เป็นขาว-เงิน-ดำ, PortraitCanvas เป็นขาว-ดำ (แดงเตือนเมื่อวิกฤต), MonsterSprites เป็นเทาเข้ม-ดำ พร้อมตา/แกนแดง #ff3b30",
   "downloadUrl": ""
 }

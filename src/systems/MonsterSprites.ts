@@ -33,15 +33,15 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
   spider: {
     oddCenter: false,
     palette: {
-      k: '#0a0816', // ink outline
-      d: '#3b0724', // deep indigo shadow
-      b: '#1d4ed8', // cobalt base
-      m: '#0284c7', // ocean mid
-      l: '#38bdf8', // cyan highlight
-      s: '#bae6fd', // specular glint
-      g: '#4ade80', // neon green eye
-      y: '#fde047', // gold center eye
-      w: '#ffffff', // ivory fang
+      k: '#000000', // ink outline
+      d: '#141414', // deep indigo shadow
+      b: '#3e3e3e', // cobalt base
+      m: '#4f4f4f', // ocean mid
+      l: '#7a7a7a', // cyan highlight
+      s: '#ababab', // specular glint
+      g: '#828282', // neon green eye
+      y: '#a8a8a8', // gold center eye
+      w: '#c7c7c7', // ivory fang
     },
     frames: [
       [
@@ -91,15 +91,15 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
   cruiser: {
     oddCenter: false,
     palette: {
-      k: '#0a0816',
-      d: '#052e16',
-      b: '#0f766e',
-      m: '#2dd4bf',
-      l: '#86efac',
-      s: '#dcfce7',
-      y: '#fde047',
-      r: '#f43f5e',
-      w: '#ffffff',
+      k: '#000000',
+      d: '#181818',
+      b: '#434343',
+      m: '#7d7d7d',
+      l: '#9c9c9c',
+      s: '#bbbbbb',
+      y: '#a8a8a8',
+      r: '#ff6961',
+      w: '#c7c7c7',
     },
     frames: [
       [
@@ -157,14 +157,14 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
   chaser: {
     oddCenter: false,
     palette: {
-      k: '#0a0816',
-      d: '#4c0519',
-      b: '#9f1239',
-      m: '#e11d48',
-      l: '#fb7185',
-      h: '#e2e8f0', // horn
-      y: '#fde047', // eye
-      w: '#ffffff', // fang
+      k: '#000000',
+      d: '#161616',
+      b: '#ff3b30',
+      m: '#ff3b30',
+      l: '#ff6961',
+      h: '#b4b4b4', // horn
+      y: '#a8a8a8', // eye
+      w: '#c7c7c7', // fang
     },
     frames: [
       [
@@ -214,14 +214,14 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
   chaser_lock: {
     oddCenter: false,
     palette: {
-      k: '#0a0816',
-      d: '#78350f',
-      b: '#d97706',
-      m: '#f59e0b',
-      l: '#fde047',
-      h: '#ffffff',
-      y: '#ffffff',
-      w: '#ffffff',
+      k: '#000000',
+      d: '#363636',
+      b: '#6a6a6a',
+      m: '#828282',
+      l: '#a8a8a8',
+      h: '#c7c7c7',
+      y: '#c7c7c7',
+      w: '#c7c7c7',
     },
     frames: [
       [
@@ -271,16 +271,16 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
   turret: {
     oddCenter: false,
     palette: {
-      k: '#0a0816',
-      d: '#3b0764',
-      b: '#6b21a8',
-      m: '#9333ea',
-      l: '#c084fc',
-      s: '#f3e8ff',
-      e: '#fef9c3', // sclera
-      i: '#f59e0b', // iris
-      r: '#dc2626', // iris rim
-      w: '#ffffff', // glint
+      k: '#000000',
+      d: '#1a1a1a',
+      b: '#373737',
+      m: '#4e4e4e',
+      l: '#808080',
+      s: '#bababa',
+      e: '#bfbfbf', // sclera
+      i: '#828282', // iris
+      r: '#ff3b30', // iris rim
+      w: '#c7c7c7', // glint
     },
     frames: [
       [
@@ -338,16 +338,16 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
   turret_charge: {
     oddCenter: false,
     palette: {
-      k: '#0a0816',
-      d: '#3b0764',
-      b: '#86198f',
-      m: '#d946ef',
-      l: '#d8b4fe',
-      s: '#ffffff',
-      e: '#fef08a',
-      i: '#f43f5e',
-      r: '#9f1239',
-      w: '#ffffff',
+      k: '#000000',
+      d: '#1a1a1a',
+      b: '#373737',
+      m: '#686868',
+      l: '#9b9b9b',
+      s: '#c7c7c7',
+      e: '#b5b5b5',
+      i: '#ff6961',
+      r: '#ff3b30',
+      w: '#c7c7c7',
     },
     frames: [
       [
@@ -381,15 +381,15 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
   shielder: {
     oddCenter: false,
     palette: {
-      k: '#0a0816',
-      d: '#0f172a',
-      b: '#1e3a8a',
-      m: '#2563eb',
-      l: '#38bdf8',
-      s: '#bae6fd',
-      c: '#67e8f9', // crystal pincer
-      r: '#f43f5e', // red eye
-      w: '#ffffff',
+      k: '#000000',
+      d: '#000000',
+      b: '#2e2e2e',
+      m: '#4b4b4b',
+      l: '#7a7a7a',
+      s: '#ababab',
+      c: '#989898', // crystal pincer
+      r: '#ff6961', // red eye
+      w: '#c7c7c7',
     },
     frames: [
       [
@@ -441,17 +441,17 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
   carrier: {
     oddCenter: false,
     palette: {
-      k: '#0a0816',
-      d: '#451a03',
-      b: '#92400e',
-      m: '#d97706',
-      l: '#f59e0b',
-      y: '#fde047', // crown gold
-      e: '#0f766e', // egg sac dark
-      g: '#2dd4bf', // egg sac mid
-      v: '#86efac', // egg sac highlight
-      c: '#67e8f9', // queen eye
-      w: '#ffffff',
+      k: '#000000',
+      d: '#1c1c1c',
+      b: '#ff3b30',
+      m: '#6a6a6a',
+      l: '#828282',
+      y: '#a8a8a8', // crown gold
+      e: '#434343', // egg sac dark
+      g: '#7d7d7d', // egg sac mid
+      v: '#9c9c9c', // egg sac highlight
+      c: '#989898', // queen eye
+      w: '#c7c7c7',
     },
     frames: [
       [
@@ -515,17 +515,17 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
   carrier_launch: {
     oddCenter: false,
     palette: {
-      k: '#0a0816',
-      d: '#451a03',
-      b: '#92400e',
-      m: '#d97706',
-      l: '#f59e0b',
-      y: '#fde047',
-      e: '#2dd4bf',
-      g: '#4ade80',
-      v: '#dcfce7',
-      c: '#67e8f9',
-      w: '#ffffff',
+      k: '#000000',
+      d: '#1c1c1c',
+      b: '#ff3b30',
+      m: '#6a6a6a',
+      l: '#828282',
+      y: '#a8a8a8',
+      e: '#7d7d7d',
+      g: '#828282',
+      v: '#bbbbbb',
+      c: '#989898',
+      w: '#c7c7c7',
     },
     frames: [
       [
@@ -562,15 +562,15 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
   chest: {
     oddCenter: false,
     palette: {
-      k: '#0a0816',
-      d: '#78350f', // wood dark
-      b: '#b45309', // wood mid
-      m: '#d97706', // wood lit
-      g: '#f59e0b', // gold trim
-      y: '#fde047', // gold highlight / eye
-      r: '#e11d48', // mimic tongue
-      p: '#fb7185', // tongue highlight
-      w: '#ffffff', // sharp teeth
+      k: '#000000',
+      d: '#363636', // wood dark
+      b: '#ff3b30', // wood mid
+      m: '#6a6a6a', // wood lit
+      g: '#828282', // gold trim
+      y: '#a8a8a8', // gold highlight / eye
+      r: '#ff3b30', // mimic tongue
+      p: '#ff6961', // tongue highlight
+      w: '#c7c7c7', // sharp teeth
     },
     frames: [
       [
@@ -616,14 +616,14 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
   meteor: {
     oddCenter: false,
     palette: {
-      k: '#0a0816',
-      o: '#ea580c', // flame outer
-      f: '#f97316', // flame mid
-      y: '#fde047', // flame core
-      d: '#292524', // volcanic rock dark
-      b: '#57534e', // rock mid
-      l: '#a8a29e', // skull highlight
-      w: '#fef9c3', // glowing teeth
+      k: '#000000',
+      o: '#ff6961', // flame outer
+      f: '#ff6961', // flame mid
+      y: '#a8a8a8', // flame core
+      d: '#1e1e1e', // volcanic rock dark
+      b: '#414141', // rock mid
+      l: '#7f7f7f', // skull highlight
+      w: '#bfbfbf', // glowing teeth
     },
     frames: [
       [
@@ -673,15 +673,15 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
   wyvern: {
     oddCenter: false,
     palette: {
-      k: '#0a0816',
-      d: '#450a0a', // deep scale shadow
-      b: '#991b1b', // crimson scale
-      m: '#dc2626', // bright scale
-      l: '#f87171', // scale rim
-      o: '#f97316', // wing fire / maw
-      g: '#f59e0b', // gold horn/claw
-      y: '#fde047', // bright gold / eye
-      w: '#ffffff', // fang / glint
+      k: '#000000',
+      d: '#161616', // deep scale shadow
+      b: '#ff3b30', // crimson scale
+      m: '#ff3b30', // bright scale
+      l: '#ff6961', // scale rim
+      o: '#ff6961', // wing fire / maw
+      g: '#828282', // gold horn/claw
+      y: '#a8a8a8', // bright gold / eye
+      w: '#c7c7c7', // fang / glint
     },
     frames: [
       [
@@ -751,15 +751,15 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
   void_fiend: {
     oddCenter: false,
     palette: {
-      k: '#0a0816',
-      d: '#3b0724', // abyssal shadow
-      b: '#4c1d95', // deep violet
-      m: '#7c3aed', // royal purple
-      l: '#a78bfa', // lavender rim
-      c: '#06b6d4', // cyan glow
-      s: '#67e8f9', // bright cyan
-      h: '#e2e8f0', // bone horn
-      w: '#ffffff', // fang / sparkle
+      k: '#000000',
+      d: '#141414', // abyssal shadow
+      b: '#2c2c2c', // deep violet
+      m: '#4d4d4d', // royal purple
+      l: '#7d7d7d', // lavender rim
+      c: '#686868', // cyan glow
+      s: '#989898', // bright cyan
+      h: '#b4b4b4', // bone horn
+      w: '#c7c7c7', // fang / sparkle
     },
     frames: [
       [
@@ -823,16 +823,16 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
   boss_kraken_body: {
     oddCenter: false,
     palette: {
-      k: '#0a0816',
-      d: '#3b0724', // deep abyss indigo
-      b: '#3730a3', // kraken hide
-      m: '#4f46e5', // mid ridge
-      l: '#818cf8', // highlight
-      c: '#38bdf8', // bio-luminescent spots
-      s: '#bae6fd', // bright spot glint
-      r: '#f43f5e', // angry eye / beak glow
-      y: '#fde047', // glowing pupil / phase 2
-      w: '#ffffff', // fangs / specular
+      k: '#000000',
+      d: '#141414', // deep abyss indigo
+      b: '#313131', // kraken hide
+      m: '#474747', // mid ridge
+      l: '#747474', // highlight
+      c: '#7a7a7a', // bio-luminescent spots
+      s: '#ababab', // bright spot glint
+      r: '#ff6961', // angry eye / beak glow
+      y: '#a8a8a8', // glowing pupil / phase 2
+      w: '#c7c7c7', // fangs / specular
     },
     frames: [
       [
@@ -912,14 +912,14 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
   boss_phoenix_body: {
     oddCenter: false,
     palette: {
-      k: '#0a0816',
-      d: '#7c2d12', // ember shadow
-      b: '#c2410c', // deep flame
-      m: '#ea580c', // bright orange
-      o: '#f59e0b', // amber gold
-      y: '#fde047', // solar gold
-      w: '#ffffff', // white-hot core
-      r: '#f43f5e', // fierce ruby eye
+      k: '#000000',
+      d: '#333333', // ember shadow
+      b: '#ff3b30', // deep flame
+      m: '#ff6961', // bright orange
+      o: '#828282', // amber gold
+      y: '#a8a8a8', // solar gold
+      w: '#c7c7c7', // white-hot core
+      r: '#ff6961', // fierce ruby eye
     },
     frames: [
       [
@@ -1003,13 +1003,13 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
   boss_phoenix_wing: {
     mirrored: false,
     palette: {
-      k: '#0a0816',
-      d: '#7c2d12',
-      b: '#c2410c',
-      m: '#ea580c',
-      o: '#f59e0b',
-      y: '#fde047',
-      w: '#ffffff',
+      k: '#000000',
+      d: '#333333',
+      b: '#ff3b30',
+      m: '#ff6961',
+      o: '#828282',
+      y: '#a8a8a8',
+      w: '#c7c7c7',
     },
     frames: [
       [
@@ -1067,16 +1067,16 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
   boss_hydra_body: {
     oddCenter: false,
     palette: {
-      k: '#0a0816',
-      d: '#2e1065', // deep void purple
-      b: '#4a044e', // serpent scale dark
-      m: '#86198f', // serpent scale mid
-      l: '#d946ef', // scale highlight
-      s: '#d8b4fe', // specular
-      g: '#0f766e', // venom dark
-      v: '#4ade80', // venom neon
-      y: '#fde047', // reptile eye
-      w: '#ffffff', // giant fang
+      k: '#000000',
+      d: '#1b1b1b', // deep void purple
+      b: '#1a1a1a', // serpent scale dark
+      m: '#373737', // serpent scale mid
+      l: '#686868', // scale highlight
+      s: '#9b9b9b', // specular
+      g: '#434343', // venom dark
+      v: '#828282', // venom neon
+      y: '#a8a8a8', // reptile eye
+      w: '#c7c7c7', // giant fang
     },
     frames: [
       [
@@ -1150,15 +1150,15 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
   boss_hydra_head: {
     oddCenter: false,
     palette: {
-      k: '#0a0816',
-      d: '#2e1065',
-      b: '#4a044e',
-      m: '#86198f',
-      l: '#d946ef',
-      s: '#d8b4fe',
-      v: '#4ade80',
-      y: '#fde047',
-      w: '#ffffff',
+      k: '#000000',
+      d: '#1b1b1b',
+      b: '#1a1a1a',
+      m: '#373737',
+      l: '#686868',
+      s: '#9b9b9b',
+      v: '#828282',
+      y: '#a8a8a8',
+      w: '#c7c7c7',
     },
     frames: [
       [
@@ -1187,17 +1187,17 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
   boss_eldritch_body: {
     oddCenter: false,
     palette: {
-      k: '#0a0816',
-      d: '#3b0724', // outer eldritch flesh
-      b: '#4c1d95', // purple sinew
-      m: '#86198f', // ridged flesh
-      l: '#c084fc', // highlight
-      c: '#9f1239', // bloodshot veins
-      r: '#dc2626', // crimson iris
-      o: '#f59e0b', // fiery inner iris
-      y: '#fde047', // golden iris flare
-      e: '#fef9c3', // sclera
-      w: '#ffffff', // glossy eye glint
+      k: '#000000',
+      d: '#141414', // outer eldritch flesh
+      b: '#2c2c2c', // purple sinew
+      m: '#373737', // ridged flesh
+      l: '#808080', // highlight
+      c: '#ff3b30', // bloodshot veins
+      r: '#ff3b30', // crimson iris
+      o: '#828282', // fiery inner iris
+      y: '#a8a8a8', // golden iris flare
+      e: '#bfbfbf', // sclera
+      w: '#c7c7c7', // glossy eye glint
     },
     frames: [
       [
@@ -1271,13 +1271,13 @@ export const MONSTER_SPRITES: Record<string, SpriteDef> = {
   boss_watcher_eye: {
     oddCenter: false,
     palette: {
-      k: '#0a0816',
-      b: '#4a044e',
-      l: '#d946ef',
-      e: '#fef9c3',
-      r: '#f43f5e',
-      y: '#fde047',
-      w: '#ffffff',
+      k: '#000000',
+      b: '#1a1a1a',
+      l: '#686868',
+      e: '#bfbfbf',
+      r: '#ff6961',
+      y: '#a8a8a8',
+      w: '#c7c7c7',
     },
     frames: [
       [
@@ -1326,8 +1326,8 @@ function bakeCanvas(
       if (ch === '.' || ch === ' ') continue;
       const color = flash
         ? ch === 'k'
-          ? '#0a0816'
-          : '#ffffff'
+          ? '#000000'
+          : '#c7c7c7'
         : palette[ch];
       if (!color) continue;
       c.fillStyle = color;
@@ -1382,8 +1382,8 @@ export function drawMonsterSprite(
           if (ch === '.' || ch === ' ') continue;
           const color = flash
             ? ch === 'k'
-              ? '#0a0816'
-              : '#ffffff'
+              ? '#000000'
+              : '#c7c7c7'
             : def.palette[ch];
           if (!color) continue;
           ctx.fillStyle = color;
