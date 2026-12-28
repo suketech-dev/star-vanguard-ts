@@ -62,13 +62,13 @@ export function renderGameScene(
     const mx = Math.floor(mw.x);
     const blink = Math.floor(mw.timer * 14) % 2 === 0;
     for (let ly = 32; ly < 160; ly += 10) {
-      BackgroundFX.pRect(ctx, mx, ly, 1, 4, blink ? '#ff6961' : '#3a3a3a');
+      BackgroundFX.pRect(ctx, mx, ly, 1, 4, blink ? '#f43f5e' : '#7f1d1d');
     }
     if (blink) {
-      BackgroundFX.pRect(ctx, mx - 6, 17, 12, 12, '#000000');
-      BackgroundFX.pRect(ctx, mx - 5, 18, 10, 10, '#ff6961');
-      BackgroundFX.pRect(ctx, mx - 4, 19, 8, 8, '#ff3b30');
-      BackgroundFX.pRect(ctx, mx - 1, 20, 2, 4, '#d7d7d7');
+      BackgroundFX.pRect(ctx, mx - 6, 17, 12, 12, '#0a0816');
+      BackgroundFX.pRect(ctx, mx - 5, 18, 10, 10, '#f43f5e');
+      BackgroundFX.pRect(ctx, mx - 4, 19, 8, 8, '#be123c');
+      BackgroundFX.pRect(ctx, mx - 1, 20, 2, 4, '#fde047');
       BackgroundFX.pRect(ctx, mx - 1, 25, 2, 2, '#ffffff');
     }
   }
@@ -81,28 +81,28 @@ export function renderGameScene(
     const sy = Math.floor(s.y);
     if (s.kind === 'nut') {
       // Faceted diamond power crystal
-      BackgroundFX.pRect(ctx, sx - 1, sy - 5, 2, 10, '#000000');
-      BackgroundFX.pRect(ctx, sx - 3, sy - 3, 6, 6, '#000000');
-      BackgroundFX.pRect(ctx, sx - 4, sy - 2, 8, 4, '#000000');
-      BackgroundFX.pRect(ctx, sx - 2, sy - 2, 4, 4, '#a7a7a7');
-      BackgroundFX.pRect(ctx, sx - 1, sy - 4, 2, 8, '#d7d7d7');
-      BackgroundFX.pRect(ctx, sx - 3, sy - 1, 6, 2, '#bfbfbf');
+      BackgroundFX.pRect(ctx, sx - 1, sy - 5, 2, 10, '#0a0816');
+      BackgroundFX.pRect(ctx, sx - 3, sy - 3, 6, 6, '#0a0816');
+      BackgroundFX.pRect(ctx, sx - 4, sy - 2, 8, 4, '#0a0816');
+      BackgroundFX.pRect(ctx, sx - 2, sy - 2, 4, 4, '#f59e0b');
+      BackgroundFX.pRect(ctx, sx - 1, sy - 4, 2, 8, '#fde047');
+      BackgroundFX.pRect(ctx, sx - 3, sy - 1, 6, 2, '#fbbf24');
       BackgroundFX.pRect(ctx, sx - 1, sy - 2, 1, 2, '#ffffff');
       if (glint) {
-        BackgroundFX.pRect(ctx, sx, sy - 6, 1, 1, '#ffffff');
-        BackgroundFX.pRect(ctx, sx + 4, sy - 1, 1, 1, '#ffffff');
+        BackgroundFX.pRect(ctx, sx, sy - 6, 1, 1, '#fef9c3');
+        BackgroundFX.pRect(ctx, sx + 4, sy - 1, 1, 1, '#fef9c3');
       }
     } else {
       // Beveled golden hex gear coin
-      BackgroundFX.pRect(ctx, sx - 3, sy - 4, 6, 8, '#000000');
-      BackgroundFX.pRect(ctx, sx - 4, sy - 3, 8, 6, '#000000');
-      BackgroundFX.pRect(ctx, sx - 2, sy - 3, 4, 6, '#878787');
-      BackgroundFX.pRect(ctx, sx - 3, sy - 2, 6, 4, '#a7a7a7');
-      BackgroundFX.pRect(ctx, sx - 2, sy - 2, 4, 2, '#d7d7d7');
-      BackgroundFX.pRect(ctx, sx - 1, sy - 1, 2, 2, '#454545');
+      BackgroundFX.pRect(ctx, sx - 3, sy - 4, 6, 8, '#0a0816');
+      BackgroundFX.pRect(ctx, sx - 4, sy - 3, 8, 6, '#0a0816');
+      BackgroundFX.pRect(ctx, sx - 2, sy - 3, 4, 6, '#d97706');
+      BackgroundFX.pRect(ctx, sx - 3, sy - 2, 6, 4, '#f59e0b');
+      BackgroundFX.pRect(ctx, sx - 2, sy - 2, 4, 2, '#fde047');
+      BackgroundFX.pRect(ctx, sx - 1, sy - 1, 2, 2, '#78350f');
       if (glint) {
         BackgroundFX.pRect(ctx, sx - 2, sy - 3, 1, 1, '#ffffff');
-        BackgroundFX.pRect(ctx, sx + 2, sy + 2, 1, 1, '#e9e9e9');
+        BackgroundFX.pRect(ctx, sx + 2, sy + 2, 1, 1, '#fef08a');
       }
     }
   }
@@ -162,16 +162,16 @@ export function renderGameScene(
   // Floating score/event text (crisp 3x5 bitmap pixel font)
   for (const t of state.texts.items) {
     if (!t.active) continue;
-    PixelFont.drawCentered(ctx, t.text, t.x, t.y, t.color, 1, '#000000');
+    PixelFont.drawCentered(ctx, t.text, t.x, t.y, t.color, 1, '#0a0816');
   }
 
   // Stepped 16-bit pixel EMP flash
   if (state.empFlash > 0) {
     if (state.empFlash > 0.28) {
-      ctx.fillStyle = '#eeeeee';
+      ctx.fillStyle = '#e0f2fe';
       ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
     } else {
-      ctx.fillStyle = state.empFlash > 0.14 ? '#c3c3c3' : '#656565';
+      ctx.fillStyle = state.empFlash > 0.14 ? '#67e8f9' : '#0284c7';
       for (let fy = 0; fy < LOGICAL_H; fy += 4) {
         for (let fx = fy % 8 === 0 ? 0 : 2; fx < LOGICAL_W; fx += 4) {
           ctx.fillRect(fx, fy, 2, 2);

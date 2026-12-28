@@ -1,3 +1,17 @@
+## [5.8.0] - 2026-12-28
+### Changed
+- Restored full vivid arcade colors across **all game rendering modules** (from `v4.24.0`: `BackgroundFX.ts`, `ShipSprites.ts`, `MonsterSprites.ts`, `PortraitCanvas.ts`, `PowerUpRenderer.ts`, `ProjectileSprites.ts`, `Player.ts`, `Boss.ts`, `Enemy.ts`, `Projectile.ts`, `GameEngine.ts`, `GameRenderer.ts`) and `tests/core.test.ts` (`#fef08a`).
+- Restored semantic color accents across UI (`tokens.css`, `style.css`, `overlays-cockpit.css`, `main.ts`, `index.html`, `manifest.json`) while keeping:
+  - Sharp `0px` modular CLI layout (`src/styles/`).
+  - Locked **`PressStart2P`** + **`Google Sans`** (Thai only) with integer **`8 / 9 / 10 / 12px`** font scale.
+  - Exact **`STAR VANGUARD`** wordmark (`#ffffff` / `#4b505c` / `#000000`).
+
+## [5.7.1] - 2026-12-28
+### Changed
+- Standardized all pixel-font (`PressStart2P`) sizes across `hud-cockpit.css`, `overlays-cockpit.css`, and `style.css` to **integer pixel values** (`8px` floor; eliminated `7px`, `7.5px`, `8.5px`, `9.5px`, and `10.5px` sub-pixel shimmer).
+- Tightened `letter-spacing` (`0.02em–0.04em`) so wide pixel glyphs stay balanced on `360px` mobile screens.
+- Lifted `score-val` and `#overlay-menu .hero-cta-label` (`PLAY ARCADE`) to **`12px`** for clear hierarchy above `11px` `Google Sans` Thai subtitles.
+
 ## [5.7.0] - 2026-12-28
 ### Changed
 - Locked typography across the entire app to **`PressStart2P` (Pixel)** for all English, numbers, buttons, badges, and telemetry, and **`Google Sans`** ONLY for Thai text (`--font-th: 'Google Sans', sans-serif`).

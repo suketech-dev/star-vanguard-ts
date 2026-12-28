@@ -1,36 +1,34 @@
-/* STAR VANGUARD v5.3.0 — Hybrid Monochrome Design Tokens */
+/* STAR VANGUARD v5.8.0 — Full Color Arcade CLI Tokens */
 :root {
   --font-pixel: 'PressStart2P', 'Google Sans', sans-serif;
   --font-th: 'Google Sans', sans-serif;
   --font-code: 'PressStart2P', 'Google Sans', sans-serif;
 
-  /* Pure Monochrome Surfaces */
-  --mk-bg-deep: #000000;
-  --mk-bg-bar: #0a0a0a;
-  --mk-bg-panel: #0a0a0a;
-  --mk-bg-recess: #141414;
+  /* Deep Space Matte Surfaces */
+  --mk-bg-deep: #070614;
+  --mk-bg-bar: #0a091c;
+  --mk-bg-panel: #0d0c22;
+  --mk-bg-recess: #060512;
 
-  /* Neutral Zinc Hairlines */
-  --mk-line: #27272a;
-  --mk-line-term: #525252;
-  --mk-line-cyan: #525252;
-  --mk-line-amber: #71717a;
+  /* Crisp 1px Hairlines */
+  --mk-line: rgba(148, 163, 184, 0.28);
+  --mk-line-term: rgba(56, 189, 248, 0.45);
+  --mk-line-cyan: rgba(56, 189, 248, 0.48);
+  --mk-line-amber: rgba(250, 204, 21, 0.58);
 
-  /* Monochrome Signal Tokens (Luminance + Invert) */
-  --mk-green: #f4f4f5;
-  --mk-green-dim: rgba(244, 244, 245, 0.12);
-  --mk-cyan: #f4f4f5;
-  --mk-cyan-bright: #ffffff;
-  --mk-amber: #d4d4d8;
-  --mk-gold: #f4f4f5;
-  --mk-violet: #a1a1aa;
-  --mk-ink: #f4f4f5;
-  --mk-ink-muted: #a1a1aa;
+  /* Vivid Semantic Signal Colors */
+  --mk-green: #4ade80;
+  --mk-green-dim: rgba(74, 222, 128, 0.14);
+  --mk-cyan: #38bdf8;
+  --mk-cyan-bright: #7dd3fc;
+  --mk-amber: #f59e0b;
+  --mk-gold: #fde047;
+  --mk-rose: #f43f5e;
+  --mk-violet: #c084fc;
+  --mk-ink: #f8fafc;
+  --mk-ink-muted: #94a3b8;
 
-  /* Sole Signal Color: Danger / Alert */
-  --mk-rose: #ff3b30;
-
-  /* Pure Sharp Geometry */
+  /* Sharp 0px Pixel/CLI Geometry */
   --mk-r-sm: 0px;
   --mk-r-md: 0px;
   --mk-r-lg: 0px;

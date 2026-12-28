@@ -23,34 +23,34 @@ interface OutpostBeacon {
  * while keeping luminance controlled so enemy bullets pop clearly).
  */
 const BG_TOKENS = {
-  // v5.4.0: Pure Hybrid Monochrome Void & Terrain Palette (zero hue clutter)
-  void: '#000000',
-  nebulaIndigo: '#0a0a0a',
-  nebulaViolet: '#111111',
-  nebulaTeal: '#0d0d0d',
-  planetDark: '#0f0f0f',
-  planetMid: '#1a1a1a',
-  planetLit: '#2a2a2a',
-  planetRing: '#525252',
-  ink: '#050505',
-  cliffShadow: '#080808',
-  cliffWallDark: '#101010',
-  cliffWallMid: '#181818',
-  cliffWallLit: '#222222',
-  plateauDark: '#121212',
-  plateauBase: '#1a1a1a',
-  plateauLit: '#242424',
-  plateauRim: '#323232',
-  plateauSpec: '#484848',
-  craterDeep: '#0b0b0b',
-  grateDark: '#0a0a0a',
-  grateMid: '#1b1b1b',
-  grateMetal: '#2b2b2b',
-  pipeSteel: '#3d3d3d',
-  crystalDark: '#27272a',
-  crystalCyan: '#71717a',
-  crystalMint: '#a1a1aa',
-  beaconAmber: '#d4d4d8',
+  // v4.16.0: Abyssal Citadel Deep-Space Palette (~55% lower terrain luminance for bullet clarity)
+  void: '#04030c',
+  nebulaIndigo: '#0d0a26',
+  nebulaViolet: '#1a123d',
+  nebulaTeal: '#082032',
+  planetDark: '#120e2b',
+  planetMid: '#1e1845',
+  planetLit: '#352a6b',
+  planetRing: '#38bdf8',
+  ink: '#070612',
+  cliffShadow: '#0a0916',
+  cliffWallDark: '#121528',
+  cliffWallMid: '#1a203b',
+  cliffWallLit: '#242c4f',
+  plateauDark: '#151a30',
+  plateauBase: '#1c233f',
+  plateauLit: '#252f52',
+  plateauRim: '#344570',
+  plateauSpec: '#4a6296',
+  craterDeep: '#0d1020',
+  grateDark: '#0c0f1d',
+  grateMid: '#1f2842',
+  grateMetal: '#303f66',
+  pipeSteel: '#445882',
+  crystalDark: '#0369a1',
+  crystalCyan: '#38bdf8',
+  crystalMint: '#4ade80',
+  beaconAmber: '#f59e0b',
 } as const;
 
 /** Deterministic pseudo-random hash in [0, 1] for crisp, repeatable pixel textures. */
@@ -561,13 +561,13 @@ export class BackgroundFX {
     ctx.drawImage(this.terrainTile, 0, sy1);
 
     // v4.16.0: Atmospheric depth veil so terrain recedes cleanly behind bullets & pickups
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+    ctx.fillStyle = 'rgba(5, 4, 16, 0.28)';
     ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
     // Ultra-faint scrolling orbital grid for crisp speed perception with zero visual noise
     const gridStep = 40;
     const gridOff = Math.floor(this.terrainScrollY * 0.85) % gridStep;
-    ctx.fillStyle = 'rgba(244, 244, 245, 0.04)';
+    ctx.fillStyle = 'rgba(103, 232, 249, 0.045)';
     for (let gy = gridOff - gridStep; gy < LOGICAL_H; gy += gridStep) {
       ctx.fillRect(0, gy, LOGICAL_W, 1);
     }

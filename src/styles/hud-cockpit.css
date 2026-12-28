@@ -43,10 +43,10 @@
 
 #hud-header .score-val {
   font-family: var(--font-code);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
   color: var(--mk-gold);
   text-shadow: none;
   line-height: 1.1;
@@ -57,7 +57,7 @@
   align-items: center;
   gap: 7px;
   font-family: var(--font-code);
-  font-size: 9.5px;
+  font-size: 9px;
   font-variant-numeric: tabular-nums;
   color: var(--mk-ink);
 }
@@ -70,7 +70,7 @@
   color: var(--mk-green);
   font-family: var(--font-code);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
 }
 
 #hud-header .hud-bars-row {
@@ -80,9 +80,9 @@
 #hud-header .cmb-label,
 #hud-header .od-label {
   font-family: var(--font-code);
-  font-size: 7.5px;
+  font-size: 8px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.02em;
   color: var(--mk-ink-muted);
 }
 
@@ -129,7 +129,7 @@
 
 #banner-sub {
   font-family: var(--font-code);
-  letter-spacing: 0.14em;
+  letter-spacing: 0.04em;
   border-radius: 0;
   border: 1px solid var(--mk-line-term);
   background: var(--mk-bg-bar);
@@ -157,7 +157,7 @@
   border-radius: 0;
   padding: 1px 5px;
   font-family: var(--font-code);
-  font-size: 7.5px;
+  font-size: 8px;
   font-weight: 700;
   background: var(--mk-bg-recess);
   border: 1px solid var(--mk-line-term);
@@ -185,7 +185,7 @@
   font-family: var(--font-code);
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
   color: var(--mk-ink);
 }
 
@@ -219,7 +219,7 @@
   padding: 0 7px;
   font-family: var(--font-code);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.02em;
   box-shadow: none;
   animation: none !important;
   transition: background 80ms linear, color 80ms linear, border-color 80ms linear;
@@ -228,7 +228,7 @@
 #hud-footer .focus-btn {
   flex-direction: column;
   gap: 1px;
-  font-size: 9.5px;
+  font-size: 9px;
   color: var(--mk-ink);
   background: var(--mk-bg-recess);
   border: 1px solid var(--mk-line);
@@ -236,8 +236,8 @@
 
 #hud-footer .focus-btn .focus-sub {
   font-family: var(--font-code);
-  font-size: 7.5px;
-  letter-spacing: 0.1em;
+  font-size: 8px;
+  letter-spacing: 0.03em;
   color: var(--mk-ink-muted);
 }
 
@@ -266,7 +266,7 @@
   border-radius: 0;
   padding: 1px 4px;
   font-family: var(--font-code);
-  font-size: 8.5px;
+  font-size: 8px;
   font-variant-numeric: tabular-nums;
   background: transparent;
   border: 1px solid currentColor;
@@ -298,7 +298,7 @@
   border-radius: 0;
   padding: 1px 6px;
   font-family: var(--font-code);
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   background: #000000;
@@ -333,6 +333,6 @@
   #hud-footer .dash-btn,
   #hud-footer .bomb-btn {
     padding: 0 4px;
-    font-size: 9px;
+    font-size: 8px;
   }
 }

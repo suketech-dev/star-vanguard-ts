@@ -1,7 +1,7 @@
 {
-  "version": "5.7.0",
+  "version": "5.8.0",
   "minVersion": "4.1.0",
   "forceUpdate": true,
-  "notes": "Pixel + Google Sans Font Lock v5.7.0: บังคับใช้ PressStart2P ทุกจุดทั้งแอป และภาษาไทยใช้ Google Sans เท่านั้น (ถอด IBM Plex / Noto Sans Thai / Google Sans Code ออกหมด)",
+  "notes": "Full Color Arcade Restore v5.8.0: ดึงสีสันต้นฉบับกลับมาครบทั้งระบบ (UI, สไปรต์ยาน/ศัตรู/บอส, กระสุน, Power-ups, ภาพนักบิน, ฉากหลัง) โดยคง PressStart2P + Google Sans (ไทย), สเกลพิกเซลจำนวนเต็ม 8/9/10/12px และโลโก้ STAR VANGUARD ขาว-เทา-ดำ ตามต้นแบบ",
   "downloadUrl": ""
 }

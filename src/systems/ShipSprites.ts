@@ -25,38 +25,38 @@ function expandMirrored(rows: readonly string[]): string[] {
 export const SHIP_SPRITES: Record<ShipId, ShipSpriteDef> = {
   // 1. VANGUARD (28x26) — Razor Delta-Wing Ace Starfighter (Classic White/Crimson -> Lv5 Crimson Gold Ace)
   vanguard: {
-    evoAccent2: '#9c9c9c',
-    evoAccent3: '#c3c3c3',
-    evoCore3: '#d7d7d7',
+    evoAccent2: '#38bdf8',
+    evoAccent3: '#67e8f9',
+    evoCore3: '#fde047',
     palette: {
-      k: '#000000', // deep ink outline
-      d: '#3f3f3f', // panel shadow / recess
-      b: '#727272', // hull shade
-      m: '#d3d3d3', // hull mid bright
-      l: '#f4f4f4', // hull highlight
+      k: '#0a0816', // deep ink outline
+      d: '#334155', // panel shadow / recess
+      b: '#64748b', // hull shade
+      m: '#cbd5e1', // hull mid bright
+      l: '#f1f5f9', // hull highlight
       w: '#ffffff', // pure specular glint
-      a: '#414141', // crimson stripe dark
-      r: '#777777', // crimson stripe bright
-      c: '#515151', // canopy deep sapphire
-      g: '#9c9c9c', // canopy mid cyan
-      s: '#dbdbdb', // canopy highlight
-      e: '#a7a7a7', // thruster housing amber
-      y: '#d7d7d7', // nozzle glow
+      a: '#991b1b', // crimson stripe dark
+      r: '#ef4444', // crimson stripe bright
+      c: '#0369a1', // canopy deep sapphire
+      g: '#38bdf8', // canopy mid cyan
+      s: '#bae6fd', // canopy highlight
+      e: '#f59e0b', // thruster housing amber
+      y: '#fde047', // nozzle glow
     },
     skinPalette: {
-      k: '#000000',
-      d: '#1c1c1c',
-      b: '#3a3a3a',
-      m: '#5c5c5c',
-      l: '#999999',
+      k: '#0a0816',
+      d: '#450a0a',
+      b: '#7f1d1d',
+      m: '#dc2626',
+      l: '#f87171',
       w: '#ffffff',
-      a: '#686868',
-      r: '#d7d7d7',
-      c: '#515151',
-      g: '#c3c3c3',
-      s: '#eeeeee',
-      e: '#a7a7a7',
-      y: '#e9e9e9',
+      a: '#b45309',
+      r: '#fde047',
+      c: '#0369a1',
+      g: '#67e8f9',
+      s: '#e0f2fe',
+      e: '#f59e0b',
+      y: '#fef08a',
     },
     rows: [
       '............kk',
@@ -90,34 +90,34 @@ export const SHIP_SPRITES: Record<ShipId, ShipSpriteDef> = {
 
   // 2. PHANTOM (28x26) — Forward-Swept Stealth Scythe Interceptor (Indigo/Neon Cyan -> Lv5 Ghost Ice)
   phantom: {
-    evoAccent2: '#c3c3c3',
-    evoAccent3: '#808080',
-    evoCore3: '#c3c3c3',
+    evoAccent2: '#67e8f9',
+    evoAccent3: '#a855f7',
+    evoCore3: '#67e8f9',
     palette: {
-      k: '#000000',
-      d: '#191919', // abyssal stealth shadow
-      b: '#4c4c4c', // stealth indigo (high contrast)
-      m: '#757575', // bright cobalt facet
-      l: '#b8b8b8', // luminous violet-blue edge
-      c: '#656565', // blade dark cyan
-      g: '#9c9c9c', // blade neon
-      s: '#c3c3c3', // luminous cyan edge
+      k: '#0a0816',
+      d: '#17133b', // abyssal stealth shadow
+      b: '#4338ca', // stealth indigo (high contrast)
+      m: '#6366f1', // bright cobalt facet
+      l: '#a5b4fc', // luminous violet-blue edge
+      c: '#0284c7', // blade dark cyan
+      g: '#38bdf8', // blade neon
+      s: '#67e8f9', // luminous cyan edge
       w: '#ffffff', // specular glint
-      y: '#d7d7d7', // core reactor glint
-      p: '#808080', // phase accent
+      y: '#fde047', // core reactor glint
+      p: '#a855f7', // phase accent
     },
     skinPalette: {
-      k: '#000000',
-      d: '#282828',
-      b: '#4b4b4b',
-      m: '#858585',
-      l: '#dddddd',
-      c: '#656565',
-      g: '#dbdbdb',
+      k: '#0a0816',
+      d: '#083344',
+      b: '#155e75',
+      m: '#06b6d4',
+      l: '#a5f3fc',
+      c: '#0284c7',
+      g: '#bae6fd',
       s: '#ffffff',
       w: '#ffffff',
-      y: '#d7d7d7',
-      p: '#c3c3c3',
+      y: '#fde047',
+      p: '#67e8f9',
     },
     rows: [
       '............kk',
@@ -151,35 +151,35 @@ export const SHIP_SPRITES: Record<ShipId, ShipSpriteDef> = {
 
   // 3. TITAN (30x26) — Heavy Twin-Boom Armored Gunship (Gunmetal/Amber -> Lv5 Obsidian Gold)
   titan: {
-    evoAccent2: '#a7a7a7',
-    evoAccent3: '#d7d7d7',
-    evoCore3: '#a7a7a7',
+    evoAccent2: '#f59e0b',
+    evoAccent3: '#fde047',
+    evoCore3: '#4ade80',
     palette: {
-      k: '#000000',
-      d: '#282828', // recessed dark steel
-      b: '#535353', // heavy hull plate (high contrast)
-      m: '#a1a1a1', // crisp mid armor bevel
-      l: '#d3d3d3', // bright upper plate
-      s: '#e7e7e7', // specular metal edge
-      a: '#686868', // amber dark trim
-      g: '#a7a7a7', // amber mid
-      y: '#d7d7d7', // gold highlight
-      v: '#585858', // emerald visor dark
-      e: '#a7a7a7', // emerald visor bright
+      k: '#0a0816',
+      d: '#1e293b', // recessed dark steel
+      b: '#475569', // heavy hull plate (high contrast)
+      m: '#94a3b8', // crisp mid armor bevel
+      l: '#cbd5e1', // bright upper plate
+      s: '#e2e8f0', // specular metal edge
+      a: '#b45309', // amber dark trim
+      g: '#f59e0b', // amber mid
+      y: '#fde047', // gold highlight
+      v: '#15803d', // emerald visor dark
+      e: '#4ade80', // emerald visor bright
       w: '#ffffff', // glint
     },
     skinPalette: {
-      k: '#000000',
-      d: '#000000',
-      b: '#181818',
-      m: '#272727',
-      l: '#535353',
-      s: '#d7d7d7',
-      a: '#686868',
-      g: '#a7a7a7',
-      y: '#e9e9e9',
-      v: '#515151',
-      e: '#c3c3c3',
+      k: '#0a0816',
+      d: '#09090b',
+      b: '#18181b',
+      m: '#27272a',
+      l: '#52525b',
+      s: '#fde047',
+      a: '#b45309',
+      g: '#f59e0b',
+      y: '#fef08a',
+      v: '#0369a1',
+      e: '#67e8f9',
       w: '#ffffff',
     },
     rows: [
@@ -214,31 +214,31 @@ export const SHIP_SPRITES: Record<ShipId, ShipSpriteDef> = {
 
   // 4. NOVA (30x26) — Crystalline Starlight Valkyrie (Royal Violet/Rose -> Lv5 Celestial Gold)
   nova: {
-    evoAccent2: '#a1a1a1',
-    evoAccent3: '#d7d7d7',
-    evoCore3: '#c3c3c3',
+    evoAccent2: '#f472b6',
+    evoAccent3: '#fde047',
+    evoCore3: '#67e8f9',
     palette: {
-      k: '#000000',
-      d: '#212121', // deep void violet
-      b: '#474747', // royal purple
-      m: '#808080', // radiant violet
-      l: '#e0e0e0', // lavender highlight
-      p: '#828282', // starlight rose
-      h: '#dfdfdf', // rose specular
-      c: '#9c9c9c', // crystal cyan mid
-      s: '#c3c3c3', // crystal cyan bright
+      k: '#0a0816',
+      d: '#3b0764', // deep void violet
+      b: '#6b21a8', // royal purple
+      m: '#a855f7', // radiant violet
+      l: '#e9d5ff', // lavender highlight
+      p: '#ec4899', // starlight rose
+      h: '#fbcfe8', // rose specular
+      c: '#38bdf8', // crystal cyan mid
+      s: '#67e8f9', // crystal cyan bright
       w: '#ffffff', // pure starlight
     },
     skinPalette: {
-      k: '#000000',
-      d: '#393939',
-      b: '#515151',
-      m: '#a9a9a9',
-      l: '#fafafa',
-      p: '#a7a7a7',
-      h: '#d7d7d7',
-      c: '#9c9c9c',
-      s: '#c3c3c3',
+      k: '#0a0816',
+      d: '#4c1d95',
+      b: '#7e22ce',
+      m: '#e879f9',
+      l: '#f8fafc',
+      p: '#f59e0b',
+      h: '#fde047',
+      c: '#38bdf8',
+      s: '#67e8f9',
       w: '#ffffff',
     },
     rows: [
@@ -273,31 +273,31 @@ export const SHIP_SPRITES: Record<ShipId, ShipSpriteDef> = {
 
   // 5. SPECTRE (30x26) — Emerald Cyber-Assassin (Teal/Emerald -> Lv5 Celestial Gold)
   spectre: {
-    evoAccent2: '#9d9d9d',
-    evoAccent3: '#d7d7d7',
-    evoCore3: '#bebebe',
+    evoAccent2: '#34d399',
+    evoAccent3: '#fde047',
+    evoCore3: '#5eead4',
     palette: {
-      k: '#000000',
-      d: '#363636',
-      b: '#525252',
-      m: '#808080',
-      l: '#bdbdbd',
-      p: '#a7a7a7',
-      h: '#d7d7d7',
-      c: '#6a6a6a',
-      s: '#bebebe',
+      k: '#0a0816',
+      d: '#064e3b',
+      b: '#047857',
+      m: '#10b981',
+      l: '#6ee7b7',
+      p: '#f59e0b',
+      h: '#fde047',
+      c: '#0d9488',
+      s: '#5eead4',
       w: '#ffffff',
     },
     skinPalette: {
-      k: '#000000',
-      d: '#3c3c3c',
-      b: '#565656',
-      m: '#a0a0a0',
-      l: '#f7f7f7',
-      p: '#a7a7a7',
-      h: '#d7d7d7',
-      c: '#9c9c9c',
-      s: '#d8d8d8',
+      k: '#0a0816',
+      d: '#134e4a',
+      b: '#0f766e',
+      m: '#2dd4bf',
+      l: '#ecfdf5',
+      p: '#f59e0b',
+      h: '#fde047',
+      c: '#38bdf8',
+      s: '#a7f3d0',
       w: '#ffffff',
     },
     rows: [
@@ -333,7 +333,7 @@ export const SHIP_SPRITES: Record<ShipId, ShipSpriteDef> = {
 
 /**
  * Builds an upgraded 16-bit pixel matrix for MK-II (STRIKER) and MK-III (APEX) evolution forms.
- * Uses mirrored left-half augmentation with crisp #000000 ink outlines so every ship visibly
+ * Uses mirrored left-half augmentation with crisp #0a0816 ink outlines so every ship visibly
  * grows wingtip cannons (MK-II) and floating radiant APEX wing-crests, nose crown & tail fins (MK-III).
  */
 export function buildEvolvedRows(
@@ -475,7 +475,7 @@ function bakeMatrix(rows: readonly string[], palette: Palette, tint?: string): H
     for (let x = 0; x < w; x++) {
       const ch = row[x];
       if (ch === '.' || ch === ' ') continue;
-      const color = tint ? (ch === 'k' ? '#000000' : tint) : palette[ch];
+      const color = tint ? (ch === 'k' ? '#0a0816' : tint) : palette[ch];
       if (!color) continue;
       c.fillStyle = color;
       c.fillRect(x, y, 1, 1);
@@ -520,7 +520,7 @@ export function drawPlayerShipSprite(
         for (let x = 0; x < w; x++) {
           const ch = row[x];
           if (ch === '.' || ch === ' ') continue;
-          const color = tint ? (ch === 'k' ? '#000000' : tint) : pal[ch];
+          const color = tint ? (ch === 'k' ? '#0a0816' : tint) : pal[ch];
           if (!color) continue;
           ctx.fillStyle = color;
           ctx.fillRect(ox + x, oy + y, 1, 1);
@@ -543,11 +543,11 @@ export function drawDroneSprite(
   if (!cached) {
     const expanded = expandMirrored(DRONE_ROWS);
     const pal: Palette = {
-      k: '#000000',
-      d: '#3f3f3f',
-      b: '#727272',
-      m: '#d3d3d3',
-      l: '#fafafa',
+      k: '#0a0816',
+      d: '#334155',
+      b: '#64748b',
+      m: '#cbd5e1',
+      l: '#f8fafc',
       c: accent,
       w: '#ffffff',
     };

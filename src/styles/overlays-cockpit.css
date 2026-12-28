@@ -28,8 +28,8 @@
 }
 
 #overlay-update .panel { border-color: var(--mk-line-amber); border-top-color: var(--mk-gold); }
-#overlay-draft .panel { border-color: #525252; border-top-color: var(--mk-violet); }
-#overlay-gameover .panel { border-color: rgba(255, 59, 48, 0.68); border-top-color: var(--mk-rose); }
+#overlay-draft .panel { border-color: rgba(192, 132, 252, 0.48); border-top-color: var(--mk-violet); }
+#overlay-gameover .panel { border-color: rgba(244, 63, 94, 0.56); border-top-color: var(--mk-rose); }
 
 #overlay-menu .menu-panel {
   min-height: min(100%, 740px);
@@ -102,8 +102,8 @@
 #overlay-menu .stat-k,
 #overlay-gameover .stat-k {
   font-family: var(--font-code);
-  font-size: 7.5px;
-  letter-spacing: 0.12em;
+  font-size: 8px;
+  letter-spacing: 0.04em;
   color: var(--mk-ink-muted);
 }
 
@@ -149,7 +149,7 @@
 #overlay-menu .menu-scrap-row {
   margin-top: 2px;
   font-family: var(--font-code);
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--mk-ink);
   font-variant-numeric: tabular-nums;
 }
@@ -223,7 +223,7 @@
 
 #overlay-menu .bm-title {
   font-family: var(--font-code);
-  font-size: 8.5px;
+  font-size: 8px;
   color: var(--mk-gold);
 }
 
@@ -233,7 +233,7 @@
   border: 1px solid var(--mk-line-amber);
   background: transparent;
   font-family: var(--font-code);
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 700;
   color: var(--mk-gold);
 }
@@ -270,7 +270,7 @@
 
 #overlay-menu .hero-cta-label {
   font-family: var(--font-code);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: #000000;
 }
@@ -314,8 +314,8 @@
 
 #overlay-menu .mode-card.rush {
   border: 1px solid var(--mk-rose);
-  background: rgba(255, 59, 48, 0.14);
-  color: #ff3b30;
+  background: rgba(244, 63, 94, 0.22);
+  color: #fda4af;
 }
 
 #overlay-menu .mode-card.daily {
@@ -350,7 +350,7 @@
 
 #overlay-menu .hint-key {
   font-family: var(--font-code);
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 700;
 }
 
@@ -384,8 +384,8 @@
 #overlay-pause .mission-title,
 #overlay-gameover .mission-title {
   font-family: var(--font-code);
-  font-size: 8.5px;
-  letter-spacing: 0.1em;
+  font-size: 8px;
+  letter-spacing: 0.03em;
   color: var(--mk-green);
 }
 
@@ -464,7 +464,7 @@
   background: transparent;
   color: var(--mk-ink-muted);
   font-family: var(--font-code);
-  font-size: 8.5px;
+  font-size: 8px;
   box-shadow: none;
 }
 
@@ -515,7 +515,7 @@
 #load-screen .load-status {
   font-family: var(--font-code);
   font-size: 9px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.03em;
   color: var(--mk-green);
 }
 

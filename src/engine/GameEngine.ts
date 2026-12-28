@@ -729,9 +729,9 @@ export class GameEngine {
       this.player.hp = Math.min(this.player.hp, this.player.maxHp);
       this.player.gearDmgMult =
         getGearEffectBonus(this.save.gear).dmgMult * getCursedDmgMult(this.modules.glass_cannon);
-      this.spawnFloatingText(this.player.x, this.player.y - 24, '+45% DMG / -1 HP', '#ff6961');
+      this.spawnFloatingText(this.player.x, this.player.y - 24, '+45% DMG / -1 HP', '#f43f5e');
     } else if (id === 'overvolt_core') {
-      this.spawnFloatingText(this.player.x, this.player.y - 24, '+35% ROF / -25% SCR', '#a7a7a7');
+      this.spawnFloatingText(this.player.x, this.player.y - 24, '+35% ROF / -25% SCR', '#f59e0b');
     }
     this.draftChoices = [];
     this.mode = 'PLAYING';
@@ -779,7 +779,7 @@ export class GameEngine {
       this.player.x,
       this.player.y - 20,
       `SKIP +${Math.max(baseScrap, gained)} SCR`,
-      '#d7d7d7'
+      '#fde047'
     );
     this.flushSave();
     this.loadWave(this.waveDirector.currentWave + 1);
@@ -838,7 +838,7 @@ export class GameEngine {
 
       const isNova = this.player.shipId === 'nova';
       const clearRadius = isNova ? 110 + this.player.masteryLevel * 14 : 76;
-      const ringColor = isNova ? '#a4a4a4' : '#d7d7d7';
+      const ringColor = isNova ? '#c084fc' : '#fde047';
 
       // Local defensive shockwave cancels nearby enemy bullets into golden/crystal rings
       this.spawnRingParticle(this.player.x, this.player.y, ringColor, isNova ? 64 : 42);
@@ -864,7 +864,7 @@ export class GameEngine {
         this.player.x,
         this.player.y - 22,
         isNova ? 'NOVA OVERDRIVE!' : 'OVERDRIVE x2!',
-        isNova ? '#a9a9a9' : '#d7d7d7'
+        isNova ? '#e879f9' : '#fde047'
       );
       this.emitHud();
     } finally {
@@ -887,7 +887,7 @@ export class GameEngine {
     this.audio.dash();
     this.shake(2.5, 0.12);
     this.vibrate(14);
-    this.spawnRingParticle(this.player.x, this.player.y, '#c3c3c3', 22);
+    this.spawnRingParticle(this.player.x, this.player.y, '#67e8f9', 22);
     let phaseGrazed = false;
     for (const b of this.enemyBullets.items) {
       if (!b.active) continue;
@@ -900,7 +900,7 @@ export class GameEngine {
     }
     if (phaseGrazed) {
       this.addOverdrive(12);
-      this.spawnFloatingText(this.player.x, this.player.y - 16, 'PHASE +OD!', '#c3c3c3');
+      this.spawnFloatingText(this.player.x, this.player.y - 16, 'PHASE +OD!', '#67e8f9');
     }
     this.emitHud();
   }
@@ -925,7 +925,7 @@ export class GameEngine {
     // Clear enemy bullets into cyan dust (or bonus scrap with EMP SURGE)
     for (const b of this.enemyBullets.items) {
       if (!b.active) continue;
-      this.spawnRingParticle(b.x, b.y, empSurge > 0 ? '#d7d7d7' : '#c3c3c3', 6);
+      this.spawnRingParticle(b.x, b.y, empSurge > 0 ? '#fde047' : '#67e8f9', 6);
       if (convertedScrap < scrapCap) {
         this.spawnScrap(b.x, b.y, 1);
         convertedScrap += 1;
@@ -959,7 +959,7 @@ export class GameEngine {
       this.player.x,
       this.player.y - 20,
       stormEmpEx ? 'STORM EMP EX!' : empSurge > 0 ? 'EMP SURGE!' : 'EMP BLAST!',
-      stormEmpEx ? '#d7d7d7' : empSurge > 0 ? '#a4a4a4' : '#c3c3c3'
+      stormEmpEx ? '#fde047' : empSurge > 0 ? '#c084fc' : '#67e8f9'
     );
     this.emitHud();
   }
@@ -984,7 +984,7 @@ export class GameEngine {
       const gearFx = getGearEffectBonus(this.save.gear);
       if (gearFx.bossStartShield && !this.player.shield) {
         this.player.shield = true;
-        this.spawnFloatingText(this.player.x, this.player.y - 18, 'AUTO-SHIELD!', '#9c9c9c');
+        this.spawnFloatingText(this.player.x, this.player.y - 18, 'AUTO-SHIELD!', '#38bdf8');
       }
     }
   }
@@ -1126,8 +1126,8 @@ export class GameEngine {
         b.vx = (dx / len) * 116;
         b.vy = (dy / len) * 116;
         b.r = 2.8;
-        b.color = '#a8a8a8';
-        b.core = '#e9e9e9';
+        b.color = '#fb923c';
+        b.core = '#fef08a';
         b.kind = 'orb';
         b.grazed = false;
       }
@@ -1138,7 +1138,7 @@ export class GameEngine {
       e.x,
       e.y - 6,
       isMiniBoss ? 'MINI-BOSS DOWN!' : `+${Math.round(e.score * mult)}`,
-      isMiniBoss ? '#a7a7a7' : '#d7d7d7'
+      isMiniBoss ? '#4ade80' : '#fde047'
     );
 
     // In-run Ship EXP & Evolution reward
@@ -1154,14 +1154,14 @@ export class GameEngine {
           (2.6 + this.modules.blast_nova * 1.4) *
           Math.max(1, this.waveDirector.currentScript.hpScale * 0.75) *
           (superNovaEx ? 1.35 : 1);
-        this.spawnRingParticle(e.x, e.y, superNovaEx ? '#d7d7d7' : '#ff6961', superNovaEx ? 24 : 16);
+        this.spawnRingParticle(e.x, e.y, superNovaEx ? '#fde047' : '#fb7185', superNovaEx ? 24 : 16);
         this.damageEnemiesSafely(
           shatterDmg,
           (other) => Math.hypot(other.x - e.x, other.y - e.y) <= radius
         );
         if (superNovaEx) {
           clearBulletsInRadius(this.enemyBullets, e.x, e.y, 32, (bx, by) => {
-            this.spawnRingParticle(bx, by, '#ff6961', 5);
+            this.spawnRingParticle(bx, by, '#fb7185', 5);
           });
         }
       } finally {
@@ -1181,10 +1181,10 @@ export class GameEngine {
         if (this.player.hp < this.player.maxHp) {
           this.player.hp += 1;
           this.audio.powerUp();
-          this.spawnFloatingText(this.player.x, this.player.y - 18, 'NANITE +1 HP', '#a1a1a1');
+          this.spawnFloatingText(this.player.x, this.player.y - 18, 'NANITE +1 HP', '#f472b6');
         } else {
           this.addScore(750);
-          this.spawnFloatingText(this.player.x, this.player.y - 18, 'NANITE +750', '#a1a1a1');
+          this.spawnFloatingText(this.player.x, this.player.y - 18, 'NANITE +750', '#f472b6');
         }
       }
     }
@@ -1217,7 +1217,7 @@ export class GameEngine {
       this.save.bestHeatCleared = this.activeHeat;
       this.saveDirty = true;
       this.flushSave();
-      this.spawnFloatingText(bx, by - 16, `HEAT ${this.activeHeat} CLEARED!`, '#d7d7d7');
+      this.spawnFloatingText(bx, by - 16, `HEAT ${this.activeHeat} CLEARED!`, '#fde047');
     }
     const baseBossScrap = isRush ? 12 : 8;
     const bossScrap = Math.round(baseBossScrap * getGearEffectBonus(this.save.gear).bossScrapMult);
@@ -1227,7 +1227,7 @@ export class GameEngine {
     this.audio.explosion(true);
     this.shake(8, 0.65);
     this.vibrate([45, 35, 85]);
-    this.spawnFloatingText(bx, by, getBossSlainLabel(this.boss.archetype), '#a7a7a7');
+    this.spawnFloatingText(bx, by, getBossSlainLabel(this.boss.archetype), '#4ade80');
     this.grantExp(isRush ? 220 : getEnemyExpReward('boss', false), bx, by);
     this.waveClearDelay = 2.2;
   }
@@ -1247,7 +1247,7 @@ export class GameEngine {
       this.audio.evolve(isApex);
       this.shake(isApex ? 6.5 : 4.5, isApex ? 0.35 : 0.24);
       this.vibrate(isApex ? [35, 25, 65] : [25, 20, 40]);
-      this.spawnRingParticle(this.player.x, this.player.y, isApex ? '#d7d7d7' : '#c3c3c3', isApex ? 34 : 26);
+      this.spawnRingParticle(this.player.x, this.player.y, isApex ? '#fde047' : '#67e8f9', isApex ? 34 : 26);
       if (!isApex && !res.weaponUpgraded) {
         this.addScore(250);
       }
@@ -1264,13 +1264,13 @@ export class GameEngine {
         this.player.x,
         this.player.y - 22,
         evoMsg,
-        isApex ? '#d7d7d7' : '#c3c3c3'
+        isApex ? '#fde047' : '#67e8f9'
       );
       this.callbacks.onPilotMood('power');
       this.pilotMoodTimer = 1.1;
     } else {
-      this.spawnRingParticle(this.player.x, this.player.y, '#a7a7a7', 18);
-      this.spawnFloatingText(x, Math.max(36, y - 14), `LV.${res.newLevel} UP!`, '#a7a7a7');
+      this.spawnRingParticle(this.player.x, this.player.y, '#4ade80', 18);
+      this.spawnFloatingText(x, Math.max(36, y - 14), `LV.${res.newLevel} UP!`, '#4ade80');
     }
     this.emitHud();
   }
@@ -1283,7 +1283,7 @@ export class GameEngine {
       this.player.invulnTimer = 1.1;
       this.shake(3, 0.2);
       this.audio.playerHit();
-      this.spawnFloatingText(this.player.x, this.player.y - 16, 'SHIELD BREAK', '#c3c3c3');
+      this.spawnFloatingText(this.player.x, this.player.y - 16, 'SHIELD BREAK', '#67e8f9');
       this.emitHud();
       return;
     }
@@ -1307,11 +1307,11 @@ export class GameEngine {
       this.shake(5, 0.25);
       this.audio.bomb();
       clearBulletsInRadius(this.enemyBullets, this.player.x, this.player.y, 999, (bx, by) => {
-        this.spawnRingParticle(bx, by, '#a4a4a4', 6);
+        this.spawnRingParticle(bx, by, '#c084fc', 6);
       });
       const autoDmg = calcEmpEnemyDamage(this.waveDirector.currentScript.hpScale, this.modules.emp_charge, false);
       this.damageEnemiesSafely(autoDmg);
-      this.spawnFloatingText(this.player.x, this.player.y - 20, 'AUTO EMP!', '#a4a4a4');
+      this.spawnFloatingText(this.player.x, this.player.y - 20, 'AUTO EMP!', '#c084fc');
     }
 
     if (this.player.hp <= 0) {
@@ -1496,7 +1496,7 @@ export class GameEngine {
             e.hitFlash = 0.05;
             b.active = false;
             hit = true;
-            this.spawnRingParticle(b.x, b.y, '#c3c3c3', 6);
+            this.spawnRingParticle(b.x, b.y, '#67e8f9', 6);
             if (e.hp <= 0) {
               this.destroyEnemy(i);
             } else {
@@ -1532,17 +1532,17 @@ export class GameEngine {
           b.active = false;
           this.audio.hit();
           if (res.armorDeflected) {
-            this.spawnRingParticle(b.x, b.y, '#d7d7d7', 7);
+            this.spawnRingParticle(b.x, b.y, '#fde047', 7);
           } else {
             this.triggerChainArc(this.boss.x, this.boss.y, null);
           }
           if (res.destroyedSubPart) {
             const sp = res.destroyedSubPart;
             this.spawnExplosion(sp.x, sp.y, true);
-            this.spawnRingParticle(sp.x, sp.y, '#a7a7a7', 18);
+            this.spawnRingParticle(sp.x, sp.y, '#f59e0b', 18);
             this.spawnScrap(sp.x, sp.y, 5);
             this.addScore(400);
-            this.spawnFloatingText(sp.x, sp.y, sp.label, '#d7d7d7');
+            this.spawnFloatingText(sp.x, sp.y, sp.label, '#fde047');
             this.audio.explosion();
           }
           if (this.boss.hp <= 0) {
@@ -1608,7 +1608,7 @@ export class GameEngine {
       this.lastBossPhase = 2;
       this.hitstopTimer = 0.05;
       this.shake(6, 0.3);
-      this.spawnRingParticle(this.boss.x, this.boss.y, '#ff6961', 44);
+      this.spawnRingParticle(this.boss.x, this.boss.y, '#f43f5e', 44);
       this.callbacks.onBanner('PHASE 2', 'BOSS OVERLOAD');
       this.audio.bossWarn();
     }
@@ -1616,7 +1616,7 @@ export class GameEngine {
       this.lastBossPhase = 3;
       this.hitstopTimer = 0.065;
       this.shake(8, 0.36);
-      this.spawnRingParticle(this.boss.x, this.boss.y, '#ff6961', 52);
+      this.spawnRingParticle(this.boss.x, this.boss.y, '#ef4444', 52);
       this.callbacks.onBanner('PHASE 3', 'ENRAGED CORE');
       this.audio.bossWarn();
     }
@@ -1637,7 +1637,7 @@ export class GameEngine {
         this.comboTimer = Math.min(2.6, this.comboTimer + 0.45);
         this.addOverdrive(14);
         this.audio.graze();
-        this.spawnRingParticle(this.player.x, this.player.y, '#d7d7d7', 8);
+        this.spawnRingParticle(this.player.x, this.player.y, '#fde047', 8);
       },
     });
 
@@ -1692,19 +1692,19 @@ export class GameEngine {
         if (pu.kind === 'P') {
           if (this.player.weaponLevel < 4) {
             this.player.weaponLevel += 1;
-            this.spawnFloatingText(pu.x, pu.y, `WEAPON T${this.player.weaponLevel}!`, '#c3c3c3');
+            this.spawnFloatingText(pu.x, pu.y, `WEAPON T${this.player.weaponLevel}!`, '#67e8f9');
           } else {
             this.player.overclockTimer = 8.0;
             this.addScore(500);
-            this.spawnFloatingText(pu.x, pu.y, 'T5 OVERCLOCK!', '#d7d7d7');
+            this.spawnFloatingText(pu.x, pu.y, 'T5 OVERCLOCK!', '#fde047');
           }
           this.grantExp(35, pu.x, pu.y);
         } else if (pu.kind === 'S') {
           this.player.shield = true;
-          this.spawnFloatingText(pu.x, pu.y, 'SHIELD ON', '#c3c3c3');
+          this.spawnFloatingText(pu.x, pu.y, 'SHIELD ON', '#67e8f9');
         } else if (pu.kind === 'B') {
           this.player.bombs = Math.min(5, this.player.bombs + 1);
-          this.spawnFloatingText(pu.x, pu.y, 'EMP +1', '#d7d7d7');
+          this.spawnFloatingText(pu.x, pu.y, 'EMP +1', '#fde047');
         } else if (pu.kind === 'M') {
           let pulled = 0;
           const gain = this.feverTimer > 0 ? 2 : 1;
@@ -1718,15 +1718,15 @@ export class GameEngine {
             this.grantScrap(pulled);
           }
           this.addOverdrive(35);
-          this.spawnRingParticle(this.player.x, this.player.y, '#c3c3c3', 26);
-          this.spawnFloatingText(pu.x, pu.y, 'OD MAGNET!', '#c3c3c3');
+          this.spawnRingParticle(this.player.x, this.player.y, '#67e8f9', 26);
+          this.spawnFloatingText(pu.x, pu.y, 'OD MAGNET!', '#67e8f9');
         } else if (pu.kind === 'X') {
           this.feverTimer = 6.0;
-          this.spawnRingParticle(this.player.x, this.player.y, '#a1a1a1', 24);
-          this.spawnFloatingText(pu.x, pu.y, 'FEVER x2!', '#a1a1a1');
+          this.spawnRingParticle(this.player.x, this.player.y, '#f472b6', 24);
+          this.spawnFloatingText(pu.x, pu.y, 'FEVER x2!', '#f472b6');
         } else {
           this.player.hp = Math.min(this.player.maxHp, this.player.hp + 1);
-          this.spawnFloatingText(pu.x, pu.y, 'REPAIR +1', '#a7a7a7');
+          this.spawnFloatingText(pu.x, pu.y, 'REPAIR +1', '#4ade80');
         }
         this.emitHud();
       } else if (pu.y > LOGICAL_H + 18) {

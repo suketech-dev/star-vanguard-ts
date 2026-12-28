@@ -304,7 +304,7 @@ describe('Player ships, weapon tiers, T5 Overclock & Wing Drones', () => {
     expect(player.tryFire(pool, { overdrive: true, pierce: 2 })).toBe(true);
     expect(pool.activeCount()).toBe(8);
     expect(pool.items[0].pierceLeft).toBe(2);
-    expect(pool.items[0].core).toBe('#e9e9e9');
+    expect(pool.items[0].core).toBe('#fef08a');
 
     expect(player.tryFireDrones(pool, 1, { pierce: 1 })).toBe(true);
     expect(pool.activeCount()).toBe(10);

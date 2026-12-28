@@ -39,34 +39,34 @@ function bootstrap(): void {
   PixelFont.drawToCanvas(
     document.getElementById('title-pause') as HTMLCanvasElement,
     ['PAUSED'],
-    '#ffffff',
+    '#fde047',
     4,
-    '#4b505c',
-    '#000000'
+    '#b45309',
+    '#0a0816'
   );
   PixelFont.drawToCanvas(
     document.getElementById('title-draft') as HTMLCanvasElement,
     ['SELECT MODULE'],
-    '#ffffff',
+    '#4ade80',
     3,
-    '#4b505c',
-    '#000000'
+    '#15803d',
+    '#0a0816'
   );
   PixelFont.drawToCanvas(
     document.getElementById('title-gameover') as HTMLCanvasElement,
     ['GAME OVER'],
-    '#ff3b30',
+    '#f43f5e',
     4,
-    '#7f1d1d',
-    '#000000'
+    '#881337',
+    '#0a0816'
   );
   PixelFont.drawToCanvas(
     document.getElementById('title-hangar') as HTMLCanvasElement,
     ['HANGAR SHOP'],
-    '#ffffff',
+    '#67e8f9',
     3,
-    '#4b505c',
-    '#000000'
+    '#0369a1',
+    '#0a0816'
   );
 
   const hpWrapEl = document.getElementById('hp-wrap') as HTMLElement;
@@ -202,7 +202,7 @@ function bootstrap(): void {
     killsEl.textContent = String(s.kills);
     scrapEl.textContent = String(s.scrapCount);
     comboEl.textContent = s.overdriveActive ? `x${s.combo * 2}` : `x${s.combo}`;
-    comboEl.style.color = s.overdriveActive ? '#ffffff' : '#a1a1aa';
+    comboEl.style.color = s.overdriveActive ? '#fde047' : '#67e8f9';
 
     const comboActive = s.combo > 1 && s.comboTimer > 0;
     comboTrackEl.classList.toggle('active', comboActive);
@@ -223,7 +223,7 @@ function bootstrap(): void {
       ? `T5* OVERCLOCK ${Math.ceil(s.overclockTimer)}S`
       : tier.name;
     tierEl.textContent = s.shield ? `${baseLabel} +SHD` : baseLabel;
-    tierEl.style.color = overclockOn ? '#ffffff' : '#e4e4e7';
+    tierEl.style.color = overclockOn ? '#fde047' : tier.hudColor;
     tierEl.classList.toggle('overclock', overclockOn);
 
     orbEls.forEach((orb, idx) => {
@@ -384,7 +384,7 @@ function bootstrap(): void {
 
   const showBanner = (title: string, subtitle: string) => {
     window.clearTimeout(bannerTimeout);
-    PixelFont.drawToCanvas(bannerTitle, [title], '#ffffff', 4, '#4b505c', '#000000');
+    PixelFont.drawToCanvas(bannerTitle, [title], '#fde047', 4, '#b45309', '#0a0816');
     bannerSub.textContent = subtitle;
     bannerEl.classList.add('show');
     bannerTimeout = window.setTimeout(() => bannerEl.classList.remove('show'), 1800);

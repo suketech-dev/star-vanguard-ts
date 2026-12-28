@@ -421,8 +421,8 @@ export function updateEnemy(
               b.vx = Math.sin(ang) * 124;
               b.vy = Math.cos(ang) * 124;
               b.r = 3.0;
-              b.color = '#6e6e6e';
-              b.core = '#cdcdcd';
+              b.color = '#a855f7';
+              b.core = '#e0f2fe';
               b.kind = 'void_star';
               b.grazed = false;
             }
@@ -438,8 +438,8 @@ export function updateEnemy(
             b.vx = Math.sin(ang) * 142;
             b.vy = Math.cos(ang) * 142;
             b.r = 3.2;
-            b.color = '#a8a8a8';
-            b.core = '#dbdbdb';
+            b.color = '#67e8f9';
+            b.core = '#ffffff';
             b.kind = 'needle';
             b.grazed = false;
           }
@@ -454,8 +454,8 @@ export function updateEnemy(
           b.vx = Math.sin(ang) * 118;
           b.vy = Math.cos(ang) * 118;
           b.r = 3.2;
-          b.color = '#ff6961';
-          b.core = '#c8c8c8';
+          b.color = '#f43f5e';
+          b.core = '#fef08a';
           b.kind = 'fireball';
           b.grazed = false;
         }
@@ -470,8 +470,8 @@ export function updateEnemy(
           b.vx = Math.sin(baseAng) * 138;
           b.vy = Math.cos(baseAng) * 138;
           b.r = 3.2;
-          b.color = '#909090';
-          b.core = '#dbdbdb';
+          b.color = '#f59e0b';
+          b.core = '#ffffff';
           b.kind = 'needle';
           b.grazed = false;
         }
@@ -487,8 +487,8 @@ export function updateEnemy(
         b.vx = Math.sin(baseAng) * 114;
         b.vy = Math.cos(baseAng) * 114;
         b.r = 2.8;
-        b.color = '#868686';
-        b.core = '#dbdbdb';
+        b.color = '#38bdf8';
+        b.core = '#ffffff';
         b.kind = 'needle';
         b.grazed = false;
       }
@@ -502,8 +502,8 @@ export function updateEnemy(
         b.vx = Math.sin(ang) * 102;
         b.vy = Math.cos(ang) * 102;
         b.r = 3.0;
-        b.color = '#909090';
-        b.core = '#d2d2d2';
+        b.color = '#f59e0b';
+        b.core = '#fef9c3';
         b.kind = 'fang';
         b.grazed = false;
       }
@@ -519,8 +519,8 @@ export function updateEnemy(
         b.vx = (dx / d) * 108;
         b.vy = (dy / d) * 108;
         b.r = 2.6;
-        b.color = '#ff6961';
-        b.core = '#d3d3d3';
+        b.color = '#fb7185';
+        b.core = '#fff1f2';
         b.kind = 'fang';
         b.grazed = false;
       }
@@ -534,8 +534,8 @@ export function updateEnemy(
         b.vx = Math.sin(ang) * 116;
         b.vy = Math.cos(ang) * 116;
         b.r = 3;
-        b.color = '#909090';
-        b.core = '#d5d5d5';
+        b.color = '#4ade80';
+        b.core = '#f0fdf4';
         b.kind = 'fireball';
         b.grazed = false;
       }
@@ -551,8 +551,8 @@ export function updateEnemy(
         b.vx = Math.sin(ang) * 124;
         b.vy = Math.cos(ang) * 124;
         b.r = 3.2;
-        b.color = '#909090';
-        b.core = '#d2d2d2';
+        b.color = '#f59e0b';
+        b.core = '#fef9c3';
         b.kind = 'needle';
         b.grazed = false;
       }
@@ -573,8 +573,8 @@ function drawMiniHpBar(
   if ((!alwaysShow && hp >= maxHp) || hp <= 0) return;
   const hw = Math.floor(w / 2);
   const fill = Math.max(1, Math.round((hp / maxHp) * (w - 2)));
-  BackgroundFX.pRect(ctx, x - hw, y, w, 4, '#000000');
-  BackgroundFX.pRect(ctx, x - hw + 1, y + 1, w - 2, 2, '#151515');
+  BackgroundFX.pRect(ctx, x - hw, y, w, 4, '#0a0816');
+  BackgroundFX.pRect(ctx, x - hw + 1, y + 1, w - 2, 2, '#271019');
   BackgroundFX.pRect(ctx, x - hw + 1, y + 1, fill, 2, color);
 }
 
@@ -588,7 +588,7 @@ function drawEliteAura(
 ): void {
   if (elite === 'armored') {
     const d = r + 3;
-    const c = '#a8a8a8';
+    const c = '#67e8f9';
     BackgroundFX.pRect(ctx, x - d, y - d, 4, 1, c);
     BackgroundFX.pRect(ctx, x - d, y - d, 1, 4, c);
     BackgroundFX.pRect(ctx, x + d - 3, y - d, 4, 1, c);
@@ -598,9 +598,9 @@ function drawEliteAura(
     BackgroundFX.pRect(ctx, x + d - 3, y + d, 4, 1, c);
     BackgroundFX.pRect(ctx, x + d, y + d - 3, 1, 4, c);
   } else if (elite === 'volatile') {
-    BackgroundFX.drawPixelOutlineCircle(ctx, x, y, r + (pulse ? 4 : 3), pulse ? '#b9b9b9' : '#ff6961');
+    BackgroundFX.drawPixelOutlineCircle(ctx, x, y, r + (pulse ? 4 : 3), pulse ? '#fde047' : '#f97316');
   } else if (elite === 'frenzied') {
-    const c = pulse ? '#8a8a8a' : '#8d8d8d';
+    const c = pulse ? '#f472b6' : '#c084fc';
     BackgroundFX.pRect(ctx, x - r - 3, y - 2, 2, 4, c);
     BackgroundFX.pRect(ctx, x + r + 2, y - 2, 2, 4, c);
   }
@@ -618,10 +618,10 @@ export function renderEnemy(ctx: CanvasRenderingContext2D, e: Enemy): void {
   // v4.19.0: Hostile faction warm thruster / bio-signature (distinct from cool cyan ship & white pickups)
   if (e.kind !== 'chest' && e.kind !== 'meteor') {
     const thrY = y - e.r - (pulse ? 3 : 2);
-    BackgroundFX.pRect(ctx, x - 3, thrY, 2, pulse ? 3 : 2, '#ff6961');
-    BackgroundFX.pRect(ctx, x + 1, thrY, 2, pulse ? 3 : 2, '#ff6961');
-    BackgroundFX.pRect(ctx, x - 3, thrY + 1, 1, 1, '#c8c8c8');
-    BackgroundFX.pRect(ctx, x + 2, thrY + 1, 1, 1, '#c8c8c8');
+    BackgroundFX.pRect(ctx, x - 3, thrY, 2, pulse ? 3 : 2, '#f97316');
+    BackgroundFX.pRect(ctx, x + 1, thrY, 2, pulse ? 3 : 2, '#f97316');
+    BackgroundFX.pRect(ctx, x - 3, thrY + 1, 1, 1, '#fef08a');
+    BackgroundFX.pRect(ctx, x + 2, thrY + 1, 1, 1, '#fef08a');
   }
 
   if (e.elite) {
@@ -631,14 +631,14 @@ export function renderEnemy(ctx: CanvasRenderingContext2D, e: Enemy): void {
   if (e.kind === 'miniboss' && e.variant === 1) {
     // W8+ MINI-BOSS: 16-bit Twin-Headed Void Fiend
     drawMonsterSprite(ctx, 'void_fiend', x, y, frame, flash);
-    drawMiniHpBar(ctx, x, y - 19, 36, e.hp, e.maxHp, '#a8a8a8', true);
+    drawMiniHpBar(ctx, x, y - 19, 36, e.hp, e.maxHp, '#67e8f9', true);
     return;
   }
 
   if (e.kind === 'miniboss') {
     // W3 MINI-BOSS: 16-bit Crimson Wyvern
     drawMonsterSprite(ctx, 'wyvern', x, y, frame, flash);
-    drawMiniHpBar(ctx, x, y - 21, 36, e.hp, e.maxHp, '#ff6961', true);
+    drawMiniHpBar(ctx, x, y - 21, 36, e.hp, e.maxHp, '#f43f5e', true);
     return;
   }
 
@@ -648,12 +648,12 @@ export function renderEnemy(ctx: CanvasRenderingContext2D, e: Enemy): void {
     if (e.state === 0) {
       const flicker = e.stateTimer < 0.35 && pulse;
       if (!flicker) {
-        BackgroundFX.pRect(ctx, x - 16, y + 10, 32, 4, '#000000');
-        BackgroundFX.pRect(ctx, x - 15, y + 11, 30, 2, pulse ? '#a8a8a8' : '#868686');
-        BackgroundFX.pRect(ctx, x - 11, y + 11, 22, 1, '#dbdbdb');
+        BackgroundFX.pRect(ctx, x - 16, y + 10, 32, 4, '#0a0816');
+        BackgroundFX.pRect(ctx, x - 15, y + 11, 30, 2, pulse ? '#67e8f9' : '#38bdf8');
+        BackgroundFX.pRect(ctx, x - 11, y + 11, 22, 1, '#ffffff');
       }
     }
-    drawMiniHpBar(ctx, x, y - 15, 24, e.hp, e.maxHp, '#868686');
+    drawMiniHpBar(ctx, x, y - 15, 24, e.hp, e.maxHp, '#38bdf8');
     return;
   }
 
@@ -661,25 +661,25 @@ export function renderEnemy(ctx: CanvasRenderingContext2D, e: Enemy): void {
     // BROOD MOTHER HIVE: Royal Amber Queen with pulsing green egg sacs
     const launching = e.stateTimer < 0.5;
     drawMonsterSprite(ctx, launching ? 'carrier_launch' : 'carrier', x, y, frame, flash);
-    drawMiniHpBar(ctx, x, y - 18, 32, e.hp, e.maxHp, '#b9b9b9', true);
+    drawMiniHpBar(ctx, x, y - 18, 32, e.hp, e.maxHp, '#fde047', true);
     return;
   }
 
   if (e.kind === 'spider') {
     // VOID ARACHNID
     drawMonsterSprite(ctx, 'spider', x, y, frame, flash);
-    if (e.elite) drawMiniHpBar(ctx, x, y - 14, 18, e.hp, e.maxHp, '#a8a8a8');
+    if (e.elite) drawMiniHpBar(ctx, x, y - 14, 18, e.hp, e.maxHp, '#67e8f9');
   } else if (e.kind === 'cruiser') {
     // BIO-MANTA RAVAGER
     drawMonsterSprite(ctx, 'cruiser', x, y, frame, flash);
-    drawMiniHpBar(ctx, x, y - 17, 24, e.hp, e.maxHp, '#909090');
+    drawMiniHpBar(ctx, x, y - 17, 24, e.hp, e.maxHp, '#4ade80');
   } else if (e.kind === 'chaser') {
     // CRIMSON IMP
     const lockBlink = e.state === 1 && Math.floor(e.age * 20) % 2 === 0;
     const diveFrame = e.state === 2 ? 0 : frame;
     drawMonsterSprite(ctx, lockBlink ? 'chaser_lock' : 'chaser', x, y, diveFrame, flash);
     if (e.state === 1) {
-      const c = lockBlink ? '#b9b9b9' : '#ff6961';
+      const c = lockBlink ? '#fde047' : '#f43f5e';
       BackgroundFX.pRect(ctx, x - 13, y - 11, 4, 1, c);
       BackgroundFX.pRect(ctx, x - 13, y - 11, 1, 4, c);
       BackgroundFX.pRect(ctx, x + 9, y - 11, 4, 1, c);
@@ -693,24 +693,24 @@ export function renderEnemy(ctx: CanvasRenderingContext2D, e: Enemy): void {
     // CYCLOPS BRAIN-EYE
     const charging = e.shootTimer < 0.35;
     drawMonsterSprite(ctx, charging ? 'turret_charge' : 'turret', x, y, frame, flash);
-    drawMiniHpBar(ctx, x, y - 17, 26, e.hp, e.maxHp, '#909090');
+    drawMiniHpBar(ctx, x, y - 17, 26, e.hp, e.maxHp, '#f59e0b');
   } else if (e.kind === 'chest') {
     // MIMIC CHEST
     const bob = Math.floor(Math.sin(e.age * 5) * 1.5);
     const cy = y + bob;
     drawMonsterSprite(ctx, 'chest', x, cy, frame, flash);
     if (pulse) {
-      BackgroundFX.pRect(ctx, x + 8, cy - 11, 1, 3, '#dbdbdb');
-      BackgroundFX.pRect(ctx, x + 7, cy - 10, 3, 1, '#dbdbdb');
+      BackgroundFX.pRect(ctx, x + 8, cy - 11, 1, 3, '#ffffff');
+      BackgroundFX.pRect(ctx, x + 7, cy - 10, 3, 1, '#ffffff');
     }
   } else {
     // MAGMA SKULL COMET
     if (pulse) {
-      BackgroundFX.pRect(ctx, x - 2, y - 13, 2, 2, '#b9b9b9');
-      BackgroundFX.pRect(ctx, x + 1, y - 15, 2, 2, '#ff6961');
+      BackgroundFX.pRect(ctx, x - 2, y - 13, 2, 2, '#fde047');
+      BackgroundFX.pRect(ctx, x + 1, y - 15, 2, 2, '#f97316');
     } else {
-      BackgroundFX.pRect(ctx, x - 1, y - 15, 2, 2, '#b9b9b9');
-      BackgroundFX.pRect(ctx, x - 3, y - 12, 2, 2, '#ff3b30');
+      BackgroundFX.pRect(ctx, x - 1, y - 15, 2, 2, '#fde047');
+      BackgroundFX.pRect(ctx, x - 3, y - 12, 2, 2, '#ea580c');
     }
     drawMonsterSprite(ctx, 'meteor', x, y, frame, flash);
   }

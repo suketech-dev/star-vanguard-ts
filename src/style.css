@@ -14,54 +14,54 @@
 
 :root {
   /* Core Surfaces & Ink */
-  --void: #000000;
-  --ink: #000000;
+  --void: #070614;
+  --ink: #0a0816;
   --shadow-ink: #000000;
-  --surface-card: #0a0a0a;
-  --panel: #0a0a0a;
-  --panel-hi: #141414;
-  --panel-mid: #1f1f23;
+  --surface-card: #121026;
+  --panel: #1b1833;
+  --panel-hi: #2d2950;
+  --panel-mid: #3f3a6e;
 
   /* Borders & Neutral Text */
-  --edge: #3f3f46;
-  --edge-mid: #27272a;
-  --edge-hi: #d4d4d8;
+  --edge: #6f6a99;
+  --edge-mid: #524b88;
+  --edge-hi: #a9a4d1;
   --white: #ffffff;
   --text: #f8fafc;
-  --muted: #a1a1aa;
+  --muted: #a9a4d1;
   --slate-hi: #cbd5e1;
   --slate: #94a3b8;
   --slate-dk: #475569;
 
   /* Arcade Gold */
-  --gold: #f4f4f5;
-  --gold-hi: #ffffff;
-  --gold-mid: #d4d4d8;
-  --amber: #a1a1aa;
-  --gold-dk: #52525b;
-  --amber-dk: #27272a;
+  --gold: #fde047;
+  --gold-hi: #fef08a;
+  --gold-mid: #fbbf24;
+  --amber: #f59e0b;
+  --gold-dk: #b45309;
+  --amber-dk: #78350f;
 
   /* Boss Rush Pink & Crimson */
   --pink: #ec4899;
   --pink-hi: #fbcfe8;
   --pink-mid: #f472b6;
   --pink-dk: #9d174d;
-  --crimson: #ff3b30;
-  --crimson-hi: #ff6961;
-  --crimson-dk: #450a0a;
+  --crimson: #f43f5e;
+  --crimson-hi: #f87171;
+  --crimson-dk: #7f1d1d;
 
   /* Daily & Tech Cyan / Indigo */
-  --cyan: #e4e4e7;
-  --sky: #d4d4d8;
-  --cyan-dk: #27272a;
-  --indigo: #71717a;
-  --indigo-hi: #a1a1aa;
+  --cyan: #67e8f9;
+  --sky: #38bdf8;
+  --cyan-dk: #164e63;
+  --indigo: #6366f1;
+  --indigo-hi: #818cf8;
 
   /* Semantic Success */
-  --emerald: #f4f4f5;
+  --emerald: #4ade80;
 
   /* 16-Bit Type Scale (floor raised to 7px micro / 8px body) */
-  --fs-micro: 7px;
+  --fs-micro: 8px;
   --fs-xs: 8px;
   --fs-sm: 9px;
   --fs-md: 11px;
@@ -2285,7 +2285,7 @@ button[disabled],
 }
 
 .dash-cd {
-  font-size: 7px;
+  font-size: 8px;
   color: #e0f2fe;
 }
 
@@ -2338,7 +2338,7 @@ button[disabled],
 }
 .bm-pill .bm-price {
   color: #fde047;
-  font-size: 7px;
+  font-size: 8px;
 }
 .bm-pill.is-armed {
   border-color: var(--bm-color, #fde047);
@@ -2656,7 +2656,7 @@ button[disabled],
   background: rgba(15, 23, 42, 0.85);
   border: 1px solid rgba(103, 232, 249, 0.32);
   padding: 1px 5px;
-  font-size: 7px;
+  font-size: 8px;
   letter-spacing: 0.3px;
 }
 
@@ -2769,7 +2769,7 @@ button[disabled],
 }
 
 .focus-btn .focus-sub {
-  font-size: 7px;
+  font-size: 8px;
   opacity: 0.75;
 }
 

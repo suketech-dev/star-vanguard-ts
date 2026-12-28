@@ -86,7 +86,7 @@ export function createPlayerBullet(): PlayerBullet {
     vy: 0,
     r: 3,
     dmg: 1,
-    color: '#ff6961',
+    color: '#fde047',
     core: '#ffffff',
     homing: false,
     kind: 'plasma',
@@ -103,8 +103,8 @@ export function createEnemyBullet(): EnemyBullet {
     vx: 0,
     vy: 0,
     r: 3,
-    color: '#ff3b30',
-    core: '#ffffff',
+    color: '#f43f5e',
+    core: '#fff1f2',
     kind: 'orb',
     grazed: false,
   };
@@ -120,7 +120,7 @@ export function createParticle(): Particle {
     life: 0,
     maxLife: 0.3,
     size: 2,
-    color: '#ff6961',
+    color: '#fde047',
     ring: false,
   };
 }
@@ -147,7 +147,7 @@ export function createFloatingText(): FloatingText {
     life: 0.6,
     maxLife: 0.6,
     text: '',
-    color: '#ff6961',
+    color: '#fde047',
   };
 }
 
@@ -189,7 +189,7 @@ export function renderEnemyBullet(
   const y = Math.floor(b.y);
   const r = Math.max(2, Math.floor(b.r));
   const f = Math.floor(time * 14) % 2;
-  const ink = '#000000';
+  const ink = '#070612';
 
   if (b.kind === 'void_star') {
     // v4.19.0: Crisp rotating 4-point Void Shuriken Gem
@@ -217,10 +217,10 @@ export function renderEnemyBullet(
     const tx = Math.round(-(b.vx / len) * 4);
     const ty = Math.round(-(b.vy / len) * 4);
     BackgroundFX.pRect(ctx, x + tx - 2, y + ty - 2, 4, 4, ink);
-    BackgroundFX.pRect(ctx, x + tx - 1, y + ty - 1, 2, 2, f === 0 ? '#ff3b30' : '#ff6961');
+    BackgroundFX.pRect(ctx, x + tx - 1, y + ty - 1, 2, 2, f === 0 ? '#f97316' : '#fbbf24');
     BackgroundFX.drawPixelFilledCircle(ctx, x, y, r + 1, ink);
     BackgroundFX.drawPixelFilledCircle(ctx, x, y, r, b.color);
-    BackgroundFX.drawPixelFilledCircle(ctx, x, y, Math.max(1, r - 1), f === 0 ? '#ff6961' : '#ffffff');
+    BackgroundFX.drawPixelFilledCircle(ctx, x, y, Math.max(1, r - 1), f === 0 ? '#fef08a' : '#ffffff');
     BackgroundFX.pRect(ctx, x - 1, y - 1, 2, 2, '#ffffff');
   } else if (b.kind === 'fang') {
     // v4.19.0: High-contrast Crimson/Venom Spearhead Dart
